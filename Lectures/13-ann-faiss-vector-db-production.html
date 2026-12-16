@@ -188,6 +188,12 @@
     <li><span lang="ru"><strong>Сравнение</strong> — flat / HNSW / IVF / IVF-PQ / HNSW-PQ бок о бок и дерево решений для выбора одного.</span><span lang="en"><strong>The comparison</strong> — flat / HNSW / IVF / IVF-PQ / HNSW-PQ side by side, and a decision tree for picking one.</span></li>
     <li><span lang="ru"><strong>Продакшн</strong> — FAISS против векторных БД, грамматика index-factory, бюджет задержки против SLA по \(p_{99}\), кэширование и Айсберг под демонстрацией.</span><span lang="en"><strong>Production</strong> — FAISS vs vector DBs, the index-factory grammar, the latency budget against a \(p_{99}\) SLA, caching, and the Iceberg below the demo.</span></li>
   </ol>
+  <div class="def-where formula-key" data-defines="O N d p_99">
+    <span>\(O\) — <span lang="ru">порядок роста затрат</span><span lang="en">asymptotic cost</span></span>
+    <span>\(N\) — <span lang="ru">число документов в коллекции</span><span lang="en">corpus size in documents</span></span>
+    <span>\(d\) — <span lang="ru">размерность вектора</span><span lang="en">vector dimension</span></span>
+    <span>\(p_{99}\) — <span lang="ru">99-й перцентиль задержки</span><span lang="en">99th percentile of latency</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="objectives" data-screen-label="04 Objectives">
@@ -212,6 +218,13 @@
         <li><span lang="ru"><strong>Разложить</strong> продакшн-путь обслуживания и бюджет задержки против SLA по \(p_{99}\) — кэширование и квантование как рычаги — и разместить FAISS против векторных БД и фронтир <strong>TurboQuant</strong>.</span><span lang="en"><strong>Lay out</strong> a production serving path and a latency budget against a \(p_{99}\) SLA — caching and quantization as the levers — and place FAISS vs vector DBs and the <strong>TurboQuant</strong> frontier.</span></li>
       </ul>
     </div>
+  </div>
+  <div class="def-where formula-key" data-defines="O N d k p_99">
+    <span>\(O\) — <span lang="ru">порядок роста затрат</span><span lang="en">asymptotic cost</span></span>
+    <span>\(N\) — <span lang="ru">число документов в коллекции</span><span lang="en">corpus size in documents</span></span>
+    <span>\(d\) — <span lang="ru">размерность вектора</span><span lang="en">vector dimension</span></span>
+    <span>\(k\) — <span lang="ru">число центроидов в кодовой книге</span><span lang="en">codebook size in centroids</span></span>
+    <span>\(p_{99}\) — <span lang="ru">99-й перцентиль задержки</span><span lang="en">99th percentile of latency</span></span>
   </div>
   
 </section>
@@ -242,6 +255,11 @@
     </div>
   </div>
   <p class="small muted center mt-3"><span lang="ru">Поэтому мы заключаем сделку: отдай крупицу полноты, которую не почувствуешь, купи гору скорости — <strong>приближённый</strong> поиск ближайших соседей. Следующие два слайда измеряют геометрическую половину проклятия; за стоимость счёт придёт в акте про продакшн.</span><span lang="en">So we strike a bargain: give up a sliver of recall you can't feel, buy a mountain of speed — <strong>approximate</strong> nearest-neighbour search. The next two slides quantify the geometric half of the curse; the cost half gets its number in the production act.</span></p>
+  <div class="def-where formula-key" data-defines="N d O">
+    <span>\(N\) — <span lang="ru">число документов в коллекции</span><span lang="en">corpus size in documents</span></span>
+    <span>\(d\) — <span lang="ru">размерность вектора</span><span lang="en">vector dimension</span></span>
+    <span>\(O\) — <span lang="ru">порядок роста затрат</span><span lang="en">asymptotic cost</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="formula" data-screen-label="07 Distance concentration, by hand">
@@ -255,6 +273,12 @@
     $$ d=1000:\ \mathrm{cv}=\tfrac{0.2410}{12.9023}=\mathbf{0.0187} \;\Longrightarrow\; \text{near}\approx\text{far} $$
   </div>
   <p class="small muted center mt-2"><span lang="ru">Разброс \(\sigma\) почти не меняется, среднее \(\mu\) растёт — <strong>коэффициент вариации схлопывается</strong> \(0{,}4784 \to 0{,}0187\). При \(d=1000\) «ближайший» перестаёт что-либо значить: точный поиск соседей и хрупок, и дорог — довод в пользу <em>приближённого</em> поиска (далее). Сменой метрики не спастись — косинус тоже концентрируется (\(\sim 1/\sqrt d\) к ортогональности). Ср. с относительным контрастом Beyer–Goldstein 1999 в Книге.</span><span lang="en">The spread \(\sigma\) barely moves; the mean \(\mu\) grows — so the <strong>coefficient of variation collapses</strong> \(0.4784 \to 0.0187\). At \(d=1000\) "the nearest" stops meaning anything: exact nearest-neighbour is fragile and expensive — the case for <em>approximate</em> search (next). Switching metric doesn't escape it — cosine concentrates too (\(\sim 1/\sqrt d\) toward orthogonality). Cf. Beyer–Goldstein 1999 relative contrast in the Book.</span></p>
+  <div class="def-where formula-key" data-defines="cv sigma mu d">
+    <span>\(\mathrm{cv}\) — <span lang="ru">коэффициент вариации</span><span lang="en">coefficient of variation</span></span>
+    <span>\(\sigma\) — <span lang="ru">стандартное отклонение</span><span lang="en">standard deviation</span></span>
+    <span>\(\mu\) — <span lang="ru">среднее значение</span><span lang="en">arithmetic mean</span></span>
+    <span>\(d\) — <span lang="ru">размерность вектора</span><span lang="en">vector dimension</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="viz" data-max-step="3" data-current-step="0" data-screen-label="08 Viz · Distance concentration">
@@ -279,6 +303,10 @@
     }}
   </script>
   <p class="viz-caption"><span lang="ru">По мере роста размерности гистограмма попарных расстояний сжимается в пик у среднего: \(\mathrm{cv}\) падает \(0{,}4784 \to 0{,}1932 \to 0{,}0602 \to 0{,}0187\). При \(d=1000\) близкое и далёкое неразличимы — Призрак во всей красе.</span><span lang="en">As the dimension climbs, the pairwise-distance histogram tightens into a spike at the mean: \(\mathrm{cv}\) falls \(0.4784 \to 0.1932 \to 0.0602 \to 0.0187\). By \(d=1000\) near and far are indistinguishable — the Wraith made flat.</span></p>
+  <div class="def-where formula-key" data-defines="d cv">
+    <span>\(d\) — <span lang="ru">размерность вектора</span><span lang="en">vector dimension</span></span>
+    <span>\(\mathrm{cv}\) — <span lang="ru">коэффициент вариации</span><span lang="en">coefficient of variation</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="definition" data-screen-label="09 Definition · Three metrics">
@@ -297,6 +325,12 @@
   </div>
   <div class="viz-frame fig-fit" style="--fig-max:42cqh; --fig-w:34%;">
     <img src="assets/img/L9/L9-10-three-metrics.webp?v=1" alt="Séréga at a navigation table measures the same two stars three ways at once — a straight L2 ruler, a protractor for the cosine angle, and a projection-shadow gauge for the inner product." />
+  </div>
+  <div class="def-where formula-key" data-defines="a b R d L_2">
+    <span>\(a, b\) — <span lang="ru">сравниваемые векторы</span><span lang="en">vectors compared</span></span>
+    <span>\(\mathbb{R}\) — <span lang="ru">множество действительных чисел</span><span lang="en">real numbers</span></span>
+    <span>\(d\) — <span lang="ru">размерность вектора</span><span lang="en">vector dimension</span></span>
+    <span>\(L_{2}\) — <span lang="ru">евклидова норма</span><span lang="en">Euclidean norm</span></span>
   </div>
   
 </section>
@@ -348,6 +382,9 @@
     }}
   </script>
   <p class="viz-caption"><span lang="ru">Та же пара \(a=[1,2,2,0]\), \(b=[2,0,1,1]\): L2 \(=2{,}6458\) (смещение), косинус \(=0{,}5443\) — скалярное произведение единичных векторов \(=0{,}5443\) (чистое направление) — и скалярное произведение \(=4\) (направление <em>и</em> величина). Одна пара — три разных оценки. Какая ранжирует правильно? Следующий слайд показывает, что они расходятся.</span><span lang="en">Same pair \(a=[1,2,2,0]\), \(b=[2,0,1,1]\): L2 \(=2.6458\) (displacement), cosine \(=0.5443\) — the unit-vector dot \(=0.5443\) (pure direction) — and inner product \(=4\) (direction <em>and</em> magnitude). One pair, three different scores. Which one ranks correctly? The next slide shows them disagree.</span></p>
+  <div class="def-where formula-key" data-defines="a b">
+    <span>\(a, b\) — <span lang="ru">сравниваемые векторы</span><span lang="en">vectors compared</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="walkthrough" data-max-step="4" data-current-step="0" data-screen-label="11 Walkthrough · Ranking disagreement">
@@ -382,6 +419,12 @@
     <button data-step-act="prev" aria-label="Previous step">&larr;</button>
     <span class="step-counter">4/4</span>
     <button data-step-act="next" aria-label="Next step">&rarr;</button>
+  </div>
+  <div class="def-where formula-key" data-defines="q d_1 d_2 d_3 a b L_2">
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(d_{1}, d_{2}, d_{3}\) — <span lang="ru">векторы документов</span><span lang="en">document vectors</span></span>
+    <span>\(a, b\) — <span lang="ru">сравниваемые векторы</span><span lang="en">vectors compared</span></span>
+    <span>\(L_{2}\) — <span lang="ru">евклидова норма</span><span lang="en">Euclidean norm</span></span>
   </div>
   
 </section>
@@ -463,6 +506,11 @@
 }
   </script>
   <p class="viz-caption"><span lang="ru">Разделительный слайд <em>обещал</em> сделку — схема (нотация из L9) её <strong>показывает и выставляет счёт</strong>. Точный поиск рассылает запрос по <strong>всем</strong> \(N\) документам: \(N\) чаш, \(N\cdot d\) умножений, полнота \(1.0\) по построению. Приближённый — по кандидатам \(C\ll N\), до которых <strong>доходит обход графа</strong>: чаш столько же, сколько кандидатов, и счёт следует за \(|C|\cdot d\). Цена нарисована там же: настоящий сосед за границей раскрытых вершин чаши не получает — а <strong>неоценённое невозможно вернуть</strong>.</span><span lang="en">The divider <em>promised</em> the bargain — the circuit (the L7 notation) <strong>draws it and bills it</strong>. Exact search broadcasts the query over <strong>every</strong> one of the \(N\) documents: \(N\) cups, \(N\cdot d\) multiplications, recall \(1.0\) by construction. Approximate search broadcasts over the candidates \(C\ll N\) that a <strong>graph walk</strong> reaches: one cup per candidate, and the bill follows \(|C|\cdot d\). The price is drawn on the same picture: a true neighbour behind the frontier never gets a cup — and <strong>what is never scored can never be returned</strong>.</span></p>
+  <div class="def-where formula-key" data-defines="N d C">
+    <span>\(N\) — <span lang="ru">число документов в коллекции</span><span lang="en">corpus size in documents</span></span>
+    <span>\(d\) — <span lang="ru">размерность вектора</span><span lang="en">vector dimension</span></span>
+    <span>\(C\) — <span lang="ru">отобранные кандидаты</span><span lang="en">candidate set</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="definition" data-screen-label="13 Definition · HNSW">
@@ -473,7 +521,7 @@
   <div class="def-card">
     <span class="def-tag"><span lang="ru">Определение</span><span lang="en">Definition</span></span>
     <div class="def-term">HNSW<span class="term-en">Hierarchical Navigable Small World</span></div>
-    <p class="def-where"><span lang="ru">где <b>N</b> = число проиндексированных точек, поэтому <b>O(log N)</b> = стоимость поиска, растущая лишь логарифмически от размера корпуса.</span><span lang="en">where <b>N</b> = the number of indexed points, so <b>O(log N)</b> = search cost growing only logarithmically with corpus size.</span></p>
+    <p class="def-where" data-defines="N O"><span lang="ru">\(N\) — число точек в индексе, \(O(\log N)\) — логарифмический рост затрат на поиск.</span><span lang="en">\(N\) counts indexed points. \(O(\log N)\) describes logarithmic growth in search cost.</span></p>
     <div class="def-body">
       <p><span lang="ru">Многослойный граф близости, по которому <strong>жадно идёшь</strong> к запросу — три сложенные идеи:</span><span lang="en">A multi-layer proximity graph you <strong>greedily walk</strong> toward the query — three stacked ideas:</span></p>
       <p><span lang="ru"><strong>Skip-list</strong> — список с экспресс-полосами: поиск перепрыгивает длинные участки за \(O(\log N)\). <strong>NSW</strong> (Navigable Small World) — близкие соседи <em>плюс</em> дальнодействующие связи, поэтому любой узел — короткий жадный путь до другого. <strong>HNSW</strong> — расслоённый граф малого мира: разреженные хабы наверху, плотные окрестности у основания.</span><span lang="en"><strong>Skip-list</strong> — a sorted list with express lanes: search skips long stretches in \(O(\log N)\). <strong>NSW</strong> (Navigable Small World) — near neighbours <em>plus</em> long-range links, so any node is a short greedy walk to another. <strong>HNSW</strong> — the layered small-world graph: sparse hubs on top, dense neighbourhoods at the base.</span></p>
@@ -493,20 +541,24 @@
 
   <div class="thm-card" data-kind="theorem">
     <div class="thm-label"><span lang="ru">Утверждение · логарифмический поиск</span><span lang="en">Proposition · logarithmic search</span></div>
-    <div class="thm-statement">
-      <span lang="ru">На HNSW-графе над \(N\) точками, где каждый слой хранит долю \(1/m\) от нижнего (\(\approx \log_m N\) слоёв), а жадный поиск делает \(O(1)\) работы на слой, ожидаемое число вычислений расстояния до ближайшего соседа — \(O(\log N)\), намного дешевле перебора \(O(N\cdot d)\).</span><span lang="en">On an HNSW graph over \(N\) points where each layer keeps a \(1/m\) fraction of the one below (\(\approx \log_m N\) layers) and greedy search does \(O(1)\) work per layer, expected distance evaluations to the nearest neighbour is \(O(\log N)\) — far cheaper than the \(O(N\cdot d)\) brute-force scan.</span>
-    </div>
+    <div class="thm-statement"><span lang="ru">Пусть на каждом уровне HNSW остаётся доля \(1/m\) точек, а поиск проверяет в среднем \(O(1)\) соседей. Тогда для \(N\) точек ожидаемое число вычислений расстояния растёт как \(O(\log N)\).</span><span lang="en">Suppose each HNSW layer retains a fraction \(1/m\) of the points and search checks \(O(1)\) neighbours per layer on average. For \(N\) points the expected number of distance evaluations is \(O(\log N)\).</span></div>
   </div>
 
   <div class="thm-card" data-kind="proof">
     <div class="thm-label"><span lang="ru">Набросок доказательства</span><span lang="en">Proof sketch</span></div>
-    <div class="thm-statement">
-      <span lang="ru">Оставляй точку на слое выше с вероятностью \(1/m\) → \(\mathbb{E}[\text{layers}]\approx\log_m N\). Наверху жадный поиск достигает локально-ближайшего хаба за \(O(1)\) переходов. Слоем ниже граф плотнее в \(m\) раз, но связность малого мира снова удерживает <em>ожидаемое</em> число переходов на \(O(1)\). Сумма \(O(1)\) по \(\log_m N\) слоям — \(\sum_{\ell}O(1)=O(\log_m N)=O(\log N)\). \(M\) задаёт \(m\): больше \(M\) — плотнее слои, выше полнота, больше памяти. \(\blacksquare\)</span><span lang="en">Keep a point on the layer above with probability \(1/m\) → \(\mathbb{E}[\text{layers}]\approx\log_m N\). At the top, greedy search reaches the locally-nearest hub in \(O(1)\) hops. One layer down the graph is denser by \(m\), but small-world connectivity again keeps <em>expected</em> hops at \(O(1)\). Summing \(O(1)\) over \(\log_m N\) layers gives \(\sum_{\ell}O(1)=O(\log_m N)=O(\log N)\). \(M\) sets \(m\): larger \(M\), denser layers, higher recall, more memory. \(\blacksquare\)</span>
-    </div>
-    <div class="thm-statement small muted mt-2"><span lang="ru">Оговорка: это <em>эмпирическая / ожидаемая</em> сложность, не гарантия худшего случая. Шаг «\(O(1)\) на слой» предполагает навигируемость графа — недоказанную для произвольных данных; враждебные или кластеризованные входы могут выродить жадный поиск в линейный.</span><span lang="en">Caveat: this is <em>empirical / expected</em> complexity, not a worst-case guarantee. The \(O(1)\)-hops-per-layer step assumes the graph stays navigable — unproven for general data; adversarial or clustered inputs can degrade greedy search toward linear.</span></div>
+    <div class="thm-statement"><span lang="ru">При вероятности перехода вверх \(1/m\) число уровней в среднем равно \(\mathbb{E}[\text{layers}]\approx\log_m N\). Складываем затраты по уровням и получаем \(O(\log_m N)\). Полный перебор требует \(O(N\cdot d)\) операций. Чем больше \(M\), тем больше связей может хранить граф.</span><span lang="en">Promotion with probability \(1/m\) gives \(\mathbb{E}[\text{layers}]\approx\log_m N\). Summing the work across levels gives \(O(\log_m N)\) distance checks. A full scan costs \(O(N\cdot d)\) operations. Larger \(M\) allows more links per node.</span></div>
+    <div class="thm-statement small muted mt-2"><span lang="ru">Предположение о \(O(1)\) соседях на слой зависит от структуры графа. В худшем случае жадный поиск может стать линейным.</span><span lang="en">The \(O(1)\) neighbour assumption depends on graph navigability. Greedy search can take linear time in the worst case.</span></div>
   </div>
 
   <p class="small muted center mt-2">Malkov &amp; Yashunin (arXiv 2016; IEEE TPAMI 2018).</p>
+  <div class="def-where formula-key" data-defines="O N m d E M">
+    <span>\(O\) — <span lang="ru">порядок роста затрат</span><span lang="en">asymptotic cost</span></span>
+    <span>\(N\) — <span lang="ru">число документов в коллекции</span><span lang="en">corpus size in documents</span></span>
+    <span>\(m\) — <span lang="ru">знаменатель вероятности перехода на слой выше</span><span lang="en">inverse promotion probability</span></span>
+    <span>\(d\) — <span lang="ru">размерность вектора</span><span lang="en">vector dimension</span></span>
+    <span>\(\mathbb{E}\) — <span lang="ru">математическое ожидание</span><span lang="en">expected value</span></span>
+    <span>\(M\) — <span lang="ru">ограничение числа связей в графе</span><span lang="en">graph connectivity parameter</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="archflow" data-max-step="3" data-current-step="0" data-screen-label="15 Climb · HNSW">
@@ -743,7 +795,7 @@
         "atNN": "приходим к ближайшему узлу",
         "isNN": "— истинный ближайший сосед",
         "hops": "прыжков",
-        "efKnob": "регулятор ef — более широкий список кандидатов выходит из ловушки локального минимума:",
+        "efKnob": "рост ef расширяет поиск и помогает выйти из локального минимума",
         "readStart": "жадный поиск — старт с входного узла",
         "s0": "Шесть векторов становятся шестью узлами в 2-D, связанными в навигируемый граф «тесного мира» (M = 2 — столько рёбер узел тратит при вставке; обратные рёбра ему добавляют соседи, поэтому фактические степени здесь 2–3). Запрос ◆ — справа. Жадный поиск стартует с входного узла n0 и прыгает к запросу, по одному соседу за шаг.",
         "s1": "От n0 сравниваем соседей: n1 на расстоянии 2,55, n3 — 4,30. Побеждает ближайший — идём в n1. Жадный всегда шагает к соседу, ближайшему к запросу.",
@@ -767,6 +819,13 @@
     $$ \text{path } n_0 \to n_1 \to n_2 = \mathbf{2}\text{ hops},\quad n_2 = \text{brute-force NN} \;\Longrightarrow\; \text{recall@1} = \mathbf{1.0} $$
   </div>
   <p class="small muted center mt-2"><span lang="ru">На шести узлах это <em>механизм</em>, а не ускорение — выигрыш \(O(\log N)\) асимптотический. Ручка <strong>ef</strong> расширяет список кандидатов, чтобы уйти из ловушки локального минимума; <strong>M</strong> задаёт связность.</span><span lang="en">On six nodes this is the <em>mechanism</em>, not a speed-up — the \(O(\log N)\) win is asymptotic. The <strong>ef</strong> knob widens the candidate list to escape a local-min trap; <strong>M</strong> sets connectivity.</span></p>
+  <div class="def-where formula-key" data-defines="d n_0 n_1 n_3 n_2 n_4 n_5 q O N">
+    <span>\(d\) — <span lang="ru">расстояние до запроса</span><span lang="en">distance to the query</span></span>
+    <span>\(n_{0}, n_{1}, n_{3}, n_{2}, n_{4}, n_{5}\) — <span lang="ru">вершины графа</span><span lang="en">graph vertices</span></span>
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(O\) — <span lang="ru">порядок роста затрат</span><span lang="en">asymptotic cost</span></span>
+    <span>\(N\) — <span lang="ru">число документов в коллекции</span><span lang="en">corpus size in documents</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="archflow" data-max-step="5" data-current-step="0" data-screen-label="17 Archflow · Two-layer HNSW">
@@ -825,7 +884,7 @@
         "entryHubLbl": "вход-хаб",
         "baseOnly": "только база",
         "hubEntry": "вход-хаб",
-        "trapped": "ни одно базовое ребро не пересекает разрыв → застряли в локальном минимуме",
+        "trapped": "на базовом слое нет ребра через разрыв → локальный минимум",
         "trappedAt": "застряли в",
         "recall": "recall@1",
         "restart": "перезапуск с верхнего хаба",
@@ -834,7 +893,7 @@
         "crossGap": "дальнее ребро пересекает разрыв к правому кластеру",
         "descend": "спускаемся к базе, затем прыжок по слою 0",
         "contrast": "контраст полноты:",
-        "readStartBase": "два слоя: верхняя полоса хабов + полоса базы. Жадный поиск только по базе стартует со входа базы.",
+        "readStartBase": "сверху хабы, снизу база. Начнём жадный поиск на базовом слое.",
         "t0": "Двенадцать векторов образуют ДВУХслойный граф. Слой 0 (база) содержит все узлы; слой 1 (верхняя полоса) — лишь несколько узлов-хабов, связанных дальними рёбрами. Запрос ◆ — в правом кластере. Сначала пробуем жадный поиск только по базе от входа b0.",
         "t1": "Жадный поиск только по базе идёт b0→b1→b2→b4 и ОСТАНАВЛИВАЕТСЯ: все базовые соседи b4 дальше от запроса, и ни одно базовое ребро не пересекает разрыв к правому кластеру. Застряли в локальном минимуме — recall@1 = 0,0. Истинный сосед недостижим только по базе.",
         "t2": "Поэтому настоящий HNSW не стартует на базе. Он входит на ВЕРХНЕМ слое хабов, в хабе b2. Слой хабов разрежён, но его рёбра дальние — они перепрыгивают пустое пространство, которое база не может перекрыть.",
@@ -858,6 +917,11 @@
     $$ \text{descend: } b_7 \to b_9,\quad d(b_9,q)=\mathbf{1.4142}=\text{brute-force NN} \;\Longrightarrow\; \text{recall@1}=\mathbf{1.0} $$
   </div>
   <p class="small muted center mt-2"><span lang="ru">Жадный поиск только по базе застревает в \(b_4\), потому что ни одно базовое ребро не достаёт до правого кластера — <strong>полнота 0,0</strong>. Войдя в разреженный хаб \(b_2\), один переход \(13{,}0\to 2{,}0\) перепрыгивает разрыв, затем плотная база уточняет до \(b_9\) на \(1{,}4142\) — <strong>полнота 1,0</strong>. Именно верхний слой заставляет жадный спуск работать на масштабе.</span><span lang="en">Base-only greedy traps at \(b_4\) because no base edge reaches the right-hand cluster — <strong>recall 0.0</strong>. Entering at the sparse hub \(b_2\), one \(13.0\to 2.0\) hop leaps the gap, then the dense base refines to \(b_9\) at \(1.4142\) — <strong>recall 1.0</strong>. The upper layer is what makes greedy descent work at scale.</span></p>
+  <div class="def-where formula-key" data-defines="b_0 b_2 b_1 b_4 b_7 b_9 d q">
+    <span>\(b_{0}, b_{2}, b_{1}, b_{4}, b_{7}, b_{9}\) — <span lang="ru">вершины базового слоя</span><span lang="en">base layer vertices</span></span>
+    <span>\(d\) — <span lang="ru">расстояние до запроса</span><span lang="en">distance to the query</span></span>
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="viz" data-max-step="4" data-current-step="0" data-screen-label="19 Viz · Recall vs ef">
@@ -890,6 +954,9 @@
     }}
   </script>
   <p class="viz-caption"><span lang="ru">На худшем случае из 30 узлов (старт дальше всего от \(q\)): \(\textrm{ef}=1\) держит одного кандидата и застревает на полноте \(\mathbf{0{,}0}\) (5 кандидатов вычислено); \(\textrm{ef}\ge 2\) держит более широкий список и достигает \(\mathbf{1{,}0}\). На одном запросе recall@1 бинарна (\(0\) или \(1\)), поэтому она ступенчата; гладкое колено полнота-против-ef появляется лишь при усреднении по набору запросов. За коленом полнота остаётся \(1{,}0\), но стоимость растёт (15 → 26) — чистые накладные расходы, вот настоящая кривая здесь.</span><span lang="en">On a 30-node worst case (start farthest from \(q\)): \(\textrm{ef}=1\) keeps one candidate and traps at recall \(\mathbf{0.0}\) (5 candidates evaluated); \(\textrm{ef}\ge 2\) keeps a wider list and reaches \(\mathbf{1.0}\). On one query recall@1 is binary (\(0\) or \(1\)), so it steps; the smooth recall-vs-ef knee appears only when averaged over a query set. Past the knee, recall stays \(1.0\) but cost climbs (15 → 26) — pure overhead, the real curve here.</span></p>
+  <div class="def-where formula-key" data-defines="q">
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="table" data-screen-label="20 Table · ef / M knobs">
@@ -937,6 +1004,9 @@
   <div class="viz-frame fig-fit" style="--fig-max:30cqh; --fig-w:40%;">
     <img src="assets/img/L9/L9-12-ef-knob.webp?v=1" alt="Séréga turns a dial labelled ef; a widening fan of candidate-beams sweeps past a local-minimum pit and reaches the true star, while a small recall gauge climbs." />
   </div>
+  <div class="def-where formula-key" data-defines="M">
+    <span>\(M\) — <span lang="ru">ограничение числа связей в графе</span><span lang="en">graph connectivity parameter</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="definition" data-screen-label="21 Definition · When HNSW">
@@ -954,6 +1024,9 @@
       <p class="small muted"><span lang="ru">Поэтому HNSW в одиночку прожорлив по RAM на миллиарде векторов. Именно поэтому в продакшне его сочетают с PQ (HNSW-PQ) — граф ради скорости, коды ради памяти. Следующие коридоры, IVF и PQ, атакуют стену памяти напрямую.</span><span lang="en">So HNSW alone is RAM-hungry at a billion vectors. That is exactly why production pairs it with PQ (HNSW-PQ) — the graph for speed, the codes for memory. The next lanes, IVF and PQ, attack the memory wall directly.</span></p>
     </div>
   </div>
+  <div class="def-where formula-key" data-defines="O">
+    <span>\(O\) — <span lang="ru">порядок роста затрат</span><span lang="en">asymptotic cost</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="divider" data-screen-label="22 Divider · IVF">
@@ -964,6 +1037,9 @@
   </div>
   <div class="viz-frame fig-fit" style="--fig-max:60cqh; --fig-w:50%;">
     <img src="assets/img/L9/L9-03-sectors-ivf.webp?v=1" alt="The galaxy carved into three glowing sectors (Voronoi cells); Séréga probes the two sectors nearest his query and ignores the rest." />
+  </div>
+  <div class="def-where formula-key" data-defines="k">
+    <span>\(k\) — <span lang="ru">число центроидов в кодовой книге</span><span lang="en">codebook size in centroids</span></span>
   </div>
   
 </section>
@@ -981,6 +1057,10 @@
       <p><span lang="ru">Во время запроса найди <strong>nprobe</strong> ячеек, чьи центроиды ближе всего к запросу, и просканируй только их — не все \(N\) векторов. Стоимость поиска \(\approx O(\textrm{nprobe}\cdot \tfrac{N}{\textrm{nlist}}\cdot d)\).</span><span lang="en">At query time, find the <strong>nprobe</strong> cells whose centroids are nearest the query and scan only those — not all \(N\) vectors. Search cost \(\approx O(\textrm{nprobe}\cdot \tfrac{N}{\textrm{nlist}}\cdot d)\).</span></p>
       <p class="small muted"><span lang="ru">Больше ячеек (крупнее nlist) → меньше векторов на ячейку → быстрее, но истинный сосед вероятнее окажется в ячейке, которую ты не зондировал. nprobe меняет полноту на скорость.</span><span lang="en">More cells (larger nlist) → fewer vectors per cell → faster, but a true neighbour is likelier to fall in a cell you didn't probe. nprobe trades recall for speed.</span></p>
     </div>
+  </div>
+  <div class="def-where formula-key" data-defines="k O">
+    <span>\(k\) — <span lang="ru">число центроидов в кодовой книге</span><span lang="en">codebook size in centroids</span></span>
+    <span>\(O\) — <span lang="ru">порядок роста затрат</span><span lang="en">asymptotic cost</span></span>
   </div>
   
 </section>
@@ -1153,6 +1233,9 @@
     $$ \text{nprobe}=2:\ \text{probe } c_0, c_1 \;\Longrightarrow\; \text{find } 3/3 \;\Longrightarrow\; \text{recall@3} = \mathbf{1.0} $$
   </div>
   <p class="small muted center mt-2"><span lang="ru">Третий истинный сосед лежит прямо за границей в \(c_1\), <strong>второй по близости</strong> ячейке — одно зондирование его упускает, два — восстанавливают. Опасность — <strong>граничный сосед</strong>; nprobe — это регулятор между скоростью и полнотой.</span><span lang="en">The third true neighbour sits just across the border in \(c_1\), the <strong>second-nearest</strong> cell — one probe alone misses it, two probes recover it. The danger is the <strong>boundary neighbour</strong>; nprobe is the dial between speed and recall.</span></p>
+  <div class="def-where formula-key" data-defines="c_0 c_1">
+    <span>\(c_{0}, c_{1}\) — <span lang="ru">кластеры индекса</span><span lang="en">index clusters</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="archflow" data-max-step="6" data-current-step="0" data-screen-label="26 Archflow · IVF nprobe sweep">
@@ -1207,6 +1290,9 @@
     }}
   </script>
   <p class="viz-caption"><span lang="ru">Запрос попадает в \(c_0\); его 5 истинных соседей разбросаны по 3 ближайшим ячейкам. \(\textrm{nprobe}=1\) сканирует 4 точки → recall@5 \(\mathbf{0{,}6}\); \(=2\) сканирует 8 → \(\mathbf{0{,}8}\); \(=3\) сканирует 13 → \(\mathbf{1{,}0}\). Дальше (просканировано 17, 20) полнота остаётся \(1{,}0\) — чистая лишняя работа.</span><span lang="en">Query lands in \(c_0\); its 5 true neighbours spread across the 3 nearest cells. \(\textrm{nprobe}=1\) scans 4 points → recall@5 \(\mathbf{0.6}\); \(=2\) scans 8 → \(\mathbf{0.8}\); \(=3\) scans 13 → \(\mathbf{1.0}\). Beyond that (17, 20 scanned) recall stays \(1.0\) — pure extra work.</span></p>
+  <div class="def-where formula-key" data-defines="c_0">
+    <span>\(c_{0}\) — <span lang="ru">кластеры индекса</span><span lang="en">index clusters</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="formula" data-screen-label="27 nprobe sweep, by hand">
@@ -1220,6 +1306,10 @@
     $$ \textrm{nprobe}=4:\ \text{scan } 17;\quad \textrm{nprobe}=5:\ \text{scan } 20 \;\Longrightarrow\; \text{recall stays } \mathbf{1.0} \text{ (diminishing returns)} $$
   </div>
   <p class="small muted center mt-2"><span lang="ru">5 истинных соседей лежат в трёх ближайших ячейках \(c_0, c_4, c_1\) — поэтому три зондирования уже дают полную полноту. Четвёртая и пятая ячейки лишь добавляют работы: <strong>число просканированных точек</strong> растёт \(4 \to 8 \to 13 \to 17 \to 20\), а полнота держится на \(1{,}0\). Колено — при \(\textrm{nprobe}=3\).</span><span lang="en">The 5 true neighbours sit in the three nearest cells \(c_0, c_4, c_1\) — so three probes already give full recall. Cells four and five only add work: <strong>points scanned</strong> climbs \(4 \to 8 \to 13 \to 17 \to 20\) while recall is flat at \(1.0\). The knee is at \(\textrm{nprobe}=3\).</span></p>
+  <div class="def-where formula-key" data-defines="k c_0 c_4 c_1">
+    <span>\(k\) — <span lang="ru">число соседей</span><span lang="en">neighbour count</span></span>
+    <span>\(c_{0}, c_{4}, c_{1}\) — <span lang="ru">кластеры индекса</span><span lang="en">index clusters</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="viz" data-max-step="4" data-current-step="0" data-screen-label="28 Viz · Recall vs nprobe">
@@ -1267,6 +1357,10 @@
       <p><span lang="ru"><strong>Подвох:</strong> <strong>граничный сосед</strong> — истинный сосед прямо за границей ячейки теряется, пока ты не зондируешь эту ячейку. Увеличение nprobe его восстанавливает, но сканирует больше.</span><span lang="en"><strong>The catch:</strong> the <strong>boundary neighbour</strong> — a true neighbour just across a cell border is missed until you probe that cell. Raising nprobe recovers it but scans more.</span></p>
       <p class="small muted"><span lang="ru">IVF всё ещё хранит полные векторы, поэтому сам по себе он не решает стену <em>памяти</em> — вот почему в продакшне его сочетают с PQ как <code>IVF-PQ</code>: ячейки ради скорости, коды ради RAM. Это третий коридор.</span><span lang="en">IVF still stores full vectors, so it does not solve the <em>memory</em> wall on its own — which is why production stacks it with PQ as <code>IVF-PQ</code>: the cells for speed, the codes for RAM. That is the third lane.</span></p>
     </div>
+  </div>
+  <div class="def-where formula-key" data-defines="N k">
+    <span>\(N\) — <span lang="ru">число документов в коллекции</span><span lang="en">corpus size in documents</span></span>
+    <span>\(k\) — <span lang="ru">число центроидов в кодовой книге</span><span lang="en">codebook size in centroids</span></span>
   </div>
   
 </section>
@@ -1411,6 +1505,11 @@
     $$ \text{ADC: an } m\times k = 4\times256 \text{ table}; \quad \text{representative recall@1 (PQ-m4)} \approx \mathbf{0.70} $$
   </div>
   <p class="small muted center mt-2"><span lang="ru">256 центроидов → 1-байтовый индекс на подвектор. Память сжимается \(8\times\); немного полноты — вот цена — регулятор память↔полнота. <strong>Фронтир:</strong> TurboQuant устраняет обучение кодовой книги (слайд про фронтир дальше в этом блоке PQ).</span><span lang="en">256 centroids → a 1-byte index per subvector. Memory shrinks \(8\times\); a little recall is the price — the memory↔recall dial. <strong>Frontier:</strong> TurboQuant removes codebook training (the frontier slide later in this PQ block).</span></p>
+  <div class="def-where formula-key" data-defines="D m k">
+    <span>\(D\) — <span lang="ru">размерность исходного вектора</span><span lang="en">original dimension</span></span>
+    <span>\(m\) — <span lang="ru">число подвекторов</span><span lang="en">subvector count</span></span>
+    <span>\(k\) — <span lang="ru">число центроидов в кодовой книге</span><span lang="en">codebook size in centroids</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="formula" data-screen-label="34 Codebook training, by hand">
@@ -1426,6 +1525,12 @@
   <p class="small muted center mt-2"><span lang="ru">Каждая итерация Ллойда <em>назначает</em> точки к ближайшему центроиду, затем <em>пересчитывает</em> каждый центроид как среднее своего кластера. Инерция (суммарная квадратичная ошибка) <strong>монотонно не возрастает</strong>: \(284{,}0 \to 20{,}6875 \to 2{,}6667\). Это выполняется один раз на подпространство, офлайн — цена обучения, которую PQ платит за своё сжатие. (TurboQuant устраняет его полностью — слайд про фронтир через несколько слайдов.)</span><span lang="en">Each Lloyd iteration <em>assigns</em> points to the nearest centroid, then <em>recomputes</em> each centroid as its cluster mean. Inertia (total squared error) is <strong>monotone non-increasing</strong>: \(284.0 \to 20.6875 \to 2.6667\). This runs once per subspace, offline — the training cost PQ pays for its compression. (TurboQuant removes it entirely — the frontier slide a few slides on.)</span></p>
   <div class="viz-frame fig-fit" style="--fig-max:30cqh; --fig-w:38%;">
     <img src="assets/img/L9/L9-13-codebook-training.webp?v=1" alt="Séréga stamps a sheet of tiles: scattered points are herded toward two centroid-stamps over two passes, the clusters tightening — Lloyd's k-means iterations." />
+  </div>
+  <div class="def-where formula-key" data-defines="k c_0 c_1 x c">
+    <span>\(k\) — <span lang="ru">число центроидов в кодовой книге</span><span lang="en">codebook size in centroids</span></span>
+    <span>\(c_{0}, c_{1}\) — <span lang="ru">центроиды кодовой книги</span><span lang="en">codebook centroids</span></span>
+    <span>\(x\) — <span lang="ru">обучающий вектор</span><span lang="en">training vector</span></span>
+    <span>\(c\) — <span lang="ru">центроид кластера</span><span lang="en">cluster centroid</span></span>
   </div>
   
 </section>
@@ -1465,6 +1570,12 @@
     }}
   </script>
   <p class="viz-caption"><span lang="ru">Раздели запрос на \(m=4\) подзапроса и предвычисли \(m\times k\) таблицу квадратов подрасстояний. Вектор базы, хранимый как коды \([2,0,3,1]\), стоит \(\hat d^2=\sum_j \textrm{table}[j][\textrm{code}_j]=2+0+20+13=\mathbf{35}\) — четыре обращения, никакой арифметики полного вектора. Точное расстояние — \(37\); разрыв в \(2\) — это ошибка квантования. ADC асимметрична и смещена: она измеряет расстояние до реконструкции по каждому подпространству, поэтому эти ошибки накапливаются по \(m\) подпространствам — в иллюстративной конфигурации ниже полнота около \(0{,}7\), но это не универсальный предел. OPQ снижает ошибку квантования (вращение в продакшн-строке фабрики).</span><span lang="en">Split the query into \(m=4\) subqueries and precompute an \(m\times k\) table of squared sub-distances. A database vector stored as codes \([2,0,3,1]\) costs \(\hat d^2=\sum_j \textrm{table}[j][\textrm{code}_j]=2+0+20+13=\mathbf{35}\) — four lookups, no full-vector math. The exact distance is \(37\); the gap of \(2\) is the quantization error. ADC is asymmetric and biased: it measures distance to the per-subspace reconstruction, so these errors accumulate across the \(m\) subspaces — that accumulation is exactly what caps recall near \(0.7\) and what OPQ (the rotation in the production factory string) reduces.</span></p>
+  <div class="def-where formula-key" data-defines="m k hat-d j">
+    <span>\(m\) — <span lang="ru">число подвекторов</span><span lang="en">subvector count</span></span>
+    <span>\(k\) — <span lang="ru">число центроидов в кодовой книге</span><span lang="en">codebook size in centroids</span></span>
+    <span>\(\hat{d}\) — <span lang="ru">оценка расстояния по коду</span><span lang="en">distance estimate from the code</span></span>
+    <span>\(j\) — <span lang="ru">индекс подвектора</span><span lang="en">subvector index</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="viz" data-max-step="3" data-current-step="0" data-screen-label="36 Viz · PQ memory across configs">
@@ -1499,6 +1610,10 @@
     }}
   </script>
   <p class="viz-caption"><span lang="ru">Вектор 768-мерный (3072 Б): \(m=96,k=256\) → 96 Б/вектор (\(\mathbf{32\times}\), 96 ГБ при \(10^9\)); удвой до \(m=192\) → 192 Б (\(\mathbf{16\times}\), тоньше коды, больше RAM); опусти до \(k=16\) (4 бита/код) → 48 Б (\(\mathbf{64\times}\), 48 ГБ). Вектор 128-мерный при \(m=8,k=256\) → 8 Б (\(\mathbf{64\times}\)). Больше подвекторов или больше бит = выше полнота и больше памяти; меньше = наоборот.</span><span lang="en">A 768-d vector (3072 B): \(m=96,k=256\) → 96 B/vec (\(\mathbf{32\times}\), 96 GB @ \(10^9\)); double to \(m=192\) → 192 B (\(\mathbf{16\times}\), finer codes, more RAM); drop to \(k=16\) (4 bits/code) → 48 B (\(\mathbf{64\times}\), 48 GB). A 128-d vector at \(m=8,k=256\) → 8 B (\(\mathbf{64\times}\)). More subvectors or more bits = higher recall and more memory; fewer = the opposite.</span></p>
+  <div class="def-where formula-key" data-defines="m k">
+    <span>\(m\) — <span lang="ru">число подвекторов</span><span lang="en">subvector count</span></span>
+    <span>\(k\) — <span lang="ru">число центроидов в кодовой книге</span><span lang="en">codebook size in centroids</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="default" data-screen-label="37 Frontier · TurboQuant">
@@ -1614,6 +1729,10 @@
     <span lang="ru">Вот честный итог сравнения, и он не в пользу RaBitQ по памяти: <strong>PQ жмёт в двенадцать раз сильнее</strong>. Зато у RaBitQ нет обучения, нет кодовой книги в памяти и есть граница ошибки, которая <em>улучшается</em> с ростом размерности — при \(D=8\) коридор \(0{,}378\), при \(D=768\) уже \(0{,}036\). Для эмбеддингов, где \(D\) исчисляется сотнями, это работает в нужную сторону.</span>
     <span lang="en">Here is the honest tally, and on memory it does not favour RaBitQ: <strong>PQ compresses twelve times harder</strong>. What RaBitQ gets instead is no training, no codebook in memory, and an error bound that <em>improves</em> with dimension — at \(D=8\) the corridor is \(0.378\), at \(D=768\) it is \(0.036\). For embeddings, where \(D\) runs into the hundreds, that slope points the right way.</span>
   </p>
+  <div class="def-where formula-key" data-defines="D m">
+    <span>\(D\) — <span lang="ru">размерность исходного вектора</span><span lang="en">original dimension</span></span>
+    <span>\(m\) — <span lang="ru">число подвекторов</span><span lang="en">subvector count</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="definition" data-screen-label="37d Definition · When RaBitQ">
@@ -1695,6 +1814,10 @@
     <span lang="ru">Восемь измерений уместились в <strong>один байт</strong>, и обрати внимание, чего в этой процедуре нет: обучения, поиска ближайшего центроида по таблице, самой таблицы. Есть знаки и одно произведение. Именно поэтому построение индекса упирается в скорость чтения векторов, а не в k-средних, — и именно поэтому граница ошибки выводится из размерности, а не измеряется на удачном корпусе.</span>
     <span lang="en">Eight dimensions fit into <strong>one byte</strong>, and notice what this procedure does not contain: training, a table lookup for the nearest centroid, the table itself. There are signs and one product. That is why index construction is bounded by how fast you can read vectors rather than by k-means — and why the error bound follows from the dimension instead of being measured on a lucky corpus.</span>
   </p>
+  <div class="def-where formula-key" data-defines="D o">
+    <span>\(D\) — <span lang="ru">размерность исходного вектора</span><span lang="en">original dimension</span></span>
+    <span>\(o\) — <span lang="ru">центр для кодирования</span><span lang="en">quantization centre</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="formula" data-screen-label="37f Цена одной оценки: таблица против popcount">
@@ -1732,6 +1855,10 @@
     <span lang="ru">Сравнивать эти числа лоб в лоб нельзя — они про разные вещи. Смысл в другом: у PQ стоимость размазана на подготовку и на случайные обращения, у RaBitQ она вся в последовательном чтении битов, которое процессор любит. Отсюда и разрыв в пропускной способности со слайда напротив: дело не только в том, сколько операций, а в том, куда за ними приходится ходить.</span>
     <span lang="en">These numbers cannot be compared head-on — they measure different things. The point is elsewhere: PQ spreads its cost between setup and random lookups, RaBitQ puts all of it into a sequential read of bits, which the processor likes. That is where the throughput gap on the facing slide comes from: not only how many operations, but where you must go to get them.</span>
   </p>
+  <div class="def-where formula-key" data-defines="m k">
+    <span>\(m\) — <span lang="ru">число подвекторов</span><span lang="en">subvector count</span></span>
+    <span>\(k\) — <span lang="ru">число центроидов в кодовой книге</span><span lang="en">codebook size in centroids</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="definition" data-screen-label="38 Definition · When PQ">
@@ -1821,6 +1948,11 @@
     </tbody>
   </table>
   <p class="small muted center mt-3"><span lang="ru">Сжатие \(8\times\) — игрушечная цифра; на реальной 768-мерной конфигурации это \(32\times\). Полнота \(0{,}7\) здесь — иллюстративная величина для PQ-m4, а не число из Jégou et al. 2011. Ни один индекс не выигрывает каждый столбец — выбор — это компромисс.</span><span lang="en">Compression \(8\times\) is the toy figure; at a real 768-d config it is \(32\times\). Recall \(0.7\) here is an illustrative value for PQ-m4, not a number from Jégou et al. 2011 — their Table IV reports a different figure for m=4. No single index wins every column — the choice is a tradeoff.</span></p>
+  <div class="def-where formula-key" data-defines="O N D">
+    <span>\(O\) — <span lang="ru">порядок роста затрат</span><span lang="en">asymptotic cost</span></span>
+    <span>\(N\) — <span lang="ru">число документов в коллекции</span><span lang="en">corpus size in documents</span></span>
+    <span>\(D\) — <span lang="ru">размерность исходного вектора</span><span lang="en">original dimension</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="walkthrough" data-max-step="4" data-current-step="0" data-screen-label="41 Walkthrough · Decision tree">
@@ -1855,6 +1987,12 @@
     <button data-step-act="prev" aria-label="Previous step">&larr;</button>
     <span class="step-counter">4/4</span>
     <button data-step-act="next" aria-label="Next step">&rarr;</button>
+  </div>
+  <div class="def-where formula-key" data-defines="O N k D">
+    <span>\(O\) — <span lang="ru">порядок роста затрат</span><span lang="en">asymptotic cost</span></span>
+    <span>\(N\) — <span lang="ru">число документов в коллекции</span><span lang="en">corpus size in documents</span></span>
+    <span>\(k\) — <span lang="ru">число соседей</span><span lang="en">neighbour count</span></span>
+    <span>\(D\) — <span lang="ru">размерность исходного вектора</span><span lang="en">original dimension</span></span>
   </div>
   
 </section>
@@ -1953,6 +2091,10 @@ assert faiss.extract_index_ivf(idx).nprobe == 16</code></pre>
     </tbody>
   </table>
   <p class="small muted center mt-3"><span lang="ru">Третья строка — вся лекция в одну строку: <strong>OPQ</strong> предварительно поворачивает векторы, чтобы PQ сжимал лучше, <strong>IVF</strong> разбивает пространство, граф <strong>HNSW</strong> индексирует центроиды, так что даже поиск грубого квантователя — \(O(\log \textrm{nlist})\), а <strong>PQ</strong> сворачивает каждый вектор до 64 байт. Граф + разбиение + сжатие, скомпонованные.</span><span lang="en">The third string is the whole lecture in one line: <strong>OPQ</strong> pre-rotates so PQ compresses better, <strong>IVF</strong> partitions space, an <strong>HNSW</strong> graph indexes the centroids so even the coarse-quantizer lookup is \(O(\log \textrm{nlist})\), and <strong>PQ</strong> folds each vector to 64 bytes. Graph + partition + compression, composed.</span></p>
+  <div class="def-where formula-key" data-defines="M O">
+    <span>\(M\) — <span lang="ru">ограничение числа связей в графе</span><span lang="en">graph connectivity parameter</span></span>
+    <span>\(O\) — <span lang="ru">порядок роста затрат</span><span lang="en">asymptotic cost</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="table" data-screen-label="45a Table · Vector DB landscape">
@@ -2017,6 +2159,16 @@ assert faiss.extract_index_ivf(idx).nprobe == 16</code></pre>
     </div>
   </div>
   <p class="small muted center mt-3"><span lang="ru">Цена первой школы &mdash; <strong>связность</strong>: жёсткий \(P\) рвёт подграф \(G[D_P]\) на куски, и спуск утыкается в <em>ту самую</em> ловушку локального минимума из акта про HNSW &mdash; вырытую предикатом, а не геометрией, и <code>efSearch</code> из неё уже не вытаскивает. Поэтому движок знает селективность заранее и при жёстком \(P\) уходит в точный перебор. Исключение: pgvector фильтрует <em>после</em> обхода &mdash; постфильтрация из первой колонки, пока не построишь частичный индекс.</span><span lang="en">The first school pays in <strong>connectivity</strong>: a tight \(P\) shatters the subgraph \(G[D_P]\), and greedy descent dead-ends in <em>the same</em> local-minimum trap as in the HNSW act &mdash; dug by the predicate, not by geometry, and <code>efSearch</code> no longer digs you out. So the engine knows selectivity up front and goes exact once \(P\) is tight. The exception: pgvector filters <em>after</em> scanning the index by default &mdash; the post-filter of the first column, until you build a partial index.</span></p>
+  <div class="def-where formula-key" data-defines="E ANN_k k q D_P s O G">
+    <span>\(\mathbb{E}\) — <span lang="ru">математическое ожидание</span><span lang="en">expected value</span></span>
+    <span>\(\mathrm{ANN}_{k}\) — <span lang="ru">приближённо найденные соседи</span><span lang="en">approximate nearest neighbours</span></span>
+    <span>\(k\) — <span lang="ru">число соседей</span><span lang="en">neighbour count</span></span>
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(D_{P}\) — <span lang="ru">документы, прошедшие фильтр</span><span lang="en">documents satisfying the filter</span></span>
+    <span>\(s\) — <span lang="ru">доля подходящих документов</span><span lang="en">fraction passing the filter</span></span>
+    <span>\(O\) — <span lang="ru">порядок роста затрат</span><span lang="en">asymptotic cost</span></span>
+    <span>\(G\) — <span lang="ru">граф поиска</span><span lang="en">search graph</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="definition" data-screen-label="45c Updates and deletes">
@@ -2117,7 +2269,10 @@ assert faiss.extract_index_ivf(idx).nprobe == 16</code></pre>
     <span class="step-counter">0/6</span>
     <button data-step-act="next" aria-label="Next step">→</button>
   </div>
-
+  <div class="def-where formula-key" data-defines="p_99 p_50">
+    <span>\(p_{99}\) — <span lang="ru">99-й перцентиль задержки</span><span lang="en">99th percentile of latency</span></span>
+    <span>\(p_{50}\) — <span lang="ru">медиана задержки</span><span lang="en">median latency</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="sequence" data-max-step="3" data-current-step="0" data-budget="200" data-screen-label="47 Sequence · Warm cache">
@@ -2162,7 +2317,9 @@ assert faiss.extract_index_ivf(idx).nprobe == 16</code></pre>
     <span class="step-counter">0/3</span>
     <button data-step-act="next" aria-label="Next step">→</button>
   </div>
-
+  <div class="def-where formula-key" data-defines="p_99">
+    <span>\(p_{99}\) — <span lang="ru">99-й перцентиль задержки</span><span lang="en">99th percentile of latency</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="formula" data-screen-label="48 Exact vs ANN, an illustrative budget">
@@ -2212,13 +2369,18 @@ assert faiss.extract_index_ivf(idx).nprobe == 16</code></pre>
     <div class="col">
       <ul class="check-list">
         <li><span lang="ru"><strong>Кэшируй горячий хвост</strong> — повторы возвращаются за \(\approx 5\) мс; инвалидация кэша следует за перестройками индекса.</span><span lang="en"><strong>Cache the hot tail</strong> — repeats return in \(\approx 5\)ms; cache invalidation tracks index rebuilds.</span></li>
-        <li><span lang="ru"><strong>Бюджетируй RAM</strong> — сжатый индекс всё равно должен поместиться; рассчитывай его от \(N\times\) байт/вектор.</span><span lang="en"><strong>Budget the RAM</strong> — the compressed index still has to fit; size it against \(N\times\) bytes/vector.</span></li>
+        <li><span lang="ru"><strong>Оцени память</strong> — умножь \(N\) на число байтов на вектор и учти накладные расходы.</span><span lang="en"><strong>Estimate RAM</strong> — multiply \(N\) by bytes per vector and allow for overhead.</span></li>
         <li><span lang="ru"><strong>Фильтр + ANN вместе</strong> — фильтры по метаданным и окна свежести взаимодействуют с ячейками/графом; тестируй их как один путь.</span><span lang="en"><strong>Filter + ANN together</strong> — metadata filters and freshness windows interact with the cells/graph; test them as one path.</span></li>
-        <li><span lang="ru"><strong>Держи flat как базовый вариант</strong> — точный эталон, с которым ты всегда сверяешь полноту.</span><span lang="en"><strong>Keep a flat baseline</strong> — the exact ground truth you measure recall against, forever.</span></li>
+        <li><span lang="ru"><strong>Сверяйся с точным поиском</strong> — измеряй полноту относительно flat.</span><span lang="en"><strong>Keep a flat baseline</strong> — measure recall against exact results.</span></li>
       </ul>
     </div>
   </div>
   <p class="small muted center mt-2"><span lang="ru">Ноутбук, который находит соседей, — это лёгкие <strong>10%</strong>. Этот список — те самые <strong>90%</strong>, которые держат Серёгу на вахте, — и именно отсюда подхватывает L16 (оценивание и мониторинг).</span><span lang="en">The notebook that finds neighbours is the easy <strong>10%</strong>. This list is the <strong>90%</strong> that keep Séréga on watch — and it is where L16 (evaluation &amp; monitoring) picks up.</span></p>
+  <div class="def-where formula-key" data-defines="p_99 p_50 N">
+    <span>\(p_{99}\) — <span lang="ru">99-й перцентиль задержки</span><span lang="en">99th percentile of latency</span></span>
+    <span>\(p_{50}\) — <span lang="ru">медиана задержки</span><span lang="en">median latency</span></span>
+    <span>\(N\) — <span lang="ru">число векторов в индексе</span><span lang="en">indexed vector count</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="quiz" data-screen-label="51 Quiz · HNSW">
@@ -2323,6 +2485,11 @@ assert faiss.extract_index_ivf(idx).nprobe == 16</code></pre>
         <span lang="ru"><strong>B.</strong> Вектор базы хранится как коды \([2,0,3,1]\) — <em>ближайший центроид</em> на подпространство, а не точный подвектор. ADC суммирует ячейки таблицы \(2+0+20+13=35\), что есть расстояние до этой <em>реконструкции</em>; истинный вектор — на \(37\). \(2\) — это ошибка квантования, цена сжатия. Это точная арифметика, а не округление (A), а стоимость таблицы отдельна (C). Вот почему репрезентативная recall@1 для PQ-m4 составляет \(\approx 0{,}70\), а не \(1{,}0\).</span><span lang="en"><strong>B.</strong> The database vector is stored as codes \([2,0,3,1]\) — the <em>nearest centroid</em> per subspace, not the exact subvector. ADC sums the table cells \(2+0+20+13=35\), which is the distance to that <em>reconstruction</em>; the true vector is at \(37\). The \(2\) is the quantization error — the price of compression. It is exact arithmetic, not rounding (A), and the table cost is separate (C). This is why a representative PQ-m4 recall@1 is \(\approx 0.70\), not \(1.0\).</span>
       </div>
     </details>
+  </div>
+  <div class="def-where formula-key" data-defines="hat-d m k">
+    <span>\(\hat{d}\) — <span lang="ru">оценка расстояния по коду</span><span lang="en">distance estimate from the code</span></span>
+    <span>\(m\) — <span lang="ru">число подвекторов</span><span lang="en">subvector count</span></span>
+    <span>\(k\) — <span lang="ru">число центроидов в кодовой книге</span><span lang="en">codebook size in centroids</span></span>
   </div>
   
 </section>

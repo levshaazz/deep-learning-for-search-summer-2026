@@ -214,6 +214,12 @@
     <li class="obj-item"><span class="obj-check" aria-hidden="true">&check;</span><span class="obj-text"><span lang="ru"><strong>Разместить негатив на оси трудности</strong> &mdash; прочитать \(\cos(q,d^-)\) и упорядочить random <strong>0,05</strong> &rarr; in-batch <strong>0,41</strong> &rarr; BM25 <strong>0,63</strong> &rarr; dynamic <strong>0,75</strong>, против \(d^+\) на <strong>0,82</strong>.</span><span lang="en"><strong>Place a negative on the hardness axis</strong> &mdash; read \(\cos(q,d^-)\) and rank random <strong>0.05</strong> &rarr; in-batch <strong>0.41</strong> &rarr; BM25 <strong>0.63</strong> &rarr; dynamic <strong>0.75</strong>, against \(d^+\) at <strong>0.82</strong>.</span></span></li>
     <li class="obj-item"><span class="obj-check" aria-hidden="true">&check;</span><span class="obj-text"><span lang="ru"><strong>Сказать, что делает температура \(\tau\)</strong> &mdash; как \(\tau=0{,}1\) заостряет софтмакс и решает, насколько яростно наказывается самый трудный негатив.</span><span lang="en"><strong>Say what temperature \(\tau\) does</strong> &mdash; how \(\tau=0.1\) sharpens the softmax and decides how fiercely the hardest negative is punished.</span></span></li>
   </ul>
+  <div class="def-where formula-key" data-defines="k_neg q d tau">
+    <span>\(k_{\text{neg}}\) — <span lang="ru">число отрицательных примеров</span><span lang="en">negative sample count</span></span>
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+    <span>\(\tau\) — <span lang="ru">температура распределения</span><span lang="en">temperature parameter</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="default" data-screen-label="05 Objectives · the judgment">
@@ -227,6 +233,9 @@
     <li class="obj-item"><span class="obj-check" aria-hidden="true">&check;</span><span class="obj-text"><span lang="ru"><strong>Объяснить инверсию</strong> &mdash; почему <em>неочищенные</em> трудные негативы обрушивают recall@10 до <strong>0,411</strong>, <em>ниже</em> простого in-batch с <strong>0,645</strong>, пока денойзинг не восстановит его до <strong>0,783</strong>.</span><span lang="en"><strong>Explain the inversion</strong> &mdash; why <em>undenoised</em> hard negatives crash recall@10 to <strong>0.411</strong>, <em>below</em> plain in-batch's <strong>0.645</strong>, until denoising recovers it to <strong>0.783</strong>.</span></span></li>
     <li class="obj-item"><span class="obj-check" aria-hidden="true">&check;</span><span class="obj-text"><span lang="ru"><strong>Выбрать стратегию майнинга под бюджет</strong> &mdash; сопоставить заданный бюджет вычислений и разметки с нужной ступенью лестницы.</span><span lang="en"><strong>Pick a mining strategy for a budget</strong> &mdash; match a given compute and label budget to the right rung of the ladder.</span></span></li>
   </ul>
+  <div class="def-where formula-key" data-defines="d">
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="divider" data-screen-label="06 Divider · The Crucible">
@@ -292,6 +301,9 @@
       </div>
     </div>
   </div>
+  <div class="def-where formula-key" data-defines="d">
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="two-col" data-screen-label="09 InfoNCE, formally">
@@ -319,6 +331,15 @@
         <img src="assets/img/L13/L13-03-in-batch-arena.webp?v=1" alt="An arena where the query faces one true positive among a lineup of in-batch negatives — InfoNCE as a multiple-choice contest the model must win by scoring the positive highest." />
       </div>
     </div>
+  </div>
+  <div class="def-where formula-key" data-defines="L P e d tau i d_i">
+    <span>\(\mathcal{L}\) — <span lang="ru">функция потерь</span><span lang="en">loss function</span></span>
+    <span>\(P\) — <span lang="ru">вероятность события</span><span lang="en">event probability</span></span>
+    <span>\({e^{\,\cos(q,d^+)/\tau}}\) — <span lang="ru">основание натурального логарифма</span><span lang="en">natural logarithm base</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+    <span>\(\tau\) — <span lang="ru">температура распределения</span><span lang="en">temperature parameter</span></span>
+    <span>\(i\) — <span lang="ru">индексы кандидатов</span><span lang="en">candidate indices</span></span>
+    <span>\(d_{i}\) — <span lang="ru">документы с указанными индексами</span><span lang="en">documents at the given indices</span></span>
   </div>
   
 </section>
@@ -521,6 +542,17 @@
     $$ P^+ = \frac{e^{8.2}}{e^{8.2}+e^{0.5}+e^{4.1}+e^{6.3}+e^{7.5}+e^{7.9}} \approx 0.42,\quad \mathcal{L} = -\log P^+ \approx 0.88 $$
   </div>
   <p class="small muted center mt-2"><span lang="ru">Деление на \(\tau=0{,}1\) умножает каждый косинус на 10, так что \(d^+\) (8,2) доминирует &mdash; но лишь чуть-чуть. Самые трудные негативы \(n_4\) (7,5) и \(n_5\) (7,9) несут почти всю конкурирующую массу: именно они, а не лёгкий \(n_1\), задают потерю.</span><span lang="en">Dividing by \(\tau=0.1\) multiplies every cosine by 10, so \(d^+\) (8.2) dominates &mdash; but only just. The hardest negatives \(n_4\) (7.5) and \(n_5\) (7.9) carry almost all the competing mass: they, not the easy \(n_1\), set the loss.</span></p>
+  <div class="def-where formula-key" data-defines="z_i z i q tau d n_1 n_2 n_3 n_4 n_5 P e L">
+    <span>\(z_{i}, z\) — <span lang="ru">логиты после деления на температуру</span><span lang="en">temperature-scaled logits</span></span>
+    <span>\(i\) — <span lang="ru">индексы кандидатов</span><span lang="en">candidate indices</span></span>
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(\tau\) — <span lang="ru">температура распределения</span><span lang="en">temperature parameter</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+    <span>\(n_{1}, n_{2}, n_{3}, n_{4}, n_{5}\) — <span lang="ru">отрицательные примеры</span><span lang="en">negative examples</span></span>
+    <span>\(P\) — <span lang="ru">вероятность события</span><span lang="en">event probability</span></span>
+    <span>\({e^{8.2}}\) — <span lang="ru">основание натурального логарифма</span><span lang="en">natural logarithm base</span></span>
+    <span>\(\mathcal{L}\) — <span lang="ru">функция потерь</span><span lang="en">loss function</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="two-col" data-screen-label="12 Temperature & the ceiling">
@@ -556,6 +588,11 @@
       </div>
     </div>
   </div>
+  <div class="def-where formula-key" data-defines="tau N L_N">
+    <span>\(\tau\) — <span lang="ru">температура распределения</span><span lang="en">temperature parameter</span></span>
+    <span>\(N\) — <span lang="ru">число кандидатов в контрастной задаче</span><span lang="en">contrastive candidate count</span></span>
+    <span>\(L_{N}\) — <span lang="ru">потери InfoNCE при таком числе кандидатов</span><span lang="en">InfoNCE loss for this candidate count</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="default" data-screen-label="13 InfoNCE boundaries">
@@ -572,6 +609,9 @@
         <li class="obj-item"><span class="obj-check" aria-hidden="true">&middot;</span><span class="obj-text"><span lang="ru"><strong>Температура &mdash; ручка с ценой.</strong> Слишком мала &mdash; и градиент сваливается на один негатив &mdash; возможно, <em>токсичный</em>.</span><span lang="en"><strong>Temperature is a knob with a cost.</strong> Too small and the gradient piles on one negative &mdash; possibly a <em>toxic</em> one.</span></span></li>
       </ul>
     </div>
+  </div>
+  <div class="def-where formula-key" data-defines="N">
+    <span>\(N\) — <span lang="ru">число кандидатов в контрастной задаче</span><span lang="en">contrastive candidate count</span></span>
   </div>
   
 </section>
@@ -611,6 +651,9 @@
         <img src="assets/img/L13/L13-04-sir-cosine-hardness.webp?v=1" alt="Sir Cosine measuring the angle between the query and each negative on a unit arc — the closer a negative sits to the query in angle, the harder it is." />
       </div>
     </div>
+  </div>
+  <div class="def-where formula-key" data-defines="d">
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
   </div>
   
 </section>
@@ -785,6 +828,13 @@
       <p class="viz-caption"><span lang="ru">весь бюджет градиента достаётся тому, кто теснит &mdash; лёгким не достаётся почти ничего</span><span lang="en">the whole gradient budget goes to the one crowding the guard &mdash; the easy ones earn almost nothing</span></p>
     </div>
   </div>
+  <div class="def-where formula-key" data-defines="w_i i j e d_j tau">
+    <span>\(w_{i}\) — <span lang="ru">веса отрицательных примеров</span><span lang="en">negative example weights</span></span>
+    <span>\(i, j\) — <span lang="ru">индексы кандидатов</span><span lang="en">candidate indices</span></span>
+    <span>\({e^{\cos(q,\,d_i^-)/\tau}}\) — <span lang="ru">основание натурального логарифма</span><span lang="en">natural logarithm base</span></span>
+    <span>\(d_{j}\) — <span lang="ru">документы с указанными индексами</span><span lang="en">documents at the given indices</span></span>
+    <span>\(\tau\) — <span lang="ru">температура распределения</span><span lang="en">temperature parameter</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="formula" data-screen-label="18 The gradient weights, by hand">
@@ -798,6 +848,16 @@
     $$ w: \;\; n_1\,0.00 \;\;\; n_2\,0.01 \;\;\; n_3\,0.11 \;\;\; \mathbf{n_4\,0.35} \;\;\; \mathbf{n_5\,0.53} $$
   </div>
   <p class="small muted center mt-2"><span lang="ru">При \(z=\cos\times 10\) почти весь вес приходится на два самых трудных: \(w_5\approx0{,}53,\ w_4\approx0{,}35\) &mdash; вместе \(\approx0{,}88\) толчка, тогда как \(n_1\) не получает по сути ничего. При \(\tau\to0\) вес схлопывается на единственном самом трудном (<strong>hard-max</strong> ближайшего соседа). Негатив стоит <em>ровно</em> своего градиента.</span><span lang="en">With \(z=\cos\times 10\), almost all the weight lands on the two hardest: \(w_5\approx0.53,\ w_4\approx0.35\) &mdash; together \(\approx0.88\) of the push, while \(n_1\) gets essentially nothing. As \(\tau\to0\) the weight collapses onto the single hardest (nearest-neighbour <strong>hard-max</strong>). A negative is worth <em>exactly</em> its gradient.</span></p>
+  <div class="def-where formula-key" data-defines="w_i w w_5 w_4 i j e z_j z_i z q d_i tau n_1 n_2 n_3 n_4 n_5">
+    <span>\(w_{i}, w, w_{5}, w_{4}\) — <span lang="ru">веса отрицательных примеров</span><span lang="en">negative example weights</span></span>
+    <span>\(i, j\) — <span lang="ru">индексы кандидатов</span><span lang="en">candidate indices</span></span>
+    <span>\({e^{z_i}}\) — <span lang="ru">основание натурального логарифма</span><span lang="en">natural logarithm base</span></span>
+    <span>\(z_j, z_{i}, z\) — <span lang="ru">логиты после деления на температуру</span><span lang="en">temperature-scaled logits</span></span>
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(d_{i}\) — <span lang="ru">документы с указанными индексами</span><span lang="en">documents at the given indices</span></span>
+    <span>\(\tau\) — <span lang="ru">температура распределения</span><span lang="en">temperature parameter</span></span>
+    <span>\(n_{1}, n_{2}, n_{3}, n_{4}, n_{5}\) — <span lang="ru">отрицательные примеры</span><span lang="en">negative examples</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="two-col" data-screen-label="19 The hardest can break the blade">
@@ -841,6 +901,10 @@
         <li class="obj-item"><span class="obj-check" aria-hidden="true">&rarr;</span><span class="obj-text"><span lang="ru"><strong>Нужна вторая ось</strong> &mdash; одного числа \(\cos(q,d^-)\) мало, чтобы отличить учителя от самозванца.</span><span lang="en"><strong>We need a second axis</strong> &mdash; one number, \(\cos(q,d^-)\), is not enough to tell teacher from impostor.</span></span></li>
       </ul>
     </div>
+  </div>
+  <div class="def-where formula-key" data-defines="q d">
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
   </div>
   
 </section>
@@ -890,6 +954,11 @@
     </div>
   </div>
   <p class="small muted center mt-2"><span lang="ru">Дёшево, и модель почти ничему не учится.</span><span lang="en">Cheap, and the model learns almost nothing.</span></p>
+  <div class="def-where formula-key" data-defines="d q n_1">
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(n_{1}\) — <span lang="ru">отрицательные примеры</span><span lang="en">negative examples</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="two-col" data-screen-label="24 In-batch negatives (DPR)">
@@ -917,6 +986,9 @@
       </div>
     </div>
   </div>
+  <div class="def-where formula-key" data-defines="n_2">
+    <span>\(n_{2}\) — <span lang="ru">отрицательные примеры</span><span lang="en">negative examples</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="default" data-screen-label="25 BM25-hard negatives">
@@ -936,6 +1008,9 @@
     </div>
   </div>
   <p class="small muted center mt-2"><span lang="ru">Лексически трудное &ne; то, что путает плотная модель.</span><span lang="en">Lexically hard &ne; what the dense model confuses.</span></p>
+  <div class="def-where formula-key" data-defines="n_3">
+    <span>\(n_{3}\) — <span lang="ru">отрицательные примеры</span><span lang="en">negative examples</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="two-col" data-screen-label="26 ANCE · mine your own">
@@ -966,6 +1041,9 @@
         <div class="def-term"><span lang="ru">Хватит гадать, что модели трудно, &mdash; добудь это у самой модели.</span><span lang="en">Stop guessing what the model finds hard &mdash; mine it from the model itself.</span></div>
       </div>
     </div>
+  </div>
+  <div class="def-where formula-key" data-defines="n_4">
+    <span>\(n_{4}\) — <span lang="ru">отрицательные примеры</span><span lang="en">negative examples</span></span>
   </div>
   
 </section>
@@ -1120,6 +1198,9 @@
         <img src="assets/img/L13/L13-10-two-by-two.webp?v=1" alt="A 2x2 plane: the horizontal query-hardness axis where n4 and n5 are twins, and the vertical collateral-danger axis cos(d-,d+) where only n5 sits in the positive's neighbourhood." />
       </div>
     </div>
+  </div>
+  <div class="def-where formula-key" data-defines="d">
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
   </div>
   
 </section>
@@ -1492,6 +1573,9 @@
       <p class="viz-caption"><span lang="ru">если добытый &laquo;негатив&raquo; &mdash; непомеченный позитив, зазор учителя мал, и ученик не станет его отталкивать</span><span lang="en">if a mined &ldquo;negative&rdquo; is an unlabelled positive, the teacher&rsquo;s margin is small &mdash; so the student never pushes it away</span></p>
     </div>
   </div>
+  <div class="def-where formula-key" data-defines="d">
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="formula" data-screen-label="38a Margin-MSE, the loss itself">
@@ -1518,6 +1602,14 @@
     </div>
   </div>
   <p class="small muted center mt-2"><span lang="ru">InfoNCE знает лишь &laquo;позитив ближе всех&raquo; и толкает прочь любой негатив. Здесь цель приходит извне: у самозванца \(m_T\approx 0\) &mdash; значит и \(m_\theta\) обязан быть около нуля, ученик просто не разводит эту пару. Достойный негатив с большим \(m_T\) отталкивается по-прежнему. Релевантность вошла в обучение ровно одним числом &mdash; чужим зазором.</span><span lang="en">InfoNCE knows only &ldquo;the positive is nearest&rdquo; and pushes every negative away. Here the target comes from outside: for an impostor \(m_T\approx 0\) &mdash; so \(m_\theta\) must be near zero and the student never separates that pair. A worthy negative with a large \(m_T\) is still pushed. Relevance entered training as exactly one number &mdash; somebody else&rsquo;s margin.</span></p>
+  <div class="def-where formula-key" data-defines="L theta T m q d">
+    <span>\(\mathcal{L}\) — <span lang="ru">функция потерь</span><span lang="en">loss function</span></span>
+    <span>\(\theta\) — <span lang="ru">параметры модели</span><span lang="en">model parameters</span></span>
+    <span>\(T\) — <span lang="ru">модель-учитель</span><span lang="en">teacher model</span></span>
+    <span>\(m\) — <span lang="ru">разность оценок документов</span><span lang="en">document score gap</span></span>
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="two-col" data-screen-label="39 Boundaries · the impostor">
@@ -1576,6 +1668,9 @@
     </div>
   </div>
   <p class="small muted center mt-2"><span lang="ru">Бесплатные внутрибатчевые негативы перестают быть случайной удачей: <em>произведи</em> трудность вместо того, чтобы её майнить.</span><span lang="en">The free in-batch negatives stop being random luck: <em>manufacture</em> the hardness instead of mining for it.</span></p>
+  <div class="def-where formula-key" data-defines="d">
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="default" data-screen-label="42 The two-stage recipe (E5 / BGE / GTE)">
@@ -1612,6 +1707,15 @@
     <div class="var-block"><div class="var-symbol">\(U\) &middot; <span lang="ru">горстка трудных</span><span lang="en">a few hard</span></div><div class="var-desc"><strong><span lang="ru">оценка острая</span><span lang="en">a sharp estimate</span></strong><br /><span lang="ru">софтмакс отдаёт почти весь вес ближайшим (разбор градиента руками) &mdash; эти немногие и решают, где ляжет граница</span><span lang="en">the softmax hands nearly all weight to the closest (the gradient worked by hand) &mdash; those few decide where the boundary falls</span></div></div>
   </div>
   <p class="small muted center mt-2"><span lang="ru">Оба этапа кормят <em>одну</em> сумму разной выборкой: массовый батч держит её честной, чистая горстка трудных &mdash; острой. И вот почему горстка: смести выборку сильно &mdash; и модель разложит красиво лишь окрестность кромки. Самозванец из акта&nbsp;4 &mdash; то же смещение, с неверным знаком.</span><span lang="en">Both stages feed <em>one</em> sum with different samples: the massive batch keeps it honest, the clean handful keeps it sharp. That is why the handful stays small &mdash; bias it too far and the model tidies only the edge's neighbourhood. The impostor of act&nbsp;4 is the same bias, wrong sign.</span></p>
+  <div class="def-where formula-key" data-defines="L q d tau c D e">
+    <span>\(\mathcal{L}\) — <span lang="ru">функция потерь</span><span lang="en">loss function</span></span>
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+    <span>\(\tau\) — <span lang="ru">температура распределения</span><span lang="en">temperature parameter</span></span>
+    <span>\(c\) — <span lang="ru">кандидат в знаменателе</span><span lang="en">candidate in the denominator</span></span>
+    <span>\(D\) — <span lang="ru">набор отрицательных примеров</span><span lang="en">negative example set</span></span>
+    <span>\(e\) — <span lang="ru">основание натурального логарифма</span><span lang="en">natural logarithm base</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="default" data-screen-label="43 An honest toy">
@@ -1630,6 +1734,9 @@
     </div>
   </div>
   <p class="small muted center mt-2"><span lang="ru">Та же форма, но никогда та же ось Y: <em>доверяй направлению, которое заслужила игрушка, а не её абсолютной высоте.</em></span><span lang="en">Same shape, never the same y-axis: <em>trust the direction the toy earns, not its absolute height.</em></span></p>
+  <div class="def-where formula-key" data-defines="R">
+    <span>\(R\) — <span lang="ru">число релевантных документов</span><span lang="en">number of relevant documents</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="table" data-screen-label="44 The whole arc, in one view">

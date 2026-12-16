@@ -217,6 +217,10 @@
             <li class="obj-item"><span class="obj-check" aria-hidden="true">&check;</span><span class="obj-text"><strong><span lang="ru">Оценить ту же пару кросс-энкодером</span><span lang="en">Score the same pair with a cross-encoder</span></strong> — <span lang="ru">совместный вход \([\text{CLS}]\,q\,[\text{SEP}]\,d\,[\text{SEP}]\) &rarr; полное внимание &rarr; один логит; и что это даёт.</span><span lang="en">joint input \([\text{CLS}]\,q\,[\text{SEP}]\,d\,[\text{SEP}]\) &rarr; full attention &rarr; one logit; and what it buys.</span></span></li>
             <li class="obj-item"><span class="obj-check" aria-hidden="true">&check;</span><span class="obj-text"><strong><span lang="ru">Собрать нейронный каскад</span><span lang="en">Assemble the neural cascade</span></strong> — <span lang="ru">би-энкодер извлекает top-k &rarr; кросс-энкодер переранжирует top-10.</span><span lang="en">bi-encoder retrieve top-k &rarr; cross-encoder rerank top-10.</span></span></li>
           </ul>
+  <div class="def-where formula-key" data-defines="q d">
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="objectives" data-screen-label="05 Objectives · reason about">
@@ -229,6 +233,9 @@
             <li class="obj-item"><span class="obj-check" aria-hidden="true">&check;</span><span class="obj-text"><strong><span lang="ru">Рассуждать о глубине и потолке</span><span lang="en">Reason about depth &amp; the ceiling</span></strong> — <span lang="ru">глубина переранжирования \(k\) против задержки/SLA; пайплайн \(\le\) recall@k ретривера.</span><span lang="en">rerank depth \(k\) vs latency/SLA; the pipeline \(\le\) the retriever&rsquo;s recall@k.</span></span></li>
             <li class="obj-item"><span class="obj-check" aria-hidden="true">&check;</span><span class="obj-text"><strong><span lang="ru">Опровергнуть «плотный всегда бьёт BM25»</span><span lang="en">Refute &ldquo;dense always beats BM25&rdquo;</span></strong> — <span lang="ru">zero-shot BEIR (отсылка к L3); мост к гибриду/ColBERT (L12) и ANN (L13).</span><span lang="en">with the zero-shot BEIR evidence (callback L3); bridge to hybrid/ColBERT (L12) and ANN (L13).</span></span></li>
           </ul>
+  <div class="def-where formula-key" data-defines="k">
+    <span>\(k\) — <span lang="ru">глубина выдачи</span><span lang="en">retrieval depth</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="divider" data-screen-label="06 Divider · Scouts and Judges">
@@ -266,6 +273,10 @@
             </div>
           </div>
           <p class="viz-caption"><span lang="ru">Как при найме: можно <em>просмотреть</em> тысячи резюме дёшево, но <em>собеседовать</em> можно лишь немногих. Нельзя собеседовать всех&nbsp;&mdash; с этого признания Серёга и начинает лекцию.</span><span lang="en">Like hiring: you can <em>screen</em> thousands of r&eacute;sum&eacute;s cheaply, but you can only <em>interview</em> a few. You can&rsquo;t interview everyone &mdash; and that admission is where S&eacute;r&eacute;ga starts.</span></p>
+  <div class="def-where formula-key" data-defines="O N">
+    <span>\(O\) — <span lang="ru">порядок роста затрат</span><span lang="en">asymptotic cost</span></span>
+    <span>\(N\) — <span lang="ru">число документов в коллекции</span><span lang="en">corpus size in documents</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="viz" data-max-step="3" data-current-step="0" data-screen-label="08 One judge, a galaxy">
@@ -306,6 +317,12 @@
             <span class="step-counter">0/3</span>
             <button data-step-act="next" aria-label="Next step">&rarr;</button>
           </div>
+  <div class="def-where formula-key" data-defines="q d O N">
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+    <span>\(O\) — <span lang="ru">порядок роста затрат</span><span lang="en">asymptotic cost</span></span>
+    <span>\(N\) — <span lang="ru">число документов в коллекции</span><span lang="en">corpus size in documents</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="definition" data-screen-label="09 The Scout fix">
@@ -322,6 +339,9 @@
               <p class="small muted"><span lang="ru">Дорогой прогон модели \(\times 10^6\) превращается в дешёвое произведение \(\times 10^6\). Это и есть Разведчик — би-энкодер.</span><span lang="en">An expensive model pass \(\times 10^6\) becomes a cheap dot-product \(\times 10^6\). That is the Scout — the bi-encoder.</span></p>
             </div>
           </div>
+  <div class="def-where formula-key" data-defines="O">
+    <span>\(O\) — <span lang="ru">порядок роста затрат</span><span lang="en">asymptotic cost</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="divider" data-screen-label="10 Divider · Encode apart or together">
@@ -333,6 +353,10 @@
           <div class="viz-frame fig-fit" style="--fig-max:64cqh; --fig-w:60%;">
             <img src="assets/img/L7/L7-01-cant-judge-everyone.webp?v=1" alt="One lone Judge at a tiny desk, dwarfed by an endless toppling stack of cases climbing out of frame — one cross-encoder read per document, the O(N) wall that forces this fork." />
           </div>
+  <div class="def-where formula-key" data-defines="q d">
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="viz" data-screen-label="11 The Bi-encoder (Scouts)">
@@ -370,6 +394,10 @@
             </svg>
           </div>
           <p class="viz-caption"><span lang="ru">Запрос и документ кодируются <strong>порознь</strong> в одно пространство; оценка&nbsp;&mdash; косинус. Обе башни обучены отображать тексты в одно пространство, поэтому \(q\) и \(d\) сравнимы; башня документа не видит запрос и работает <strong>офлайн</strong>&nbsp;&mdash; её векторы кэшируются (callback L2: косинус&nbsp;&mdash; линейка Сэра Косинуса; L6: слова имеют координаты).</span><span lang="en">Query and document are encoded <strong>separately</strong> into one space; the score is a cosine. Both towers are trained into one space, so \(q\) and \(d\) are comparable; the document tower never sees the query and runs <strong>offline</strong> &mdash; its vectors are cached (callback L2: cosine is Sir Cosine&rsquo;s ruler; L6: words have coordinates).</span></p>
+  <div class="def-where formula-key" data-defines="q d">
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="viz" data-max-step="3" data-current-step="0" data-screen-label="12 Two towers, one space">
@@ -437,6 +465,11 @@
             $$ q\cdot d_{\text{rel}} = (0)(0){+}(1)(1){+}(0)(1){+}(1)(1) = \mathbf{2}, \qquad q\cdot d_{\text{irr}} = \mathbf{0} $$
           </div>
           <p class="small muted center mt-2"><span lang="ru">\(q=\) &laquo;river bank&raquo;, \(d_{\text{rel}}=\) &laquo;a beaver by the river bank&raquo;, \(d_{\text{irr}}=\) &laquo;the bank approved my loan&raquo;. У релевантного с запросом общие оси <em>geography</em> и <em>water</em> \(\to\) произведение \(2\); нерелевантный сидит на оси <em>finance</em> \(\to 0\).</span><span lang="en">\(q=\) &ldquo;river bank&rdquo;, \(d_{\text{rel}}=\) &ldquo;a beaver by the river bank&rdquo;, \(d_{\text{irr}}=\) &ldquo;the bank approved my loan&rdquo;. The relevant doc shares the <em>geography</em> and <em>water</em> axes \(\to\) dot \(2\); the irrelevant one sits on <em>finance</em> \(\to 0\).</span></p>
+  <div class="def-where formula-key" data-defines="q d_rel d_irr">
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(d_{\text{rel}}\) — <span lang="ru">релевантный документ</span><span lang="en">relevant document</span></span>
+    <span>\(d_{\text{irr}}\) — <span lang="ru">нерелевантный документ</span><span lang="en">irrelevant document</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="formula" data-screen-label="14 ...and the cosine">
@@ -453,6 +486,11 @@
             <div class="var-block"><div class="var-symbol">\(0.4082\)</div><div class="var-desc"><strong><span lang="ru">реальный SBERT</span><span lang="en">real SBERT</span></strong><br /><span lang="ru">cos&#8209;irr</span><span lang="en">cos&#8209;irr</span></div></div>
           </div>
           <p class="small muted center mt-2"><span lang="ru"><strong>BAM</strong>&nbsp;&mdash; высоко для релевантного, ноль для постороннего. Реальный 384-мерный SBERT (all-MiniLM-L6-v2) указывает туда же: \(0{,}6838 \gt 0{,}4082\). Игрушка и реальность сходятся (callback L2).</span><span lang="en"><strong>BAM</strong>&nbsp;&mdash; high for relevant, zero for off-topic. The real 384-dim SBERT (all-MiniLM-L6-v2) points the same way: \(0.6838 \gt 0.4082\). Toy and reality converge (callback L2).</span></p>
+  <div class="def-where formula-key" data-defines="q d_rel d_irr">
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(d_{\text{rel}}\) — <span lang="ru">релевантный документ</span><span lang="en">relevant document</span></span>
+    <span>\(d_{\text{irr}}\) — <span lang="ru">нерелевантный документ</span><span lang="en">irrelevant document</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="viz" data-screen-label="15 Nearness is an angle">
@@ -503,6 +541,9 @@
               <p class="small muted"><span lang="ru">А ещё эти \(N\) произведений можно свести к сублинейному числу через приближённый поиск соседей&nbsp;&mdash; это L13 (ANN, джамп-гейты).</span><span lang="en">And even the \(N\) dots can be made sub-linear with approximate nearest-neighbour search &mdash; that is L13 (ANN, jump-gates).</span></p>
             </div>
           </div>
+  <div class="def-where formula-key" data-defines="N">
+    <span>\(N\) — <span lang="ru">число документов в коллекции</span><span lang="en">corpus size in documents</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="table" data-screen-label="17 DPR vs SBERT">
@@ -734,6 +775,9 @@
             </svg>
           </div>
           <p class="viz-caption"><span lang="ru">Matryoshka-обучение (Kusupati 2022) складывает самое общее в <strong>первые</strong> измерения. Усечёшь \(768\!\to\!256\)&nbsp;&mdash; индекс втрое меньше, качество падает на ~1 пункт. OpenAI text-embedding-3-large на 256 измерениях обходит ada-002 на 1536.</span><span lang="en">Matryoshka training (Kusupati 2022) packs coarse information into the <strong>first</strong> dimensions. Truncate \(768\!\to\!256\) and the index is 3× smaller for about one point of quality. OpenAI text-embedding-3-large at 256 dims beats ada-002 at 1536.</span></p>
+  <div class="def-where formula-key" data-defines="k">
+    <span>\(k\) — <span lang="ru">длина префикса вектора</span><span lang="en">vector prefix length</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="viz" data-screen-label="23 Quantization — int8 &amp; binary">
@@ -762,6 +806,9 @@
             </svg>
           </div>
           <p class="viz-caption"><span lang="ru">Бинарные эмбеддинги&nbsp;&mdash; <strong>32×</strong> меньше памяти и <strong>~25×</strong> быстрее поиск (расстояние Хэмминга), теряя ~4% качества; int8&nbsp;&mdash; 4× меньше, &gt;99%. Приём: ищем по квантованным, затем <em>переоцениваем</em> топ-\(k\) с полной точностью. Так Вики из 41M текстов ищется за ~1 c на CPU.</span><span lang="en">Binary embeddings are <strong>32×</strong> smaller and search <strong>~25×</strong> faster (Hamming distance) for ~4% quality; int8 is 4× smaller at &gt;99%. The trick: search the quantized vectors, then <em>rescore</em> the top-\(k\) at full precision. That searches Wikipedia&rsquo;s 41M texts in ~1 s on CPU.</span></p>
+  <div class="def-where formula-key" data-defines="k">
+    <span>\(k\) — <span lang="ru">глубина выдачи</span><span lang="en">retrieval depth</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="misconception" data-screen-label="24 The Scout that travels badly">
@@ -827,6 +874,10 @@
             </svg>
           </div>
           <p class="viz-caption"><span lang="ru">Запрос и документ читаются <strong>вместе</strong>: токены запроса смотрят на токены документа через \([\text{SEP}]\) (callback L7: внимание). Точно, но оценка&nbsp;&mdash; свойство <em>пары</em>: кэша нет. Это интервью один-на-один. И запрос, и документ делят <strong>один</strong> бюджет токенов модели, а внимание квадратично по длине \((q{+}d)\): длинный документ обрезается, и верный фрагмент за порогом отрезки молча оценивается как не-ответ.</span><span lang="en">Query and document are read <strong>together</strong>: query tokens attend to doc tokens across \([\text{SEP}]\) (callback L7: attention). Accurate, but the score is a property of the <em>pair</em>: no cache. It is a one-on-one interview. Both query and document share <strong>one</strong> token budget and attention is quadratic in the \((q{+}d)\) length: a long document is truncated, and the right span past the cut is silently scored as a non-answer.</span></p>
+  <div class="def-where formula-key" data-defines="q d">
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="definition" data-screen-label="26 Build the joint input">
@@ -842,6 +893,12 @@
               <p><span lang="ru">Токены запроса и документа склеиваются в <strong>одну</strong> последовательность с разделителями. \([\text{CLS}]\)&nbsp;&mdash; «итоговый слот», его финальный вектор и станет оценкой; \([\text{SEP}]\) размечает границу. Теперь внимание может дотянуться от любого токена запроса до любого токена документа (callback L2: токены).</span><span lang="en">Query and document tokens are glued into <strong>one</strong> sequence with separators. \([\text{CLS}]\) is the &ldquo;summary slot&rdquo; whose final vector becomes the score; \([\text{SEP}]\) marks the boundary. Now attention can reach from any query token to any document token (callback L2: tokens).</span></p>
             </div>
           </div>
+  <div class="def-where formula-key" data-defines="q_1 q_m m d_1 d_n n">
+    <span>\(q_{1}, q_{m}\) — <span lang="ru">первый и последний токены запроса</span><span lang="en">first and last query tokens</span></span>
+    <span>\(m\) — <span lang="ru">число токенов запроса</span><span lang="en">query token count</span></span>
+    <span>\(d_{1}, d_{n}\) — <span lang="ru">первый и последний токены документа</span><span lang="en">first and last document tokens</span></span>
+    <span>\(n\) — <span lang="ru">число токенов документа</span><span lang="en">document token count</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="viz" data-max-step="4" data-current-step="0" data-screen-label="27 Tokens talk across [SEP]">
@@ -934,6 +991,11 @@
             <div class="var-block"><div class="var-symbol">\(w,b\)</div><div class="var-desc"><strong><span lang="ru">голова</span><span lang="en">head</span></strong><br /><span lang="ru">\(w=[0{,}5,1{,}0],\ b=0{,}4\)</span><span lang="en">\(w=[0.5,1.0],\ b=0.4\)</span></div></div>
           </div>
           <p class="small muted center mt-2"><span lang="ru"><strong>Искусственный</strong> пример: судья <em>может</em> уловить взаимодействие слов (здесь &laquo;not&raquo;) и снизить оценку там, где разведчик бы его упустил. Дальше&nbsp;&mdash; что делают <em>реальные</em> модели.</span><span lang="en">A <strong>constructed</strong> example: the Judge <em>can</em> assign a low score to a term interaction (here the &ldquo;not&rdquo;) a Scout would miss. Next: what the <em>real</em> models do.</span></p>
+  <div class="def-where formula-key" data-defines="w b sigma">
+    <span>\(w\) — <span lang="ru">веса выходного слоя</span><span lang="en">output layer weights</span></span>
+    <span>\(b\) — <span lang="ru">смещение выходного слоя</span><span lang="en">output bias</span></span>
+    <span>\(\sigma\) — <span lang="ru">логистическая функция</span><span lang="en">logistic sigmoid</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="two-col" data-screen-label="29 Matching words is not meaning">
@@ -1047,6 +1109,10 @@
             </tbody>
           </table>
           <p class="small muted center mt-2"><span lang="ru">Двенадцать слоёв дают почти то же, что шесть (\(39{,}02\) против \(39{,}01\)) за <strong>~2×</strong> цены&nbsp;&mdash; <strong>шестислойная&nbsp;&mdash; прод-дефолт</strong>. Нужна сырая скорость&nbsp;&mdash; TinyBERT-L2 даёт 9000 док/с.</span><span lang="en">Twelve layers buy almost nothing over six (\(39.02\) vs \(39.01\)) for <strong>~2×</strong> the cost &mdash; <strong>the six-layer model is the production default</strong>. Need raw speed? TinyBERT-L2 does 9000 docs/sec.</span></p>
+  <div class="def-where formula-key" data-defines="q d">
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="definition" data-screen-label="32 Pointwise · pairwise · listwise">
@@ -1066,6 +1132,14 @@
               <p class="small muted"><span lang="ru">RankNet \(\to\) LambdaRank \(\to\) <strong>LambdaMART</strong>&nbsp;&mdash; рабочая лошадка классического Learning-to-Rank. Это мост в <strong>L12</strong>.</span><span lang="en">RankNet \(\to\) LambdaRank \(\to\) <strong>LambdaMART</strong> is the workhorse of classic Learning-to-Rank. That is the bridge to <strong>L12</strong>.</span></p>
             </div>
           </div>
+  <div class="def-where formula-key" data-defines="q d d_i d_j i j e s_j s_i">
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+    <span>\(d_{i}, d_{j}\) — <span lang="ru">документы с указанными индексами</span><span lang="en">documents at the given indices</span></span>
+    <span>\(i, j\) — <span lang="ru">индексы документов</span><span lang="en">document indices</span></span>
+    <span>\(e\) — <span lang="ru">основание натурального логарифма</span><span lang="en">natural logarithm base</span></span>
+    <span>\(s_{j}, s_{i}\) — <span lang="ru">оценки соответствующих документов</span><span lang="en">corresponding document scores</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="table" data-screen-label="33 LLM rerankers (listwise)">
@@ -1115,6 +1189,13 @@
               <p class="small muted"><span lang="ru">Размер батча&nbsp;&mdash; рычаг: больше батч &rarr; больше негативов &rarr; лучше. У DPR top-20 растёт от \(69{,}1\) с числом негативов в батче \(7\!\to\!127\); E5 учит при батче \(32\,768\). <em>Осторожно:</em> слишком маленькая \(\tau\) штрафует ложные негативы&nbsp;&mdash; неразмеченные парафразы позитива, попавшие в батч (та же ловушка двойников, что на слайде про трудные негативы), так что \(\tau\) и размер батча балансируют различение против коллапса на ложных негативах.</span><span lang="en">Batch size is a lever: bigger batch &rarr; more negatives &rarr; better. DPR&rsquo;s top-20 climbs from \(69.1\) as the in-batch negatives grow \(7\!\to\!127\); E5 trains at batch \(32{,}768\). <em>Caveat:</em> too small a \(\tau\) over-penalises false negatives&nbsp;&mdash; unlabeled paraphrases of the positive that land in the batch (the same &lsquo;twin trap&rsquo; as on the hard-negatives slide), so \(\tau\) and batch size trade discrimination against false-negative collapse.</span></p>
             </div>
           </div>
+  <div class="def-where formula-key" data-defines="L e d sim tau">
+    <span>\(\mathcal{L}\) — <span lang="ru">функция потерь</span><span lang="en">loss function</span></span>
+    <span>\({e^{\,\mathrm{sim}(q,d^+)/\tau}}\) — <span lang="ru">основание натурального логарифма</span><span lang="en">natural logarithm base</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+    <span>\(\mathrm{sim}\) — <span lang="ru">мера сходства</span><span lang="en">similarity function</span></span>
+    <span>\(\tau\) — <span lang="ru">температура распределения</span><span lang="en">temperature parameter</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="viz" data-max-step="3" data-current-step="0" data-screen-label="36 In-batch negatives">
@@ -1179,6 +1260,9 @@
           }
           </script>
           <p class="viz-caption"><span lang="ru">Один батч из \(B\) пар: <strong>диагональ</strong>&nbsp;&mdash; истинные соответствия (позитивы), вся остальная строка&nbsp;&mdash; <strong>негативы из батча</strong> (бесплатно). Софтмакс по строке&nbsp;&mdash; цель InfoNCE; больше батч &rarr; больше негативов &rarr; лучше Разведчик (callback L7). Но эти негативы в основном лёгкие/случайные&nbsp;&mdash; вот почему трудные негативы ещё и <em>добывают</em> — об этом дальше в лекции.</span><span lang="en">One batch of \(B\) pairs: the <strong>diagonal</strong> is the true matches (positives), the rest of each row are <strong>in-batch negatives</strong> (free). The row softmax is the InfoNCE target; bigger batch &rarr; more negatives &rarr; a better Scout (callback L7). But these are mostly easy/random negatives&nbsp;&mdash; which is why hard ones then have to be <em>mined</em> — later in this lecture.</span></p>
+  <div class="def-where formula-key" data-defines="B">
+    <span>\(B\) — <span lang="ru">число пар в пакете</span><span lang="en">number of pairs in the batch</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="viz" data-screen-label="37 Hard negatives">
@@ -1233,6 +1317,10 @@
               <p class="small muted"><span lang="ru">TAS-B использует Margin-MSE. ColBERTv2 и RocketQAv2 используют другой рецепт: KL по распределению оценок учителя. Дистилляция&nbsp;&mdash; это и есть «научить Разведчика думать как Судья».</span><span lang="en">TAS-B uses Margin-MSE. ColBERTv2 and RocketQAv2 use a different recipe: KL over the teacher&rsquo;s score distribution. Distillation is literally &ldquo;teach the Scout to think like the Judge&rdquo;.</span></p>
             </div>
           </div>
+  <div class="def-where formula-key" data-defines="s_+ s_- S T">
+    <span>\(s_{+}, s_{-}\) — <span lang="ru">оценки положительного и отрицательного примеров</span><span lang="en">positive and negative scores</span></span>
+    <span>\(S, T\) — <span lang="ru">модель-ученик и модель-учитель</span><span lang="en">student and teacher models</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="definition" data-screen-label="39 The modern recipe">
@@ -1271,6 +1359,10 @@
               <p class="small muted"><span lang="ru">sentence-transformers v4 (<code>CrossEncoderTrainer</code>) превращает это в рутину: дообучи реранкер под свой домен за вечер.</span><span lang="en">sentence-transformers v4 (<code>CrossEncoderTrainer</code>) makes this routine: fine-tune a reranker for your domain in an evening.</span></p>
             </div>
           </div>
+  <div class="def-where formula-key" data-defines="q d">
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="divider" data-screen-label="41 Divider · Building the index">
@@ -1313,12 +1405,17 @@
             <div class="def-body">
               <p><span lang="ru">Прогоняем би-энкодер по <em>всему</em> корпусу и складываем векторы в индекс приближённого поиска. Перебор \(N\) скалярных произведений на запрос&nbsp;&mdash; линеен; ANN снижает это до \(\sim\!\log N\).</span><span lang="en">Run the bi-encoder over the <em>entire</em> corpus and store the vectors in an approximate-nearest-neighbour index. Scanning \(N\) dot-products per query is linear; ANN cuts it toward \(\sim\!\log N\).</span></p>
               <ul class="obj-list">
-                <li class="obj-item"><span class="obj-check" aria-hidden="true">·</span><span class="obj-text"><strong>HNSW</strong>&nbsp;&mdash; <span lang="ru">граф «маленького мира»: \(M\) (степень графа, \(\approx\!16\)&ndash;\(48\))&nbsp;&mdash; параметр <em>сборки</em>, фиксируется при построении (больше связей = выше потолок полноты, но больше памяти); \(efSearch\)&nbsp;&mdash; ручка <em>времени запроса</em>, живой размен полноты против задержки.</span><span lang="en">a small-world graph: \(M\) (graph degree, \(\approx\!16\)&ndash;\(48\)) is a <em>build-time</em> knob fixed at construction (more links = higher recall ceiling but more memory); \(efSearch\) is the <em>query-time</em> dial that trades recall against latency live.</span></span></li>
+                <li class="obj-item"><span class="obj-check" aria-hidden="true">·</span><span class="obj-text"><strong>HNSW</strong>&nbsp;&mdash; <span lang="ru">граф «маленького мира»: \(M\) (степень графа, \(\approx\!16\)&ndash;\(48\))&nbsp;&mdash; параметр <em>сборки</em>, фиксируется при построении (больше связей = выше потолок полноты, но больше памяти); \(\mathrm{efSearch}\)&nbsp;&mdash; ручка <em>времени запроса</em>, живой размен полноты против задержки.</span><span lang="en">a small-world graph: \(M\) (graph degree, \(\approx\!16\)&ndash;\(48\)) is a <em>build-time</em> knob fixed at construction (more links = higher recall ceiling but more memory); \(\mathrm{efSearch}\) is the <em>query-time</em> dial that trades recall against latency live.</span></span></li>
                 <li class="obj-item"><span class="obj-check" aria-hidden="true">·</span><span class="obj-text"><strong>IVF-PQ</strong>&nbsp;&mdash; <span lang="ru">ячейки (проверяем немногие) + сжатие до \(\sim\!8\) байт/вектор для миллиардного масштаба. PQ&nbsp;&mdash; с потерями (ошибка восстановления снижает полноту) &rarr; пересчитать top-k с полной точностью, как на слайде про цену 7B-разведчика.</span><span lang="en">cells (probe a few) + compression to \(\sim\!8\) bytes/vector for billion-scale. PQ is lossy (reconstruction error lowers recall) &rarr; rescore the top-k at full precision, as on the 7B-scout price slide.</span></span></li>
               </ul>
-              <p class="small muted"><span lang="ru">Полнота против задержки&nbsp;&mdash; ручка: на Sift1M полнота растёт от \(\sim\!80\%\) к \(\sim\!100\%\) с ростом \(efSearch\). Подробно&nbsp;&mdash; <strong>L13</strong>.</span><span lang="en">Recall vs latency is a dial: on Sift1M, recall climbs from \(\sim\!80\%\) toward \(\sim\!100\%\) as \(efSearch\) rises. The full story is <strong>L13</strong>.</span></p>
+              <p class="small muted"><span lang="ru">Полнота против задержки&nbsp;&mdash; ручка: на Sift1M полнота растёт от \(\sim\!80\%\) к \(\sim\!100\%\) с ростом \(\mathrm{efSearch}\). Подробно&nbsp;&mdash; <strong>L13</strong>.</span><span lang="en">Recall vs latency is a dial: on Sift1M, recall climbs from \(\sim\!80\%\) toward \(\sim\!100\%\) as \(\mathrm{efSearch}\) rises. The full story is <strong>L13</strong>.</span></p>
             </div>
           </div>
+  <div class="def-where formula-key" data-defines="N M efSearch">
+    <span>\(N\) — <span lang="ru">число документов в коллекции</span><span lang="en">corpus size in documents</span></span>
+    <span>\(M\) — <span lang="ru">ограничение числа связей в HNSW</span><span lang="en">HNSW connectivity parameter</span></span>
+    <span>\(\mathrm{efSearch}\) — <span lang="ru">ширина поиска в графе</span><span lang="en">graph search breadth</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="two-col" data-screen-label="44 Offline vs online">
@@ -1364,6 +1461,10 @@
             <div class="var-block"><div class="var-symbol">\(Q\)</div><div class="var-desc"><strong><span lang="ru">дрейф режет делитель</span><span lang="en">drift cuts the divisor</span></strong><br /><span lang="ru">пересборка не растит \(C_{\mathrm{build}}\), она уменьшает \(Q\): ночная переиндексация амортизируется дневным трафиком</span><span lang="en">a rebuild does not raise \(C_{\mathrm{build}}\), it lowers \(Q\): a nightly re-index amortises over one day</span></div></div>
           </div>
           <p class="small muted center mt-2"><span lang="ru">За черту уносится ровно то, что <em>не зависит от запроса</em>: вектор документа один на все запросы &mdash; считаем заранее; оценка пары своя на каждый запрос &mdash; её нельзя вычислить до прихода запроса. Оговорка: делится счёт, но не память &mdash; индекс занимает место всё время, пока лежит.</span><span lang="en">Only <em>query-independent</em> work crosses the line: a document vector is the same for every query &mdash; compute it in advance; a pair's score is fresh per query &mdash; nothing to precompute. Caveat: the bill divides, memory does not; the index holds space the whole time it sits.</span></p>
+  <div class="def-where formula-key" data-defines="c C_build">
+    <span>\(c\) — <span lang="ru">стоимость обработки запроса</span><span lang="en">cost per query</span></span>
+    <span>\({C_{\mathrm{build}}}\) — <span lang="ru">затраты на построение индекса</span><span lang="en">index build cost</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="divider" data-screen-label="45 Divider · Scouts retrieve, Judges rerank">
@@ -1653,6 +1754,10 @@
               <p class="small muted"><span lang="ru">Зачем: zero-shot BM25 \(0{,}43\) часто бьёт одиночный плотный вектор \(0{,}23\) (DPR на BEIR, L3) &rarr; вместе надёжнее. Anthropic: контекстный гибрид срезал промахи поиска ~49%, а с реранкером ~67%.</span><span lang="en">Why: zero-shot BM25 \(0.43\) often beats a single dense vector \(0.23\) (DPR on BEIR, L3) &rarr; together they are more robust. Anthropic: contextual hybrid cut retrieval failures ~49%, and with a reranker ~67%.</span></p>
             </div>
           </div>
+  <div class="def-where formula-key" data-defines="RRF rank_i">
+    <span>\(\mathrm{RRF}\) — <span lang="ru">сумма обратных рангов со сдвигом</span><span lang="en">sum of shifted reciprocal ranks</span></span>
+    <span>\(\mathrm{rank}_{i}\) — <span lang="ru">позиция документа в этом списке</span><span lang="en">document rank in this list</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="quiz" data-screen-label="54 How deep do you rerank">
@@ -1675,6 +1780,9 @@
           <div class="viz-frame fig-fit" style="--fig-max:26cqh; --fig-w:30%;">
             <img src="assets/img/L7/L7-07-depth-dial.webp?v=1" alt="A dial trading an hourglass for a magnifying glass: turning it deeper tips toward thoroughness but drags the latency hourglass down" />
           </div>
+  <div class="def-where formula-key" data-defines="k">
+    <span>\(k\) — <span lang="ru">глубина выдачи</span><span lang="en">retrieval depth</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="table" data-screen-label="55 Dense isn&#39;t a free lunch">
@@ -1710,6 +1818,9 @@
               </ul>
             </div>
           </div>
+  <div class="def-where formula-key" data-defines="k">
+    <span>\(k\) — <span lang="ru">глубина выдачи</span><span lang="en">retrieval depth</span></span>
+  </div>
           
         </section>
         <section class="slide" data-type="final" data-screen-label="57 Final">

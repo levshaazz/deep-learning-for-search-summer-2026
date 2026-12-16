@@ -468,7 +468,11 @@
       </span>
     </li>
   </ul>
-
+  <div class="def-where formula-key" data-defines="Q K V d_k k">
+    <span>\(Q, K, V\) — <span lang="ru">матрицы запросов, ключей и значений</span><span lang="en">query, key and value matrices</span></span>
+    <span>\(d_k\) — <span lang="ru">размерность ключа</span><span lang="en">key dimension</span></span>
+    <span>\(k\) — <span lang="ru">ключ внимания</span><span lang="en">attention key</span></span>
+  </div>
   
 </section>
 
@@ -550,7 +554,11 @@
             <span lang="ru"><strong>Один</strong> вектор \(c\) — это «горло»: весь смысл предложения сжимается в него, и на длинных входах детали теряются. Attention снимет это ограничение.</span>
             <span lang="en">A <strong>single</strong> vector \(c\) is the bottleneck: the whole meaning is squeezed into it, and long inputs lose detail. Attention removes this limit.</span>
           </p>
-
+  <div class="def-where formula-key" data-defines="c R d">
+    <span>\(c\) — <span lang="ru">вектор контекста</span><span lang="en">context vector</span></span>
+    <span>\(\mathbb{R}\) — <span lang="ru">множество действительных чисел</span><span lang="en">real numbers</span></span>
+    <span>\(d\) — <span lang="ru">ширина представления</span><span lang="en">representation width</span></span>
+  </div>
           
         </section>
 
@@ -564,6 +572,11 @@
   </div>
   <p class="def-where"><span lang="ru">где <b>path(i, j)</b> = число операций между токенами <b>i</b> и <b>j</b>, через которые обязан пройти сигнал (и градиент). В рекуррентной сети он идёт через все промежуточные состояния; во внимании любая пара связана напрямую одной матрицей весов.</span><span lang="en">where <b>path(i, j)</b> = the number of operations a signal (and its gradient) must cross between tokens <b>i</b> and <b>j</b>. In an RNN it walks every intermediate state; in attention any pair is wired directly through one weight matrix.</span></p>
   <p class="small muted center mt-2"><span lang="ru">Это не деталь реализации, а причина всей лекции: чем длиннее путь, тем сильнее градиент затухает или взрывается, и тем хуже сеть учит дальние зависимости. Внимание сжимает худший случай с \(n\) шагов до одного — ценой квадратичной таблицы пар, за которую мы заплатим в акте про эффективность. Не показано здесь: рекуррентность выигрывает по памяти на очень длинных последовательностях — упражнение зала: где именно проходит эта граница?</span><span lang="en">This is not an implementation detail — it is the reason for this whole lecture: the longer the path, the more the gradient decays or explodes, and the worse the network learns long-range dependencies. Attention collapses the worst case from \(n\) hops to one — at the price of a quadratic pair table, which the efficiency act will bill us for. Not shown here: recurrence wins on memory for very long sequences — exercise for the room: where exactly is that boundary?</span></p>
+  <div class="def-where formula-key" data-defines="path i j n">
+    <span>\(\operatorname{path}\) — <span lang="ru">длина пути связи</span><span lang="en">communication path length</span></span>
+    <span>\(i, j\) — <span lang="ru">индексы позиций</span><span lang="en">position indices</span></span>
+    <span>\(n\) — <span lang="ru">длина последовательности</span><span lang="en">sequence length</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="quote" data-screen-label="09 Quote · прямой доступ к токенам">
@@ -633,6 +646,19 @@
   <div class="viz-frame fig-fit" style="--fig-max:30cqh; --fig-w:28%;">
     <img src="assets/img/L15/L15-02-self-attention.webp?v=1" alt="Séréga at his loom holds up a single sheet of cloth — one sentence of coloured threads — and from each thread three glowing tags unspool (query, key, value); the word-thread &#x27;bank&#x27; shifts from muddy river-green to golden vault-tint as the threads around it lean in, while a small squinting Lexical Gremlin off to the side only holds up two identical letter-cards." />
   </div>
+  <div class="def-where formula-key" data-defines="X Q K V W_Q W_K W_V Attention softmax d_k k E_1 A_1 Y_1 V_3">
+    <span>\(X\) — <span lang="ru">матрица входных векторов</span><span lang="en">input matrix</span></span>
+    <span>\(Q, K, V\) — <span lang="ru">матрицы запросов, ключей и значений</span><span lang="en">query, key and value matrices</span></span>
+    <span>\(W_{Q}, W_{K}, W_{V}\) — <span lang="ru">матрицы проекций в запросы, ключи и значения</span><span lang="en">query, key and value projections</span></span>
+    <span>\(\mathrm{Attention}\) — <span lang="ru">операция внимания</span><span lang="en">attention operation</span></span>
+    <span>\(\mathrm{softmax}\) — <span lang="ru">перевод оценок в вероятности</span><span lang="en">maps scores to probabilities</span></span>
+    <span>\(d_k\) — <span lang="ru">размерность ключа</span><span lang="en">key dimension</span></span>
+    <span>\(k\) — <span lang="ru">ключ внимания</span><span lang="en">attention key</span></span>
+    <span>\(E_{1}\) — <span lang="ru">вход первой позиции</span><span lang="en">first position embedding</span></span>
+    <span>\(A_{1}\) — <span lang="ru">веса внимания первой позиции</span><span lang="en">first position attention weights</span></span>
+    <span>\(Y_{1}\) — <span lang="ru">выход первой позиции</span><span lang="en">first position output</span></span>
+    <span>\(V_{3}\) — <span lang="ru">вектор значения третьей позиции</span><span lang="en">third position value vector</span></span>
+  </div>
   
 </section>
 
@@ -668,6 +694,17 @@
   <div class="viz-frame fig-fit" style="--fig-max:26cqh; --fig-w:26%;">
     <img src="assets/img/L15/L15-03-multi-head.webp?v=1" alt="Séréga in his green tübetey stands amid several small looms in a row, each weaving a different pattern — one a lattice of grammar, one a looping thread of coreference — all drawing from the same bundle of coloured threads, then merging into one wide cloth under a final comb labelled W_O." />
   </div>
+  <div class="def-where formula-key" data-defines="Q_i K_j i j d_k k softmax h W_Q W_K W_V Q K V d_model">
+    <span>\(Q_{i}, K_{j}\) — <span lang="ru">строки соответствующих матриц</span><span lang="en">corresponding matrix rows</span></span>
+    <span>\(i, j\) — <span lang="ru">индексы позиций</span><span lang="en">position indices</span></span>
+    <span>\(d_{k}\) — <span lang="ru">размерность ключа</span><span lang="en">key dimension</span></span>
+    <span>\(k\) — <span lang="ru">ключ внимания</span><span lang="en">attention key</span></span>
+    <span>\(\mathrm{softmax}\) — <span lang="ru">перевод оценок в вероятности</span><span lang="en">maps scores to probabilities</span></span>
+    <span>\(h\) — <span lang="ru">число голов внимания</span><span lang="en">attention head count</span></span>
+    <span>\(W_{Q}, W_{K}, W_{V}\) — <span lang="ru">матрицы проекций в запросы, ключи и значения</span><span lang="en">query, key and value projections</span></span>
+    <span>\(Q, K, V\) — <span lang="ru">матрицы запросов, ключей и значений</span><span lang="en">query, key and value matrices</span></span>
+    <span>\(d_{\text{model}}\) — <span lang="ru">ширина представления</span><span lang="en">representation width</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="definition" data-screen-label="13 Recap · PE, FFN, residual + LayerNorm">
@@ -687,8 +724,8 @@
       <span lang="en">Recap</span>
     </span>
     <div class="def-body">
-      <p lang="ru"><strong>Positional encoding.</strong> Self-attention без позиции и маски эквивариантно перестановкам: выходы переставляются вслед за входами. Позицию доносит слагаемое \(\tilde{x}_t = x_t + PE_t\). Синусоидальное PE при \(d=4\), \(pos=1\): \(PE_1=(0{,}841,0{,}540,0{,}010,1{,}000)\). В оригинальном Transformer PE фиксированное, в BERT — <strong>обучаемое</strong>.</p>
-      <p lang="en"><strong>Positional encoding.</strong> Self-attention is permutation-invariant — position enters via \(\tilde{x}_t = x_t + PE_t\). Sinusoidal PE at \(d=4\), \(pos=1\): \(PE_1=(0.841,0.540,0.010,1.000)\). The original Transformer fixes PE; BERT <strong>learns</strong> it.</p>
+      <p lang="ru"><strong>Positional encoding.</strong> Self-attention без позиции и маски эквивариантно перестановкам: выходы переставляются вслед за входами. Позицию доносит слагаемое \(\tilde{x}_t = x_t + \mathrm{PE}_t\). Синусоидальное PE при \(d=4\), \(\mathrm{pos}=1\): \(\mathrm{PE}_1=(0{,}841,0{,}540,0{,}010,1{,}000)\). В оригинальном Transformer PE фиксированное, в BERT — <strong>обучаемое</strong>.</p>
+      <p lang="en"><strong>Positional encoding.</strong> Self-attention is permutation-invariant — position enters via \(\tilde{x}_t = x_t + \mathrm{PE}_t\). Sinusoidal PE at \(d=4\), \(\mathrm{pos}=1\): \(\mathrm{PE}_1=(0.841,0.540,0.010,1.000)\). The original Transformer fixes PE; BERT <strong>learns</strong> it.</p>
       <p lang="ru"><strong>FFN + Add &amp; Norm.</strong> Позиционно-независимый MLP \(d \to 4d \to d\) обрабатывает то, что attention собрал; каждый подслой обёрнут в \(\mathrm{LayerNorm}\big(x + \mathrm{Sublayer}(x)\big)\) — residual даёт градиенту короткий путь, LayerNorm стабилизирует активации.</p>
       <p lang="en"><strong>FFN + Add &amp; Norm.</strong> A position-wise MLP \(d \to 4d \to d\) processes what attention gathered; every sub-layer is wrapped in \(\mathrm{LayerNorm}\big(x + \mathrm{Sublayer}(x)\big)\) — the residual gives the gradient a shortcut, LayerNorm stabilises activations.</p>
       <p class="small muted">
@@ -700,6 +737,17 @@
 
   <div class="viz-frame fig-fit" style="--fig-max:28cqh; --fig-w:26%;">
     <img src="assets/img/L15/L15-04-transformer-block.webp?v=1" alt="Séréga stands beside a single tall loom frame whose panel reads, top to bottom, attention → add &amp; LayerNorm → feed-forward → add &amp; LayerNorm; a bright original warp-thread runs straight up the side, untouched, while the woven detail is added beside it and a tension-comb keeps every thread evenly taut." />
+  </div>
+  <div class="def-where formula-key" data-defines="tilde-x_t t x_t d LayerNorm x Sublayer pos PE_t PE_1">
+    <span>\(\tilde{x}_{t}\) — <span lang="ru">вектор с учётом позиции</span><span lang="en">position-aware vector</span></span>
+    <span>\(t\) — <span lang="ru">номер позиции</span><span lang="en">position index</span></span>
+    <span>\(x_{t}\) — <span lang="ru">вектор токена до добавления позиции</span><span lang="en">token vector before position encoding</span></span>
+    <span>\(d\) — <span lang="ru">ширина представления</span><span lang="en">representation width</span></span>
+    <span>\(\mathrm{LayerNorm}\) — <span lang="ru">нормировка по признакам</span><span lang="en">normalization across features</span></span>
+    <span>\(x\) — <span lang="ru">представление токена</span><span lang="en">token representation</span></span>
+    <span>\(\mathrm{Sublayer}\) — <span lang="ru">преобразование внутри блока</span><span lang="en">sublayer transform</span></span>
+    <span>\(\mathrm{pos}\) — <span lang="ru">позиция токена</span><span lang="en">token position</span></span>
+    <span>\(\mathrm{PE}_t, \mathrm{PE}_1\) — <span lang="ru">позиционные векторы</span><span lang="en">position encodings</span></span>
   </div>
   
 </section>
@@ -760,7 +808,14 @@
       </tr>
     </tbody>
   </table>
-
+  <div class="def-where formula-key" data-defines="d W_Q W_K W_V Q K V W_O O W_1 W_2">
+    <span>\(d\) — <span lang="ru">ширина представления</span><span lang="en">representation width</span></span>
+    <span>\(W_{Q}, W_{K}, W_{V}\) — <span lang="ru">матрицы проекций в запросы, ключи и значения</span><span lang="en">query, key and value projections</span></span>
+    <span>\(Q, K, V\) — <span lang="ru">матрицы запросов, ключей и значений</span><span lang="en">query, key and value matrices</span></span>
+    <span>\(W_{O}\) — <span lang="ru">выходная проекция</span><span lang="en">output projection</span></span>
+    <span>\(O\) — <span lang="ru">индекс выходной проекции</span><span lang="en">output projection label</span></span>
+    <span>\(W_{1}, W_{2}\) — <span lang="ru">матрицы двух линейных слоёв</span><span lang="en">two linear layer matrices</span></span>
+  </div>
   
 </section>
 
@@ -779,6 +834,13 @@
     <div class="var-block"><div class="var-symbol">\(d\)</div><div class="var-desc"><strong><span lang="ru">параметры — по ширине</span><span lang="en">the bill is width only</span></strong><br /><span lang="ru">число параметров блока зависит от \(d\), а не от числа голов и не от длины входа</span><span lang="en">the block's price comes from \(d\), not from the head count or the input length</span></div></div>
   </div>
   <p class="small muted center mt-2"><span lang="ru">Отсюда данность всего остатка: BERT, GPT и T5 — не разные станки, а разное число одинаковых блоков и разная маска. Поэтому слои делят веса, выбрасываются и несут голову задачи сверху. Граница: форма держится, а цена — нет; таблица пар растёт как \(n^2\), и счёт придёт в акте про эффективность.</span><span lang="en">Hence the given the rest of today stands on: BERT, GPT and T5 are not different machines but different counts of one block under different masks. So layers share weights, get dropped, or carry a task head. Boundary: shape holds, price does not — the pair table grows as \(n^2\), and the efficiency act settles that bill.</span></p>
+  <div class="def-where formula-key" data-defines="x LayerNorm Sublayer Block R">
+    <span>\(x\) — <span lang="ru">представление токена</span><span lang="en">token representation</span></span>
+    <span>\(\mathrm{LayerNorm}\) — <span lang="ru">нормировка по признакам</span><span lang="en">normalization across features</span></span>
+    <span>\(\mathrm{Sublayer}\) — <span lang="ru">преобразование внутри блока</span><span lang="en">sublayer transform</span></span>
+    <span>\(\mathrm{Block}\) — <span lang="ru">блок трансформера</span><span lang="en">transformer block</span></span>
+    <span>\(\mathbb{R}\) — <span lang="ru">множество действительных чисел</span><span lang="en">real numbers</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="divider" data-screen-label="15 Divider 02 · BERT">
@@ -840,8 +902,8 @@
               <span lang="en">BERT input: sum of three embeddings</span>
             </h2>
             <span class="slide-kicker">
-              <span lang="ru">Input · \([CLS]\) … \([SEP]\)</span>
-              <span lang="en">Input · \([CLS]\) … \([SEP]\)</span>
+              <span lang="ru">Input · \([\mathrm{CLS}]\) … \([\mathrm{SEP}]\)</span>
+              <span lang="en">Input · \([\mathrm{CLS}]\) … \([\mathrm{SEP}]\)</span>
             </span>
           </div>
 
@@ -882,10 +944,20 @@
           </div>
 
           <p class="small muted mt-4 center">
-            <span lang="ru">Для каждой позиции: <span class="term">вход = token + segment + position</span>. Спецтокены: <span class="term">\([CLS]\)</span> в начале (агрегат для классификации), <span class="term">\([SEP]\)</span> — разделитель сегментов. Позиционные эмбеддинги — <strong>обучаемые</strong> (в отличие от синусоидальных у Vaswani 2017). Запомни вектор \([CLS]\): именно такие агрегаты Сэр Косинус будет сравнивать по углу, когда L10 соберёт би-энкодер.</span>
-            <span lang="en">Per position: <span class="term">input = token + segment + position</span>. Special tokens: <span class="term">\([CLS]\)</span> at the start (classification aggregate), <span class="term">\([SEP]\)</span> the segment separator. Position embeddings are <strong>learned</strong> (unlike Vaswani 2017's sinusoidal ones). Remember the \([CLS]\) vector: these are the aggregates Sir Cosine will compare by angle once L10 assembles the bi-encoder.</span>
+            <span lang="ru">Для каждой позиции: <span class="term">вход = token + segment + position</span>. Спецтокены: <span class="term">\([\mathrm{CLS}]\)</span> в начале (агрегат для классификации), <span class="term">\([\mathrm{SEP}]\)</span> — разделитель сегментов. Позиционные эмбеддинги — <strong>обучаемые</strong> (в отличие от синусоидальных у Vaswani 2017). Запомни вектор \([\mathrm{CLS}]\): именно такие агрегаты Сэр Косинус будет сравнивать по углу, когда L10 соберёт би-энкодер.</span>
+            <span lang="en">Per position: <span class="term">input = token + segment + position</span>. Special tokens: <span class="term">\([\mathrm{CLS}]\)</span> at the start (classification aggregate), <span class="term">\([\mathrm{SEP}]\)</span> the segment separator. Position embeddings are <strong>learned</strong> (unlike Vaswani 2017's sinusoidal ones). Remember the \([\mathrm{CLS}]\) vector: these are the aggregates Sir Cosine will compare by angle once L10 assembles the bi-encoder.</span>
           </p>
-
+  <div class="def-where formula-key" data-defines="E_A E_B A B x_i i R d CLS SEP">
+    <span>\(E_{A}, E_{B}\) — <span lang="ru">эмбеддинги сегментов</span><span lang="en">segment embeddings</span></span>
+    <span>\(A\) — <span lang="ru">метки двух сегментов</span><span lang="en">segment labels</span></span>
+    <span>\(B\) — <span lang="ru">число пар в пакете</span><span lang="en">pairs in the batch</span></span>
+    <span>\(x_{i}\) — <span lang="ru">вектор токена в этой позиции</span><span lang="en">token vector at this position</span></span>
+    <span>\(i\) — <span lang="ru">индексы позиций</span><span lang="en">position indices</span></span>
+    <span>\(\mathbb{R}\) — <span lang="ru">множество действительных чисел</span><span lang="en">real numbers</span></span>
+    <span>\(d\) — <span lang="ru">ширина представления</span><span lang="en">representation width</span></span>
+    <span>\([\mathrm{CLS}]\) — <span lang="ru">специальный токен для классификации</span><span lang="en">classification token</span></span>
+    <span>\([\mathrm{SEP}]\) — <span lang="ru">разделитель сегментов</span><span lang="en">segment separator</span></span>
+  </div>
           
         </section>
 
@@ -912,8 +984,8 @@
               <p lang="ru">Подсловная токенизация: частые слова — целиком, редкие — режутся на куски из фиксированного словаря (≈30k у BERT-base). Это уменьшает число неизвестных слов (<em>OOV</em>, out-of-vocabulary). Если слово нельзя разбить на подслова из словаря, оно целиком заменяется на [UNK].</p>
               <p lang="en">Sub-word tokenization: frequent words stay whole, rare ones are split into pieces from a fixed vocabulary (≈30k for BERT-base). This removes the <em>OOV</em> (out-of-vocabulary) problem: any word is assembled from sub-words.</p>
               <p class="small muted">
-                <span lang="ru">Продолжение слова помечается <span class="term">##</span>: например <code>playing → play ##ing</code>. <span class="term">\([CLS]\)</span> и <span class="term">\([SEP]\)</span> — тоже элементы словаря. Челюсти знакомые: это Токенозавр из L2 снова нарезает редкие слова на подслова — теперь по словарю BERT.</span>
-                <span lang="en">A word continuation is marked with <span class="term">##</span>: e.g. <code>playing → play ##ing</code>. <span class="term">\([CLS]\)</span> and <span class="term">\([SEP]\)</span> are vocabulary entries too. Familiar jaws: Tokenosaurus from L2 is back, snipping rare words into sub-word pieces — now with BERT's vocabulary.</span>
+                <span lang="ru">Продолжение слова помечается <span class="term">##</span>: например <code>playing → play ##ing</code>. <span class="term">\([\mathrm{CLS}]\)</span> и <span class="term">\([\mathrm{SEP}]\)</span> — тоже элементы словаря. Челюсти знакомые: это Токенозавр из L2 снова нарезает редкие слова на подслова — теперь по словарю BERT.</span>
+                <span lang="en">A word continuation is marked with <span class="term">##</span>: e.g. <code>playing → play ##ing</code>. <span class="term">\([\mathrm{CLS}]\)</span> and <span class="term">\([\mathrm{SEP}]\)</span> are vocabulary entries too. Familiar jaws: Tokenosaurus from L2 is back, snipping rare words into sub-word pieces — now with BERT's vocabulary.</span>
               </p>
             </div>
           </div>
@@ -921,6 +993,10 @@
           <div class="viz-frame fig-fit" style="--fig-max:30cqh; --fig-w:28%;">
             <img src="assets/img/L15/L15-13-wordpiece-threads.webp?v=1" alt="Tokenosaurus bites one long unfamiliar word-thread into three shorter lengths and knots them straight back into a single continuous thread, each continuation starting with a small hook-eyelet; behind them a shallow drawer holds only common ready-made spools, and two already-common threads lie beside it uncut." />
           </div>
+  <div class="def-where formula-key" data-defines="CLS SEP">
+    <span>\([\mathrm{CLS}]\) — <span lang="ru">специальный токен для классификации</span><span lang="en">classification token</span></span>
+    <span>\([\mathrm{SEP}]\) — <span lang="ru">разделитель сегментов</span><span lang="en">segment separator</span></span>
+  </div>
           
         </section>
 
@@ -947,12 +1023,14 @@
               <p lang="ru">Случайно выбираем <strong>15%</strong> токенов и предсказываем их по всему остальному контексту (слева и справа). Именно это даёт двунаправленность: чтобы восстановить токен, модель обязана смотреть в обе стороны.</p>
               <p lang="en">Randomly pick <strong>15%</strong> of tokens and predict them from the rest of the context (left and right). This is what gives bidirectionality: to recover a token the model must look both ways.</p>
               <p class="small muted">
-                <span lang="ru">Из выбранных 15% схема замены — <strong>80% \([MASK]\)</strong> / <strong>10% random</strong> (случайный токен) / <strong>10% keep</strong> (оставляем как есть). Это нужно, чтобы не было рассинхрона: на fine-tuning токена \([MASK]\) нет.</span>
-                <span lang="en">Of those 15%, the replacement split is <strong>80% \([MASK]\)</strong> / <strong>10% random</strong> / <strong>10% keep</strong>. This avoids a train/test mismatch: \([MASK]\) never appears at fine-tuning time.</span>
+                <span lang="ru">Из выбранных 15% схема замены — <strong>80% \([\mathrm{MASK}]\)</strong> / <strong>10% random</strong> (случайный токен) / <strong>10% keep</strong> (оставляем как есть). Это нужно, чтобы не было рассинхрона: на fine-tuning токена \([\mathrm{MASK}]\) нет.</span>
+                <span lang="en">Of those 15%, the replacement split is <strong>80% \([\mathrm{MASK}]\)</strong> / <strong>10% random</strong> / <strong>10% keep</strong>. This avoids a train/test mismatch: \([\mathrm{MASK}]\) never appears at fine-tuning time.</span>
               </p>
             </div>
           </div>
-
+  <div class="def-where formula-key" data-defines="MASK">
+    <span>\([\mathrm{MASK}]\) — <span lang="ru">маркер скрытого токена</span><span lang="en">masked token marker</span></span>
+  </div>
           
         </section>
 
@@ -964,8 +1042,8 @@
               <span lang="en">Example 5 — MLM prediction by hand</span>
             </h2>
             <span class="slide-kicker">
-              <span lang="ru">Разбор · «the cat \([MASK]\) on the mat»</span>
-              <span lang="en">Worked example · &ldquo;the cat \([MASK]\) on the mat&rdquo;</span>
+              <span lang="ru">Разбор · «the cat \([\mathrm{MASK}]\) on the mat»</span>
+              <span lang="en">Worked example · &ldquo;the cat \([\mathrm{MASK}]\) on the mat&rdquo;</span>
             </span>
           </div>
 
@@ -1028,7 +1106,9 @@
             <span class="step-counter">0/3</span>
             <button data-step-act="next" aria-label="Next step">→</button>
           </div>
-
+  <div class="def-where formula-key" data-defines="MASK">
+    <span>\([\mathrm{MASK}]\) — <span lang="ru">маркер скрытого токена</span><span lang="en">masked token marker</span></span>
+  </div>
           
         </section>
 
@@ -1084,15 +1164,17 @@
               <span class="term-en">next sentence prediction</span>
             </div>
             <div class="def-body">
-              <p lang="ru">Бинарная задача: даны два сегмента <span class="term">A</span> и <span class="term">B</span> — действительно ли <span class="term">B</span> следует за <span class="term">A</span> в тексте (50% — да, 50% — случайное предложение)? Предсказание делается из вектора <span class="term">\([CLS]\)</span>.</p>
-              <p lang="en">A binary task: given two segments <span class="term">A</span> and <span class="term">B</span> — does <span class="term">B</span> actually follow <span class="term">A</span> in the text (50% yes, 50% a random sentence)? The prediction is read off the <span class="term">\([CLS]\)</span> vector.</p>
+              <p lang="ru">Бинарная задача: даны два сегмента <span class="term">A</span> и <span class="term">B</span> — действительно ли <span class="term">B</span> следует за <span class="term">A</span> в тексте (50% — да, 50% — случайное предложение)? Предсказание делается из вектора <span class="term">\([\mathrm{CLS}]\)</span>.</p>
+              <p lang="en">A binary task: given two segments <span class="term">A</span> and <span class="term">B</span> — does <span class="term">B</span> actually follow <span class="term">A</span> in the text (50% yes, 50% a random sentence)? The prediction is read off the <span class="term">\([\mathrm{CLS}]\)</span> vector.</p>
               <p class="small muted">
                 <span lang="ru">Честно: позже NSP признали <strong>слабым</strong> сигналом — <strong>RoBERTa</strong> (Liu et al., 2019) убрала его и стала лучше. Идея «понимания связи предложений» осталась полезной, но конкретная реализация NSP — нет.</span>
                 <span lang="en">Honestly: NSP later proved a <strong>weak</strong> signal — <strong>RoBERTa</strong> (Liu et al., 2019) dropped it and improved. The idea of modeling sentence relationships stayed useful, but this particular NSP recipe did not.</span>
               </p>
             </div>
           </div>
-
+  <div class="def-where formula-key" data-defines="CLS">
+    <span>\([\mathrm{CLS}]\) — <span lang="ru">специальный токен для классификации</span><span lang="en">classification token</span></span>
+  </div>
           
         </section>
 
@@ -1214,6 +1296,9 @@
           <div class="viz-frame fig-fit" style="--fig-max:24cqh; --fig-w:24%;">
             <img src="assets/img/L15/L15-06-pretrain-finetune.webp?v=1" alt="One huge heavy bolt of woven cloth stands on a stand, woven once and expensively, and beside it S&#xE9;r&#xE9;ga tailors a small neat garment cut from that same bolt, scissors and pins in hand, with a thin thread running from the big bolt to the little garment." />
           </div>
+  <div class="def-where formula-key" data-defines="theta">
+    <span>\(\theta\) — <span lang="ru">параметры модели</span><span lang="en">model parameters</span></span>
+  </div>
           
         </section>
 
@@ -1225,8 +1310,8 @@
               <span lang="en">Fine-tuning heads</span>
             </h2>
             <span class="slide-kicker">
-              <span lang="ru">\([CLS]\) → класс · span → QA</span>
-              <span lang="en">\([CLS]\) → class · span → QA</span>
+              <span lang="ru">\([\mathrm{CLS}]\) → класс · span → QA</span>
+              <span lang="en">\([\mathrm{CLS}]\) → class · span → QA</span>
             </span>
           </div>
 
@@ -1234,7 +1319,7 @@
             <div class="arch-node" data-color="violet">
               <div class="arch-icon">In</div>
               <div class="arch-name">
-                <span lang="ru">Токены + \([CLS]\)/\([SEP]\)</span><span lang="en">Tokens + \([CLS]\)/\([SEP]\)</span>
+                <span lang="ru">Токены + \([\mathrm{CLS}]\)/\([\mathrm{SEP}]\)</span><span lang="en">Tokens + \([\mathrm{CLS}]\)/\([\mathrm{SEP}]\)</span>
               </div>
               <div class="arch-shape">WordPiece</div>
             </div>
@@ -1269,10 +1354,17 @@
           </div>
 
           <p class="small muted mt-4 center">
-            <span lang="ru"><strong>Классификация:</strong> вектор <span class="term">\([CLS]\)</span> → линейный слой → softmax по классам (SST-2, MNLI…). <strong>QA (SQuAD):</strong> две span-головы предсказывают позиции начала и конца ответа над токенами контекста. База обычно дообучается целиком вместе с головой.</span>
-            <span lang="en"><strong>Classification:</strong> the <span class="term">\([CLS]\)</span> vector → linear layer → softmax over classes (SST-2, MNLI…). <strong>QA (SQuAD):</strong> two span heads predict the start and end positions of the answer over the context tokens. The base is usually fine-tuned end-to-end with the head.</span>
+            <span lang="ru"><strong>Классификация:</strong> вектор <span class="term">\([\mathrm{CLS}]\)</span> → линейный слой → softmax по классам (SST-2, MNLI…). <strong>QA (SQuAD):</strong> две span-головы предсказывают позиции начала и конца ответа над токенами контекста. База обычно дообучается целиком вместе с головой.</span>
+            <span lang="en"><strong>Classification:</strong> the <span class="term">\([\mathrm{CLS}]\)</span> vector → linear layer → softmax over classes (SST-2, MNLI…). <strong>QA (SQuAD):</strong> two span heads predict the start and end positions of the answer over the context tokens. The base is usually fine-tuned end-to-end with the head.</span>
           </p>
-
+  <div class="def-where formula-key" data-defines="H R T d CLS SEP">
+    <span>\(H\) — <span lang="ru">матрица скрытых состояний</span><span lang="en">hidden state matrix</span></span>
+    <span>\(\mathbb{R}\) — <span lang="ru">множество действительных чисел</span><span lang="en">real numbers</span></span>
+    <span>\(T\) — <span lang="ru">число позиций в последовательности</span><span lang="en">sequence length</span></span>
+    <span>\(d\) — <span lang="ru">ширина представления</span><span lang="en">representation width</span></span>
+    <span>\([\mathrm{CLS}]\) — <span lang="ru">специальный токен для классификации</span><span lang="en">classification token</span></span>
+    <span>\([\mathrm{SEP}]\) — <span lang="ru">разделитель сегментов</span><span lang="en">segment separator</span></span>
+  </div>
           
         </section>
 
@@ -1345,7 +1437,9 @@
             <span lang="ru"><strong>GLUE / SuperGLUE</strong> — наборы задач понимания языка; <strong>SQuAD</strong> — отдельный QA-бенчмарк. Важно: <span class="term">STS-B</span> — это схожесть <em>предложений</em> (sentence-pair, GLUE), <strong>не</strong> словарная похожесть (для слов — WordSim-353 / SimLex-999, Spearman \(\rho\)).</span>
             <span lang="en"><strong>GLUE / SuperGLUE</strong> are language-understanding task suites; <strong>SQuAD</strong> is a separate QA benchmark. Note: <span class="term">STS-B</span> is <em>sentence</em>-pair similarity (GLUE), <strong>not</strong> word similarity (for words: WordSim-353 / SimLex-999, Spearman \(\rho\)).</span>
           </p>
-
+  <div class="def-where formula-key" data-defines="rho">
+    <span>\(\rho\) — <span lang="ru">ранговая корреляция Спирмена</span><span lang="en">Spearman rank correlation</span></span>
+  </div>
           
         </section>
 
@@ -1360,6 +1454,14 @@
   </div>
   <p class="def-where"><span lang="ru">где <b>M</b> = множество замаскированных позиций, <b>x<sub>\M</sub></b> = предложение со скрытыми позициями, <b>P<sub>θ</sub></b> = распределение модели над словарём. Сумма идёт только по спрятанным позициям — остальные в лосс не входят.</span><span lang="en">where <b>M</b> = the set of masked positions, <b>x<sub>\M</sub></b> = the sentence with those positions hidden, <b>P<sub>θ</sub></b> = the model's distribution over the vocabulary. The sum runs over masked positions only — the rest contribute nothing to the loss.</span></p>
   <p class="small muted center mt-2"><span lang="ru">Разница с языковой моделью — в условии: GPT предсказывает следующий токен по левому контексту, MLM — спрятанный по <em>обоим</em> сторонам сразу. Отсюда и сила BERT как энкодера (каждый токен видит всё предложение), и его слабость как генератора: модель никогда не училась продолжать текст. Границы: лосс считается лишь на малой доле позиций за проход — предобучение оттого дороже авторегрессионного при том же корпусе; и токен маски на дообучении не встречается — этот зазор чинят рецепты маскирования, а позже ELECTRA (следующий акт).</span><span lang="en">The difference from a language model is the conditioning: GPT predicts the next token from the left context, MLM predicts a hidden one from <em>both</em> sides at once. Hence BERT's strength as an encoder (every token sees the whole sentence) and its weakness as a generator: the model never learned to continue text. Boundaries: the loss touches only a small share of positions per pass — pre-training is costlier than autoregressive on the same corpus; and the mask token never appears at fine-tuning time — masking recipes patch that gap, and ELECTRA (next act) removes it.</span></p>
+  <div class="def-where formula-key" data-defines="L_MLM i P_theta theta x_i x_setminusM">
+    <span>\(\mathcal{L}_{\mathrm{MLM}}\) — <span lang="ru">потери при восстановлении токенов</span><span lang="en">masked token prediction loss</span></span>
+    <span>\(i\) — <span lang="ru">индексы позиций</span><span lang="en">position indices</span></span>
+    <span>\(P_{\theta}\) — <span lang="ru">распределение модели</span><span lang="en">model distribution</span></span>
+    <span>\(\theta\) — <span lang="ru">параметры модели</span><span lang="en">model parameters</span></span>
+    <span>\(x_{i}\) — <span lang="ru">токен в заданной позиции</span><span lang="en">token at the given position</span></span>
+    <span>\(x_{\setminus M}\) — <span lang="ru">вход со скрытыми позициями</span><span lang="en">input with masked positions</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="table" data-screen-label="28 Table · BERT-base vs large">
@@ -1415,7 +1517,11 @@
             <span lang="ru">Цифру <span class="term">≈ 110M</span> мы собрали на слайде-повторе про параметры блока: \(12\cdot d^2 \approx 7{,}08\text{M}\) на блок, ×12 блоков + эмбеддинги ≈ 110M. Large глубже и шире, но контекст тот же — <strong>512</strong> токенов.</span>
             <span lang="en">We assembled the <span class="term">≈ 110M</span> figure on the recap slide about block parameters: \(12\cdot d^2 \approx 7.08\text{M}\) per block, ×12 blocks + embeddings ≈ 110M. Large is deeper and wider, but the context is the same — <strong>512</strong> tokens.</span>
           </p>
-
+  <div class="def-where formula-key" data-defines="L d h">
+    <span>\(L\) — <span lang="ru">число блоков</span><span lang="en">block count</span></span>
+    <span>\(d\) — <span lang="ru">ширина представления</span><span lang="en">representation width</span></span>
+    <span>\(h\) — <span lang="ru">число голов внимания</span><span lang="en">attention head count</span></span>
+  </div>
           
         </section>
 
@@ -1555,6 +1661,12 @@
               </p>
             </div>
           </div>
+  <div class="def-where formula-key" data-defines="H V E L">
+    <span>\(H\) — <span lang="ru">ширина скрытого состояния</span><span lang="en">hidden state width</span></span>
+    <span>\(V\) — <span lang="ru">матрицы запросов, ключей и значений</span><span lang="en">query, key and value matrices</span></span>
+    <span>\(E\) — <span lang="ru">размерность эмбеддинга</span><span lang="en">embedding dimension</span></span>
+    <span>\(L\) — <span lang="ru">число блоков</span><span lang="en">block count</span></span>
+  </div>
           
         </section>
 
@@ -1600,6 +1712,15 @@
   </div>
   <p class="def-where"><span lang="ru">где <b>x̃</b> = предложение, в котором часть токенов заменена правдоподобными подделками маленького генератора, <b>D<sub>θ</sub></b> = дискриминатор, отвечающий для каждой позиции «настоящий или подменённый», <b>𝟙[·]</b> = индикатор. Сумма — по <em>всем</em> позициям.</span><span lang="en">where <b>x̃</b> = the sentence with some tokens swapped for plausible fakes from a small generator, <b>D<sub>θ</sub></b> = a discriminator answering “real or replaced” at every position, <b>𝟙[·]</b> = the indicator. The sum runs over <em>all</em> positions.</span></p>
   <p class="small muted center mt-2"><span lang="ru">Сравни знаки суммирования с MLM: там сигнал приходит только со спрятанных позиций, здесь — с каждой. Та же выборка текста даёт в разы больше обучающего сигнала за проход — вот механизм, которым ELECTRA при равном железе догоняет более крупные MLM-модели из таблицы выше. И зазор маски исчезает: на дообучении модель видит ровно такие же предложения, как при предобучении. Граница: задача «настоящий/подделка» бинарна — распределения над словарём дискриминатор не выучивает, и генератором такую модель не сделать вовсе.</span><span lang="en">Compare the summation signs with MLM: there the signal comes only from hidden positions, here from every one. The same text sample yields far more training signal per pass — that is the mechanism by which ELECTRA matches larger MLM models from the table above at equal compute. And the mask gap disappears: at fine-tuning the model sees exactly the sentences it pre-trained on. Boundary: “real vs fake” is binary — the discriminator never learns a distribution over the vocabulary, so this model cannot be turned into a generator at all.</span></p>
+  <div class="def-where formula-key" data-defines="L_RTD n i D_theta theta x_i tilde-x_i tilde-x">
+    <span>\(\mathcal{L}_{\mathrm{RTD}}\) — <span lang="ru">потери детектора замен</span><span lang="en">replaced token detection loss</span></span>
+    <span>\(n\) — <span lang="ru">длина последовательности</span><span lang="en">sequence length</span></span>
+    <span>\(i\) — <span lang="ru">индексы позиций</span><span lang="en">position indices</span></span>
+    <span>\(D_{\theta}\) — <span lang="ru">детектор замен</span><span lang="en">replacement discriminator</span></span>
+    <span>\(\theta\) — <span lang="ru">параметры модели</span><span lang="en">model parameters</span></span>
+    <span>\(x_{i}\) — <span lang="ru">токен в заданной позиции</span><span lang="en">token at the given position</span></span>
+    <span>\(\tilde{x}_{i}, \tilde{x}\) — <span lang="ru">токен и последовательность после замен</span><span lang="en">corrupted token and sequence</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="definition" data-screen-label="34 Definition · ELECTRA">
@@ -1871,6 +1992,15 @@
               </p>
             </div>
           </div>
+  <div class="def-where formula-key" data-defines="p x T t x_t x_&lt;t L">
+    <span>\(p\) — <span lang="ru">вероятность по модели</span><span lang="en">model probability</span></span>
+    <span>\(x\) — <span lang="ru">последовательность токенов</span><span lang="en">token sequence</span></span>
+    <span>\(T\) — <span lang="ru">число позиций в последовательности</span><span lang="en">sequence length</span></span>
+    <span>\(t\) — <span lang="ru">позиция токена</span><span lang="en">token position</span></span>
+    <span>\(x_{t}\) — <span lang="ru">токен в заданной позиции</span><span lang="en">token at the given position</span></span>
+    <span>\(x_{&lt;t}\) — <span lang="ru">префикс до текущего токена</span><span lang="en">prefix before the current token</span></span>
+    <span>\(\mathcal{L}\) — <span lang="ru">потери на последовательности</span><span lang="en">sequence loss</span></span>
+  </div>
           
         </section>
 
@@ -1932,6 +2062,15 @@
               </p>
             </div>
           </div>
+  <div class="def-where formula-key" data-defines="j i Attn softmax Q K V d_k M M_ij k">
+    <span>\(j, i\) — <span lang="ru">индексы позиций</span><span lang="en">position indices</span></span>
+    <span>\(\mathrm{Attn}\) — <span lang="ru">операция внимания</span><span lang="en">attention operation</span></span>
+    <span>\(\mathrm{softmax}\) — <span lang="ru">перевод оценок в вероятности</span><span lang="en">maps scores to probabilities</span></span>
+    <span>\(Q, K, V\) — <span lang="ru">матрицы запросов, ключей и значений</span><span lang="en">query, key and value matrices</span></span>
+    <span>\(d_k\) — <span lang="ru">размерность ключа</span><span lang="en">key dimension</span></span>
+    <span>\(M, M_{ij}\) — <span lang="ru">маска внимания и её элементы</span><span lang="en">attention mask and entries</span></span>
+    <span>\(k\) — <span lang="ru">ключ внимания</span><span lang="en">attention key</span></span>
+  </div>
           
         </section>
 
@@ -1961,7 +2100,11 @@
             <span lang="ru">Слева — каждый query видит все keys (полное внимание BERT). Справа — query \(q_i\) видит только \(k_j,\ j\le i\); будущее закрыто \(-\infty\).</span>
             <span lang="en">Left — every query sees all keys (BERT's full attention). Right — query \(q_i\) sees only \(k_j,\ j\le i\); the future is blocked with \(-\infty\).</span>
           </p>
-
+  <div class="def-where formula-key" data-defines="k_1 k_2 k_3 k_4 k_j q_1 q_2 q_3 q_4 q_i i j">
+    <span>\(k_{1}, k_{2}, k_{3}, k_{4}, k_{j}\) — <span lang="ru">векторы ключей</span><span lang="en">key vectors</span></span>
+    <span>\(q_{1}, q_{2}, q_{3}, q_{4}, q_{i}\) — <span lang="ru">векторы запросов</span><span lang="en">query vectors</span></span>
+    <span>\(i, j\) — <span lang="ru">индексы позиций</span><span lang="en">position indices</span></span>
+  </div>
           
         </section>
 
@@ -2035,6 +2178,9 @@
             <span class="step-counter">0/3</span>
             <button data-step-act="next" aria-label="Next step">→</button>
           </div>
+  <div class="def-where formula-key" data-defines="t_2 t_1 t_3">
+    <span>\(t_{2}, t_{1}, t_{3}\) — <span lang="ru">токены в примере</span><span lang="en">example tokens</span></span>
+  </div>
           
         </section>
 
@@ -2174,6 +2320,12 @@
 }
           </script>
           <p class="viz-caption"><span lang="ru">Разбор напротив <em>посчитал</em> утечку: без маски \(\mathrm{softmax}(0,2,3)\) отдаёт <strong>0,705</strong> внимания токену из будущего — модель читает ответ. Это не баг обучения, а утечка, и в нотации она видна как <strong>дыра</strong>: шестиугольник-маска перед треугольником \(\sigma\) не поставлен. Поставили — остаётся (0,119, 0,881). Шаг 2: верхний треугольник выброшен, а память всё равно \(O(n^2)\) — ты платишь за весь квадрат и пользуешься половиной.</span><span lang="en">The worked example <em>computed</em> the leak: with no mask \(\mathrm{softmax}(0,2,3)\) puts <strong>0.705</strong> of the attention on the FUTURE token — the model is reading the answer. Not a training bug but a leak, and in this notation it shows as a <strong>hole</strong>: the mask hexagon before the \(\sigma\) triangle was never placed. Place it, and (0.119, 0.881) is what remains. Step 2: the upper triangle is thrown away — and the memory is still \(O(n^2)\). You pay for the whole square and use half.</span></p>
+  <div class="def-where formula-key" data-defines="sigma n softmax O">
+    <span>\(\sigma\) — <span lang="ru">нормировка softmax</span><span lang="en">softmax normalization</span></span>
+    <span>\(n\) — <span lang="ru">длина последовательности</span><span lang="en">sequence length</span></span>
+    <span>\(\mathrm{softmax}\) — <span lang="ru">перевод оценок в вероятности</span><span lang="en">maps scores to probabilities</span></span>
+    <span>\(O\) — <span lang="ru">порядок роста затрат</span><span lang="en">asymptotic cost</span></span>
+  </div>
           
         </section>
 <section class="slide" data-type="arch" data-screen-label="45 Arch · decoder-only блок">
@@ -2238,6 +2390,16 @@
             <span lang="ru"><strong>Weight tying:</strong> входная матрица эмбеддингов = выходная проекция в \(|V|\) (одни веса, экономия параметров).</span>
             <span lang="en"><strong>Weight tying:</strong> the input embedding matrix = the output projection to \(|V|\) (shared weights, parameter saving).</span>
           </p>
+  <div class="def-where formula-key" data-defines="V T d L p x_t t x_&lt;t">
+    <span>\(V\) — <span lang="ru">матрицы запросов, ключей и значений</span><span lang="en">query, key and value matrices</span></span>
+    <span>\(T\) — <span lang="ru">число позиций в последовательности</span><span lang="en">sequence length</span></span>
+    <span>\(d\) — <span lang="ru">ширина представления</span><span lang="en">representation width</span></span>
+    <span>\(L\) — <span lang="ru">число блоков</span><span lang="en">block count</span></span>
+    <span>\(p\) — <span lang="ru">вероятность по модели</span><span lang="en">model probability</span></span>
+    <span>\(x_{t}\) — <span lang="ru">токен в заданной позиции</span><span lang="en">token at the given position</span></span>
+    <span>\(t\) — <span lang="ru">позиция токена</span><span lang="en">token position</span></span>
+    <span>\(x_{&lt;t}\) — <span lang="ru">префикс до текущего токена</span><span lang="en">prefix before the current token</span></span>
+  </div>
           
         </section>
 
@@ -2271,6 +2433,19 @@
               </div>
             </div>
           </div>
+  <div class="def-where formula-key" data-defines="p x_t t x_&lt;t i j x_i+1 M_ij softmax x_lei T x">
+    <span>\(p\) — <span lang="ru">вероятность по модели</span><span lang="en">model probability</span></span>
+    <span>\(x_{t}\) — <span lang="ru">токен в заданной позиции</span><span lang="en">token at the given position</span></span>
+    <span>\(t\) — <span lang="ru">позиция токена</span><span lang="en">token position</span></span>
+    <span>\(x_{&lt;t}\) — <span lang="ru">префикс до текущего токена</span><span lang="en">prefix before the current token</span></span>
+    <span>\(i, j\) — <span lang="ru">индексы позиций</span><span lang="en">position indices</span></span>
+    <span>\(x_{i+1}\) — <span lang="ru">следующий токен</span><span lang="en">next token</span></span>
+    <span>\(M_{ij}\) — <span lang="ru">маска внимания и её элементы</span><span lang="en">attention mask and entries</span></span>
+    <span>\(\mathrm{softmax}\) — <span lang="ru">перевод оценок в вероятности</span><span lang="en">maps scores to probabilities</span></span>
+    <span>\(x_{\le i}\) — <span lang="ru">префикс до указанной позиции включительно</span><span lang="en">prefix through this position</span></span>
+    <span>\(T\) — <span lang="ru">число позиций в последовательности</span><span lang="en">sequence length</span></span>
+    <span>\(x\) — <span lang="ru">последовательность токенов</span><span lang="en">token sequence</span></span>
+  </div>
           </section>
 
         
@@ -2303,6 +2478,12 @@
           </div>
           <div class="viz-frame fig-fit" style="--fig-max:34cqh; --fig-w:30%;">
     <img src="assets/img/L15/L15-07-decoder-forward.webp?v=1" alt="Séréga at the loom weaving forward, one bright thread at a time; behind his working hand the cloth is finished, while ahead a translucent grey curtain (the causal mask) veils the un-woven warp so he cannot peek at the future." />
+  </div>
+  <div class="def-where formula-key" data-defines="K V Q O n d">
+    <span>\(K, V, Q\) — <span lang="ru">матрицы запросов, ключей и значений</span><span lang="en">query, key and value matrices</span></span>
+    <span>\(O\) — <span lang="ru">порядок роста затрат</span><span lang="en">asymptotic cost</span></span>
+    <span>\(n\) — <span lang="ru">длина последовательности</span><span lang="en">sequence length</span></span>
+    <span>\(d\) — <span lang="ru">ширина представления</span><span lang="en">representation width</span></span>
   </div>
   
         </section>
@@ -2377,6 +2558,10 @@
             <span class="step-counter">0/3</span>
             <button data-step-act="next" aria-label="Next step">→</button>
           </div>
+  <div class="def-where formula-key" data-defines="a b c K V Q">
+    <span>\(a, b, c\) — <span lang="ru">токены примера</span><span lang="en">example tokens</span></span>
+    <span>\(K, V, Q\) — <span lang="ru">матрицы запросов, ключей и значений</span><span lang="en">query, key and value matrices</span></span>
+  </div>
           
         </section>
 
@@ -2498,6 +2683,11 @@
 }
           </script>
           <p class="viz-caption"><span lang="ru">Экономия кэша видна как <strong>отсутствие</strong> прямоугольника: перед сохранёнными строками \(K\) и \(V\) больше нет проекции — их не пересчитывают, а <em>читают</em>. Prefill считает и сохраняет каждую строку; шаг декодирования добавляет ровно одну. Отсюда инверсия, ради которой существуют MQA, GQA и paged-attention: на генерации дорогая ось — <strong>кэш</strong> (\(2\cdot n\cdot d\) на слой на голову, растёт с каждым токеном), а внимание шага дёшево: оценки — \(1\times(n{+}1)\), а не \(n\times n\). Квадрат — это счёт prefill.</span><span lang="en">The saving shows up as the <strong>absence</strong> of a box: in front of the stored \(K\) and \(V\) rows there is no projection any more — they are not recomputed, they are <em>read</em>. Prefill computes and keeps every row; a decode step adds exactly one. Hence the inversion MQA, GQA and paged-attention exist for: while you generate the expensive axis is the <strong>cache</strong> (\(2\cdot n\cdot d\) per layer per head, growing with every token), and a step&rsquo;s attention is cheap — the scores are \(1\times(n{+}1)\), not \(n\times n\). The square is prefill&rsquo;s bill.</span></p>
+  <div class="def-where formula-key" data-defines="K V n d">
+    <span>\(K, V\) — <span lang="ru">матрицы запросов, ключей и значений</span><span lang="en">query, key and value matrices</span></span>
+    <span>\(n\) — <span lang="ru">длина последовательности</span><span lang="en">sequence length</span></span>
+    <span>\(d\) — <span lang="ru">ширина представления</span><span lang="en">representation width</span></span>
+  </div>
           
         </section>
 <section class="slide" data-type="misconception" data-screen-label="50 Misconception · decoder">
@@ -2596,6 +2786,15 @@
   <div class="viz-frame fig-fit" style="--fig-max:34cqh; --fig-w:30%;">
     <img src="assets/img/L15/L15-08-gpt-scale.webp?v=1" alt="Séréga stands before a colossal forward-weaving loom that towers into the workshop rafters; three pinned swatches beside it — GPT-1, GPT-2, GPT-3 — each larger than the last, and a fresh cloth whose pattern the loom copies from a few example threads clipped to its beam, with no one re-tuning the gears." />
   </div>
+  <div class="def-where formula-key" data-defines="L_LM theta t p_theta x_t x_&lt;t p">
+    <span>\(\mathcal{L}_{\text{LM}}\) — <span lang="ru">потери языковой модели</span><span lang="en">language model loss</span></span>
+    <span>\(\theta\) — <span lang="ru">параметры модели</span><span lang="en">model parameters</span></span>
+    <span>\(t\) — <span lang="ru">позиция токена</span><span lang="en">token position</span></span>
+    <span>\(p_{\theta}\) — <span lang="ru">распределение модели</span><span lang="en">model distribution</span></span>
+    <span>\(x_{t}\) — <span lang="ru">токен в заданной позиции</span><span lang="en">token at the given position</span></span>
+    <span>\(x_{&lt;t}\) — <span lang="ru">префикс до текущего токена</span><span lang="en">prefix before the current token</span></span>
+    <span>\(p\) — <span lang="ru">вероятность по модели</span><span lang="en">model probability</span></span>
+  </div>
   
 </section>
 
@@ -2681,6 +2880,22 @@
   </div>
   <p class="def-where"><span lang="ru">где <b>x<sub>&lt;t</sub></b> = все токены строго левее позиции <b>t</b>, <b>M</b> = маска, прибавляемая к логитам внимания до софтмакса: минус бесконечность превращается в нулевой вес. Всё остальное — тот же блок из экспресс-повтора.</span><span lang="en">where <b>x<sub>&lt;t</sub></b> = every token strictly left of position <b>t</b>, and <b>M</b> = a mask added to the attention logits before softmax: minus infinity becomes zero weight. Everything else is the very block from the express recap.</span></p>
   <p class="small muted center mt-2"><span lang="ru">Одна треугольная маска — вся разница между энкодером и декодером: BERT-класс видит обе стороны и потому читает, GPT-класс видит только левую и потому пишет. Факторизация произведением — не свойство модели, а тождество теории вероятностей; модель лишь параметризует каждый сомножитель. Граница: за строгую причинность платим тем, что представление токена не знает своего правого контекста — для поиска это хуже двунаправленного чтения, и мостик «декодер → эмбеддер» в L10 существует ровно поэтому.</span><span lang="en">One triangular mask is the entire difference between encoder and decoder: the BERT family sees both sides and therefore reads, the GPT family sees only the left and therefore writes. The product factorisation is not a property of the model but an identity of probability theory; the model merely parameterises each factor. Boundary: strict causality costs each token any knowledge of its right context — worse than bidirectional reading for retrieval, which is exactly why the “decoder → embedder” bridge in L10 exists.</span></p>
+  <div class="def-where formula-key" data-defines="P_theta theta x n t x_t x_&lt;t Attn softmax Q K V d_k M_ij i j k">
+    <span>\(P_{\theta}\) — <span lang="ru">распределение модели</span><span lang="en">model distribution</span></span>
+    <span>\(\theta\) — <span lang="ru">параметры модели</span><span lang="en">model parameters</span></span>
+    <span>\(x\) — <span lang="ru">последовательность токенов</span><span lang="en">token sequence</span></span>
+    <span>\(n\) — <span lang="ru">длина последовательности</span><span lang="en">sequence length</span></span>
+    <span>\(t\) — <span lang="ru">позиция токена</span><span lang="en">token position</span></span>
+    <span>\(x_{t}\) — <span lang="ru">токен в заданной позиции</span><span lang="en">token at the given position</span></span>
+    <span>\(x_{&lt;t}\) — <span lang="ru">префикс до текущего токена</span><span lang="en">prefix before the current token</span></span>
+    <span>\(\operatorname{Attn}\) — <span lang="ru">операция внимания</span><span lang="en">attention operation</span></span>
+    <span>\(\operatorname{softmax}\) — <span lang="ru">перевод оценок в вероятности</span><span lang="en">maps scores to probabilities</span></span>
+    <span>\(Q, K, V\) — <span lang="ru">матрицы запросов, ключей и значений</span><span lang="en">query, key and value matrices</span></span>
+    <span>\(d_k\) — <span lang="ru">размерность ключа</span><span lang="en">key dimension</span></span>
+    <span>\(M_{ij}\) — <span lang="ru">маска внимания и её элементы</span><span lang="en">attention mask and entries</span></span>
+    <span>\(i, j\) — <span lang="ru">индексы позиций</span><span lang="en">position indices</span></span>
+    <span>\(k\) — <span lang="ru">ключ внимания</span><span lang="en">attention key</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="viz" data-screen-label="55 Viz · in-context few-shot">
@@ -2724,7 +2939,9 @@
     <span lang="ru">\(k\) примеров «вход → выход» в промпте задают задачу. Модель отвечает на запрос по аналогии — веса <strong>не меняются</strong>.</span>
     <span lang="en">\(k\) input→output pairs in the prompt specify the task. The model answers the query by analogy — weights <strong>do not change</strong>.</span>
   </p>
-
+  <div class="def-where formula-key" data-defines="k">
+    <span>\(k\) — <span lang="ru">число сохраняемых токенов</span><span lang="en">number of retained tokens</span></span>
+  </div>
           
         </section>
 
@@ -2873,6 +3090,12 @@
       <span lang="en">How to turn <span class="term">\(p(x_t\mid x_{&lt;t})\)</span> into tokens: greedy, beam, temperature, top-k, top-p.</span>
     </p>
   </div>
+  <div class="def-where formula-key" data-defines="p x_t t x_&lt;t">
+    <span>\(p\) — <span lang="ru">вероятность по модели</span><span lang="en">model probability</span></span>
+    <span>\(x_{t}\) — <span lang="ru">токен в заданной позиции</span><span lang="en">token at the given position</span></span>
+    <span>\(t\) — <span lang="ru">позиция токена</span><span lang="en">token position</span></span>
+    <span>\(x_{&lt;t}\) — <span lang="ru">префикс до текущего токена</span><span lang="en">prefix before the current token</span></span>
+  </div>
   
 </section>
 
@@ -2908,6 +3131,11 @@
         </div>
       </div>
     </div>
+  </div>
+  <div class="def-where formula-key" data-defines="i p_i b">
+    <span>\(i\) — <span lang="ru">индексы токенов словаря</span><span lang="en">vocabulary indices</span></span>
+    <span>\(p_{i}\) — <span lang="ru">вероятности токенов</span><span lang="en">token probabilities</span></span>
+    <span>\(b\) — <span lang="ru">ширина луча поиска</span><span lang="en">beam width</span></span>
   </div>
   
 </section>
@@ -2947,6 +3175,12 @@
       </div>
     </div>
   </div>
+  <div class="def-where formula-key" data-defines="p_i i j e z_j">
+    <span>\(p_{i}\) — <span lang="ru">вероятности токенов</span><span lang="en">token probabilities</span></span>
+    <span>\(i, j\) — <span lang="ru">индексы токенов словаря</span><span lang="en">vocabulary indices</span></span>
+    <span>\({e^{z_i/T}}\) — <span lang="ru">основание натурального логарифма</span><span lang="en">natural logarithm base</span></span>
+    <span>\(z_{j}\) — <span lang="ru">логиты токенов</span><span lang="en">token logits</span></span>
+  </div>
   
 </section>
 
@@ -2985,6 +3219,10 @@
   </div>
   <div class="viz-frame fig-fit" style="--fig-max:26cqh; --fig-w:26%;">
     <img src="assets/img/L15/L15-15-truncated-sampling.webp?v=1" alt="Two racks of candidate thread-spools sized fattest to thinnest: over the first S&#xE9;r&#xE9;ga lowers a rigid tray with a fixed number of slots that lifts exactly that many spools every time; over the second he tips spools fattest-first into a measuring jar and stops at a single fill-line, so a steep rack fills after two fat spools and a flat one swallows a long row of small ones." />
+  </div>
+  <div class="def-where formula-key" data-defines="k p">
+    <span>\(k\) — <span lang="ru">число сохраняемых токенов</span><span lang="en">number of retained tokens</span></span>
+    <span>\(p\) — <span lang="ru">порог накопленной вероятности</span><span lang="en">cumulative probability threshold</span></span>
   </div>
   
 </section>
@@ -3076,7 +3314,13 @@
     <span class="step-counter">0/4</span>
     <button data-step-act="next" aria-label="Next step">→</button>
   </div>
-
+  <div class="def-where formula-key" data-defines="z t_1 t_5 t_2 t_4 t_3 softmax p_1 T">
+    <span>\(z\) — <span lang="ru">логиты токенов</span><span lang="en">token logits</span></span>
+    <span>\(t_{1}, t_{5}, t_{2}, t_{4}, t_{3}\) — <span lang="ru">токены в примере</span><span lang="en">example tokens</span></span>
+    <span>\(\mathrm{softmax}\) — <span lang="ru">перевод оценок в вероятности</span><span lang="en">maps scores to probabilities</span></span>
+    <span>\(p_{1}\) — <span lang="ru">вероятности токенов</span><span lang="en">token probabilities</span></span>
+    <span>\(T\) — <span lang="ru">температура генерации</span><span lang="en">sampling temperature</span></span>
+  </div>
   
 </section>
 
@@ -3143,6 +3387,11 @@
     <span lang="ru">Правило: детерминированные / фактические задачи → greedy / beam; открытая генерация → nucleus (top-p).</span>
     <span lang="en">Rule: deterministic / factual tasks → greedy / beam; open-ended generation → nucleus (top-p).</span>
   </p>
+  <div class="def-where formula-key" data-defines="b T k">
+    <span>\(b\) — <span lang="ru">ширина луча поиска</span><span lang="en">beam width</span></span>
+    <span>\(T\) — <span lang="ru">число позиций в последовательности</span><span lang="en">sequence length</span></span>
+    <span>\(k\) — <span lang="ru">число сохраняемых токенов</span><span lang="en">number of retained tokens</span></span>
+  </div>
   
 </section>
 
@@ -3230,6 +3479,9 @@
     <span lang="ru"><strong>Cross-attention</strong> есть только в encoder-decoder: \(Q\) из декодера, \(K,V\) из энкодера.</span>
     <span lang="en"><strong>Cross-attention</strong> exists only in encoder-decoder: \(Q\) from the decoder, \(K,V\) from the encoder.</span>
   </p>
+  <div class="def-where formula-key" data-defines="Q K V">
+    <span>\(Q, K, V\) — <span lang="ru">матрицы запросов, ключей и значений</span><span lang="en">query, key and value matrices</span></span>
+  </div>
   
 </section>
 
@@ -3287,6 +3539,14 @@
   <div class="viz-frame fig-fit" style="--fig-max:24cqh; --fig-w:26%;">
     <img src="assets/img/L15/L15-16-cross-shuttle.webp?v=1" alt="Two looms face each other: the right one weaves forward under a curtain drawn over its un-woven rows, and its shuttle reaches across to the left loom&#x27;s fully woven, open cloth to draw thread from there; off to one side a single writing loom stands alone with its shuttle-arm hanging in empty air." />
   </div>
+  <div class="def-where formula-key" data-defines="Q K V H_enc H_dec W_K W_V W_Q softmax d_k k">
+    <span>\(Q, K, V\) — <span lang="ru">матрицы запросов, ключей и значений</span><span lang="en">query, key and value matrices</span></span>
+    <span>\(H_{\text{enc}}, H_{\text{dec}}\) — <span lang="ru">состояния кодировщика и декодировщика</span><span lang="en">encoder and decoder states</span></span>
+    <span>\(W_{K}, W_{V}, W_{Q}\) — <span lang="ru">матрицы проекций в запросы, ключи и значения</span><span lang="en">query, key and value projections</span></span>
+    <span>\(\mathrm{softmax}\) — <span lang="ru">перевод оценок в вероятности</span><span lang="en">maps scores to probabilities</span></span>
+    <span>\(d_k\) — <span lang="ru">размерность ключа</span><span lang="en">key dimension</span></span>
+    <span>\(k\) — <span lang="ru">ключ внимания</span><span lang="en">attention key</span></span>
+  </div>
   
 </section>
 
@@ -3301,6 +3561,13 @@
   </div>
   <p class="def-where"><span lang="ru">где <b>y</b> = состояния декодера (что уже написано), <b>z</b> = выход энкодера (что прочитано), <b>Q(y)</b> = запросы от декодера, <b>K(z), V(z)</b> = ключи и значения от энкодера. В self-attention все три проекции берутся из одного места — здесь источники разные.</span><span lang="en">where <b>y</b> = decoder states (what has been written so far), <b>z</b> = encoder output (what was read), <b>Q(y)</b> = queries from the decoder, <b>K(z), V(z)</b> = keys and values from the encoder. Self-attention takes all three projections from one place — here the sources differ.</span></p>
   <p class="small muted center mt-2"><span lang="ru">Одна формула объясняет таблицу трёх архитектур, показанную выше: энкодер — только self-attention над входом; декодер — причинное self-attention над выходом; энкодер-декодер добавляет этот мост, где каждый генерируемый токен запрашивает всё прочитанное. С RAG из L15 его роднит идея генерации с опорой на другой текст. Но документы в промпте decoder-only модели читаются её self-attention, а не отдельным cross-attention. Граница: мост оплачивается произведением длин входа и выхода — на длинных документах он и становится узким местом.</span><span lang="en">One formula explains the three-architecture table above: an encoder is self-attention over the input; a decoder is causal self-attention over the output; encoder–decoder adds this bridge, where every token being written queries everything that was read. It is also the direct ancestor of L15's RAG: “put the retrieved documents in the context” is cross-attention over foreign text, with the bridge moved from architecture into the prompt. Boundary: the bridge costs the product of input and output lengths — on long documents it becomes the bottleneck.</span></p>
+  <div class="def-where formula-key" data-defines="CrossAttn softmax Q K V d_k k">
+    <span>\(\operatorname{CrossAttn}\) — <span lang="ru">перекрёстное внимание</span><span lang="en">cross-attention</span></span>
+    <span>\(\operatorname{softmax}\) — <span lang="ru">перевод оценок в вероятности</span><span lang="en">maps scores to probabilities</span></span>
+    <span>\(Q, K, V\) — <span lang="ru">матрицы запросов, ключей и значений</span><span lang="en">query, key and value matrices</span></span>
+    <span>\(d_k\) — <span lang="ru">размерность ключа</span><span lang="en">key dimension</span></span>
+    <span>\(k\) — <span lang="ru">ключ внимания</span><span lang="en">attention key</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="definition" data-screen-label="68 Definition · T5">
@@ -3398,6 +3665,9 @@
     <span lang="ru">Оба — encoder-decoder; cross-attention соединяет энкодер и декодер (\(Q\) из декодера, \(K,V\) из энкодера).</span>
     <span lang="en">Both are encoder-decoder; cross-attention links encoder and decoder (\(Q\) from the decoder, \(K,V\) from the encoder).</span>
   </p>
+  <div class="def-where formula-key" data-defines="Q K V">
+    <span>\(Q, K, V\) — <span lang="ru">матрицы запросов, ключей и значений</span><span lang="en">query, key and value matrices</span></span>
+  </div>
   
 </section>
 
@@ -3417,6 +3687,10 @@
       <span lang="ru">Самовнимание платит \(O(n^2)\) по памяти. Как масштабировать на длинный контекст — точно и приближённо.</span>
       <span lang="en">Self-attention costs \(O(n^2)\) memory. How to scale to long context — exactly and approximately.</span>
     </p>
+  </div>
+  <div class="def-where formula-key" data-defines="O n">
+    <span>\(O\) — <span lang="ru">порядок роста затрат</span><span lang="en">asymptotic cost</span></span>
+    <span>\(n\) — <span lang="ru">длина последовательности</span><span lang="en">sequence length</span></span>
   </div>
   
 </section>
@@ -3493,7 +3767,13 @@
     <span class="step-counter">0/3</span>
     <button data-step-act="next" aria-label="Next step">→</button>
   </div>
-
+  <div class="def-where formula-key" data-defines="n E Q K h O">
+    <span>\(n\) — <span lang="ru">длина последовательности</span><span lang="en">sequence length</span></span>
+    <span>\(E\) — <span lang="ru">матрица оценок внимания</span><span lang="en">attention score matrix</span></span>
+    <span>\(Q, K\) — <span lang="ru">матрицы запросов, ключей и значений</span><span lang="en">query, key and value matrices</span></span>
+    <span>\(h\) — <span lang="ru">число голов внимания</span><span lang="en">attention head count</span></span>
+    <span>\(O\) — <span lang="ru">порядок роста затрат</span><span lang="en">asymptotic cost</span></span>
+  </div>
   
 </section>
 
@@ -3528,6 +3808,10 @@
   </div>
   <div class="viz-frame fig-fit" style="--fig-max:24cqh; --fig-w:24%;">
     <img src="assets/img/L15/L15-17-tiling-not-approximation.webp?v=1" alt="A colossal crossing-sheet stays rolled up against the wall, never unrolled; S&#xE9;r&#xE9;ga instead carries one block of warp-threads and one block of weft-threads to a small bench-tray, weaves that single tile, slides a running tally-bead along a wire, and holds the finished strip against a sample cut from the rolled sheet &#x2014; the two match thread for thread." />
+  </div>
+  <div class="def-where formula-key" data-defines="n O">
+    <span>\(n\) — <span lang="ru">длина последовательности</span><span lang="en">sequence length</span></span>
+    <span>\(O\) — <span lang="ru">порядок роста затрат</span><span lang="en">asymptotic cost</span></span>
   </div>
   
 </section>
@@ -3571,7 +3855,15 @@
     <span lang="ru">Вместо одной большой матрицы \(n\times n\) (слева, \(O(n^2)\)) считаем по блокам в быстрой SRAM (справа), обновляя бегущие \(\max\) и сумму — online softmax даёт <strong>тот же</strong> результат при памяти \(O(n)\).</span>
     <span lang="en">Instead of one big \(n\times n\) matrix (left, \(O(n^2)\)) we compute tile by tile in fast SRAM (right), updating a running \(\max\) and sum — the online softmax gives the <strong>same</strong> result with \(O(n)\) memory.</span>
   </p>
-
+  <div class="def-where formula-key" data-defines="n E Q K O Q_i K_j i j m">
+    <span>\(n\) — <span lang="ru">длина последовательности</span><span lang="en">sequence length</span></span>
+    <span>\(E\) — <span lang="ru">матрица оценок внимания</span><span lang="en">attention score matrix</span></span>
+    <span>\(Q, K\) — <span lang="ru">матрицы запросов, ключей и значений</span><span lang="en">query, key and value matrices</span></span>
+    <span>\(O\) — <span lang="ru">порядок роста затрат</span><span lang="en">asymptotic cost</span></span>
+    <span>\(Q_{i}, K_{j}\) — <span lang="ru">строки соответствующих матриц</span><span lang="en">corresponding matrix rows</span></span>
+    <span>\(i, j\) — <span lang="ru">индексы позиций</span><span lang="en">position indices</span></span>
+    <span>\(m\) — <span lang="ru">текущий максимум строки</span><span lang="en">running row maximum</span></span>
+  </div>
           
         </section>
 
@@ -3608,6 +3900,11 @@
   </div>
   <div class="viz-frame fig-fit" style="--fig-max:28cqh; --fig-w:28%;">
     <img src="assets/img/L15/L15-10-efficient-attention.webp?v=1" alt="An enormous run of cloth far too long to cross every thread with every other is woven instead in tidy separate blocks, with just a few long skip-threads jumping between distant blocks; a crossed-out n&#xB2; sits beside a giant tangle, next to the neat blocked weave." />
+  </div>
+  <div class="def-where formula-key" data-defines="O n K V">
+    <span>\(O\) — <span lang="ru">порядок роста затрат</span><span lang="en">asymptotic cost</span></span>
+    <span>\(n\) — <span lang="ru">длина последовательности</span><span lang="en">sequence length</span></span>
+    <span>\(K, V\) — <span lang="ru">матрицы запросов, ключей и значений</span><span lang="en">query, key and value matrices</span></span>
   </div>
   
 </section>
@@ -3667,7 +3964,11 @@
       </tr>
     </tbody>
   </table>
-
+  <div class="def-where formula-key" data-defines="n O K V">
+    <span>\(n\) — <span lang="ru">длина последовательности</span><span lang="en">sequence length</span></span>
+    <span>\(O\) — <span lang="ru">порядок роста затрат</span><span lang="en">asymptotic cost</span></span>
+    <span>\(K, V\) — <span lang="ru">матрицы запросов, ключей и значений</span><span lang="en">query, key and value matrices</span></span>
+  </div>
   
 </section>
 
@@ -3885,7 +4186,22 @@
     <span class="step-counter">0/3</span>
     <button data-step-act="next" aria-label="Next step">→</button>
   </div>
-
+  <div class="def-where formula-key" data-defines="theta E_(x,y)simD x y D pi_theta r_phi phi y_w y_l w l E beta KL pi_SFT">
+    <span>\(\theta\) — <span lang="ru">параметры модели</span><span lang="en">model parameters</span></span>
+    <span>\(\mathbb{E}_{(x,y)\sim D}\) — <span lang="ru">среднее по обучающим парам</span><span lang="en">expectation over training pairs</span></span>
+    <span>\(x\) — <span lang="ru">запрос к модели</span><span lang="en">input prompt</span></span>
+    <span>\(y\) — <span lang="ru">ответ модели</span><span lang="en">model response</span></span>
+    <span>\(D\) — <span lang="ru">набор обучающих примеров</span><span lang="en">training set</span></span>
+    <span>\(\pi_{\theta}\) — <span lang="ru">обучаемая стратегия</span><span lang="en">trained policy</span></span>
+    <span>\(r_{\phi}\) — <span lang="ru">функция награды</span><span lang="en">reward function</span></span>
+    <span>\(\phi\) — <span lang="ru">параметры модели награды</span><span lang="en">reward model parameters</span></span>
+    <span>\(y_{w}, y_{l}\) — <span lang="ru">предпочтительный и отвергнутый ответы</span><span lang="en">preferred and rejected responses</span></span>
+    <span>\(w, l\) — <span lang="ru">метки победителя и проигравшего</span><span lang="en">winner and loser labels</span></span>
+    <span>\(\mathbb{E}\) — <span lang="ru">математическое ожидание</span><span lang="en">expected value</span></span>
+    <span>\(\beta\) — <span lang="ru">вес регуляризации</span><span lang="en">regularization strength</span></span>
+    <span>\(\mathrm{KL}\) — <span lang="ru">дивергенция Кульбака — Лейблера</span><span lang="en">Kullback–Leibler divergence</span></span>
+    <span>\(\pi_{\text{SFT}}\) — <span lang="ru">опорная стратегия</span><span lang="en">reference policy</span></span>
+  </div>
   
 </section>
 
@@ -3923,6 +4239,16 @@
   </div>
   <div class="viz-frame fig-fit" style="--fig-max:28cqh; --fig-w:26%;">
     <img src="assets/img/L15/L15-18-reward-from-pairs.webp?v=1" alt="On the left a seated customer is handed two finished swatches at a time and points at the better one, building a pile of pointed-at pairs; from that pile S&#xE9;r&#xE9;ga trains an apprentice judge at a pan-balance who, the customer&#x27;s chair now empty, hangs each new swatch and reads off one single weight, carried back to the loom by a dotted line." />
+  </div>
+  <div class="def-where formula-key" data-defines="r_phi phi x y y_w y_l w l L sigma">
+    <span>\(r_{\phi}\) — <span lang="ru">функция награды</span><span lang="en">reward function</span></span>
+    <span>\(\phi\) — <span lang="ru">параметры модели награды</span><span lang="en">reward model parameters</span></span>
+    <span>\(x\) — <span lang="ru">запрос к модели</span><span lang="en">input prompt</span></span>
+    <span>\(y\) — <span lang="ru">ответ модели</span><span lang="en">model response</span></span>
+    <span>\(y_{w}, y_{l}\) — <span lang="ru">предпочтительный и отвергнутый ответы</span><span lang="en">preferred and rejected responses</span></span>
+    <span>\(w, l\) — <span lang="ru">метки победителя и проигравшего</span><span lang="en">winner and loser labels</span></span>
+    <span>\(\mathcal{L}\) — <span lang="ru">потери модели награды</span><span lang="en">reward model loss</span></span>
+    <span>\(\sigma\) — <span lang="ru">логистическая функция</span><span lang="en">logistic sigmoid</span></span>
   </div>
   
 </section>
@@ -3992,6 +4318,16 @@
         <span lang="en">Simpler and more stable than the RLHF pipeline, but still <strong>preference optimization</strong> on pairs — the same goal as RLHF.</span>
       </p>
     </div>
+  </div>
+  <div class="def-where formula-key" data-defines="y_w y_l w l L_DPO sigma beta pi_theta theta pi_ref">
+    <span>\(y_{w}, y_{l}\) — <span lang="ru">предпочтительный и отвергнутый ответы</span><span lang="en">preferred and rejected responses</span></span>
+    <span>\(w, l\) — <span lang="ru">метки победителя и проигравшего</span><span lang="en">winner and loser labels</span></span>
+    <span>\(\mathcal{L}_{\text{DPO}}\) — <span lang="ru">потери прямой оптимизации предпочтений</span><span lang="en">direct preference optimization loss</span></span>
+    <span>\(\sigma\) — <span lang="ru">логистическая функция</span><span lang="en">logistic sigmoid</span></span>
+    <span>\(\beta\) — <span lang="ru">вес регуляризации</span><span lang="en">regularization strength</span></span>
+    <span>\(\pi_{\theta}\) — <span lang="ru">обучаемая стратегия</span><span lang="en">trained policy</span></span>
+    <span>\(\theta\) — <span lang="ru">параметры модели</span><span lang="en">model parameters</span></span>
+    <span>\(\pi_{\text{ref}}\) — <span lang="ru">опорная стратегия</span><span lang="en">reference policy</span></span>
   </div>
   
 </section>

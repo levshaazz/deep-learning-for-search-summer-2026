@@ -227,6 +227,9 @@
     <li class="obj-item"><span class="obj-check" aria-hidden="true">&check;</span><span class="obj-text"><strong><span lang="ru">Проследить RankNet → LambdaRank → LambdaMART</span><span lang="en">Trace RankNet → LambdaRank → LambdaMART</span></strong> — <span lang="ru">парная \(\sigma\) на разности оценок → градиенты, взвешенные на \(\Delta\)nDCG (отсылка L5) → внутри градиентного бустинга деревьев; <strong>мост из L10 оплачен</strong>.</span><span lang="en">pairwise \(\sigma\) on score differences → gradients weighted by \(\Delta\)nDCG (callback L5) → inside gradient-boosted trees; <strong>the L10 bridge paid off</strong>.</span></span></li>
     <li class="obj-item"><span class="obj-check" aria-hidden="true">&check;</span><span class="obj-text"><strong><span lang="ru">Собрать Альянс и выбрать архитектуру</span><span lang="en">Assemble the Alliance and choose an architecture</span></strong> — <span lang="ru">разрежённый + плотный + позднее взаимодействие → гибридное слияние → реранк LTR; выбор по <strong>задержке / памяти / домену / данным</strong>; мосты вперёд: L13 (ANN), L15 (RAG).</span><span lang="en">sparse + dense + late-interaction → hybrid fuse → LTR rerank; choose by <strong>latency / memory / domain / data</strong>; the bridges out: L13 (ANN), L15 (RAG).</span></span></li>
   </ul>
+  <div class="def-where formula-key" data-defines="sigma">
+    <span>\(\sigma\) — <span lang="ru">логистическая функция</span><span lang="en">logistic sigmoid</span></span>
+  </div>
   
 </section>
 
@@ -286,6 +289,10 @@
   <div class="viz-frame fig-fit" style="--fig-max:30cqh; --fig-w:42%; --fig-mt:var(--sp-3);">
     <img src="assets/img/L8/L8-01-token-muster.webp?v=1" alt="A drill-sergeant musters two parallel rows of tokens — a query-token row and a document-token row — and bright orange BEST MATCH beams link each query token to its single best-matching document token: late interaction, token by token." />
   </div>
+  <div class="def-where formula-key" data-defines="O N">
+    <span>\(O\) — <span lang="ru">порядок роста затрат</span><span lang="en">asymptotic cost</span></span>
+    <span>\(N\) — <span lang="ru">число документов в коллекции</span><span lang="en">corpus size in documents</span></span>
+  </div>
   
 </section>
 
@@ -317,6 +324,12 @@
     </svg>
   </div>
   <p class="viz-caption"><span lang="ru">Каждый токен запроса и документа получает свой 128-мерный вектор (\(E_q \in \mathbb{R}^{|q|\times128}\)). Это <strong>один общий BERT-энкодер</strong> в двух режимах: префикс \([Q]\) (с дополнением [MASK]) против \([D]\) — не две разные модели. Векторы документа считаются <strong>офлайн</strong> и кэшируются — взаимодействие происходит дёшево, на запросе (отсылка L2: всё — последовательность токенов).</span><span lang="en">Each query and document token gets its own 128-dim vector (\(E_q \in \mathbb{R}^{|q|\times128}\)). It is <strong>one shared BERT encoder</strong> run in two modes: the \([Q]\) prefix (with [MASK] augmentation) vs \([D]\) — not two separate models. The document vectors are computed <strong>offline</strong> and cached — interaction happens cheaply, at query time (callback L2: everything is a sequence of tokens).</span></p>
+  <div class="def-where formula-key" data-defines="E_q q R Q D">
+    <span>\(E_{q}\) — <span lang="ru">матрица векторов запроса</span><span lang="en">query embedding matrix</span></span>
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(\mathbb{R}\) — <span lang="ru">множество действительных чисел</span><span lang="en">real numbers</span></span>
+    <span>\(Q, D\) — <span lang="ru">маркеры запроса и документа</span><span lang="en">query and document markers</span></span>
+  </div>
   
 </section>
 
@@ -333,9 +346,13 @@
       \end{gathered} $$
   </div>
   <div class="formula-support">
-<p class="def-where" data-defines="x i theta h_i W e_i L2"><span lang="ru"><b>x</b> — запрос или документ; <b>i</b> — токенная позиция; <b>θ</b> — параметры общего BERT; <b>h<sub>i</sub></b> — его состояние; <b>W</b> — обучаемая проекция; <b>e<sub>i</sub></b> — поисковый вектор; <b>‖·‖<sub>2</sub></b> — евклидова длина.</span><span lang="en"><b>x</b> is a query or document; <b>i</b> is a token position; <b>θ</b> denotes the shared BERT parameters; <b>h<sub>i</sub></b> is its state; <b>W</b> is a learned projection; <b>e<sub>i</sub></b> is the retrieval vector; <b>‖·‖<sub>2</sub></b> is Euclidean length.</span></p>
+<p class="def-where" data-defines="x i theta h_i W e_i"><span lang="ru">\(x\) — запрос или документ; \(i\) — токенная позиция; \(\theta\) — параметры общего BERT; \(h_{i}\) — его состояние; \(W\) — обучаемая проекция; \(e_{i}\) — поисковый вектор; \(\lVert\cdot\rVert_{2}\) — евклидова длина.</span><span lang="en">\(x\) is a query or document; \(i\) is a token position; \(\theta\) denotes the shared BERT parameters; \(h_{i}\) is its state; \(W\) is a learned projection; \(e_{i}\) is the retrieval vector; \(\lVert\cdot\rVert_{2}\) is Euclidean length.</span></p>
   <p class="small muted center mt-2"><span lang="ru">У каждой строки остаётся свой токен. <strong>768 → 128</strong> — ширина состояния <b>BERT-base</b> и ширина поискового вектора, а не пулинг всего текста в одну строку. Маркеры <b>[Q]</b>/<b>[D]</b> различают режимы; документы по-прежнему предвычисляются.</span><span lang="en">Every row still represents its own token. <strong>768 → 128</strong> is the <b>BERT-base</b> state width versus retrieval width, not pooling the whole text into one row. <b>[Q]</b>/<b>[D]</b> markers distinguish the modes; documents remain precomputable.</span></p>
   <p class="small muted center mt-2"><a href="https://arxiv.org/abs/2004.12832" target="_blank" rel="noopener">Khattab &amp; Zaharia, ColBERT (2020), §3.2</a></p>
+  </div>
+  <div class="def-where formula-key" data-defines="BERT_theta R">
+    <span>\(\operatorname{BERT}_{\theta}\) — <span lang="ru">кодировщик с обученными параметрами</span><span lang="en">parameterized BERT encoder</span></span>
+    <span>\(\mathbb{R}\) — <span lang="ru">множество действительных чисел</span><span lang="en">real numbers</span></span>
   </div>
   
 </section>
@@ -350,6 +367,13 @@
   </div>
   <p class="def-where"><span lang="ru">где <b>S<sub>q,d</sub></b> = оценка релевантности пары запрос&ndash;документ, <b>i</b> = токен запроса, <b>j</b> = токен документа, <b>E<sub>q<sub>i</sub></sub></b> = эмбеддинг токена запроса, <b>E<sub>d<sub>j</sub></sub></b> = эмбеддинг токена документа (оба L2-нормированы, поэтому скалярное произведение — это косинус).</span><span lang="en">where <b>S<sub>q,d</sub></b> = the query&ndash;document relevance score, <b>i</b> = a query token, <b>j</b> = a document token, <b>E<sub>q<sub>i</sub></sub></b> = the query token's embedding, <b>E<sub>d<sub>j</sub></sub></b> = the document token's embedding (both L2-normalized, so the dot is a cosine).</span></p>
   <p class="small muted center mt-2"><span lang="ru">Векторы L2-нормированы, поэтому скалярное произведение — это косинус. Каждый токен запроса «салютует» <em>одному</em> токену документа, с которым совпадает лучше всего (\(\max_j\)); оценка — сумма этих лучших салютов. Не средний по всем парам — именно <strong>максимум</strong>, затем сумма (отсылка L2: косинус как линейка). MaxSim — несимметричная <strong>оценка</strong>, а не вероятность. Для эффективного поиска по нему нужен <strong>многовекторный каскад</strong>: одно скалярное произведение двух суммарных векторов не воспроизводит сумму максимумов. ANN бывает и неметрическим — здесь важна форма взаимодействия многих векторов.</span><span lang="en">Vectors are L2-normalized, so the dot product is a cosine. Each query token "salutes" the <em>one</em> document token it matches best (\(\max_j\)); the score is the sum of those best salutes. Not an average over all pairs — a <strong>max</strong>, then a sum (callback L2: cosine as a ruler). MaxSim is an asymmetric <strong>score</strong>, not a probability. Efficient retrieval needs a <strong>multi-vector cascade</strong>: a single dot product between two pooled vectors does not reproduce the max-then-sum operation. ANN can be non-metric too; the issue here is the form of multi-vector interaction.</span></p>
+  <div class="def-where formula-key" data-defines="S_q,d q d E_q_i E_d_j q_i d_j">
+    <span>\(S_{q,d}\) — <span lang="ru">оценка пары по MaxSim</span><span lang="en">MaxSim pair score</span></span>
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+    <span>\(E_{q_i}, E_{d_j}\) — <span lang="ru">векторы токенов запроса и документа</span><span lang="en">query and document token vectors</span></span>
+    <span>\(q_{i}, d_{j}\) — <span lang="ru">токены запроса и документа</span><span lang="en">query and document tokens</span></span>
+  </div>
   
 </section>
 
@@ -408,7 +432,7 @@
       "ru": {
         "role": "img",
         "alt": "Матрица сходства между токенами запроса и документа; для каждого токена запроса подсвечивается сильнейшая ячейка, а подсвеченные максимумы суммируются в оценку MaxSim.",
-        "head": "каждый токен запроса против каждого токена документа — косинус в каждой ячейке",
+        "head": "в ячейке — косинус между векторами токенов запроса и документа",
         "qLabel": "запрос ↓",
         "maxLabel": "макс.",
         "scoreLabel": "MaxSim",
@@ -432,6 +456,10 @@
     $$ \text{row maxes} = (0.90, 0.50, 0.95), \quad \text{MaxSim} = 0.90 + 0.50 + 0.95 = \mathbf{2.35} $$
   </div>
   <p class="small muted center mt-2"><span lang="ru">«river» лучше всего совпадает с «riverside» (\(0{,}90\)), «bank» — слабее (\(0{,}50\)), «flood» — почти точно с «flooded» (\(0{,}95\)). Каждый токен нашёл партнёра; сумма максимумов \(= \mathbf{2{,}35}\).</span><span lang="en">"river" matches "riverside" best (\(0.90\)), "bank" weaker (\(0.50\)), "flood" nearly exactly with "flooded" (\(0.95\)). Every token found a partner; the sum of the maxes \(= \mathbf{2.35}\).</span></p>
+  <div class="def-where formula-key" data-defines="q d_rel">
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(d_{\text{rel}}\) — <span lang="ru">релевантный документ</span><span lang="en">relevant document</span></span>
+  </div>
   
 </section>
 
@@ -446,6 +474,9 @@
     $$ \mathbf{2.35} \;>\; \mathbf{1.30} \quad\Longrightarrow\quad \textbf{BAM} $$
   </div>
   <p class="small muted center mt-2"><span lang="ru">Это ловушка Лексического Гремлина: финансовый документ совпадает с «bank» почти идеально (\(0{,}98\)) — но «river» и «flood» не находят пары (\(0{,}20, 0{,}12\)). MaxSim \(= \mathbf{1{,}30}\) проигрывает \(\mathbf{2{,}35}\): MaxSim награждает совпадение <em>многих</em> токенов, а не одного громкого. (Игрушечные векторы здесь нарочно контекстно-независимые — худший случай <em>до</em> контекстуализации: настоящий BERT-энкодер развёл бы два «bank» ещё до MaxSim.)</span><span lang="en">This is the Lexical Gremlin's trap: the finance doc matches "bank" almost perfectly (\(0.98\)) — but "river" and "flood" find no partner (\(0.20, 0.12\)). MaxSim \(= \mathbf{1.30}\) loses to \(\mathbf{2.35}\): MaxSim rewards matching <em>many</em> tokens, not one loud one. (The toy vectors here are deliberately context-independent — the worst case <em>before</em> contextualization: a real BERT encoder would pull the two "bank"s apart even before MaxSim.)</span></p>
+  <div class="def-where formula-key" data-defines="d_irr">
+    <span>\(d_{\text{irr}}\) — <span lang="ru">нерелевантный документ</span><span lang="en">irrelevant document</span></span>
+  </div>
   
 </section>
 
@@ -464,6 +495,10 @@
         <li class="obj-item"><span class="obj-check" aria-hidden="true">·</span><span class="obj-text"><span lang="ru">Запрос платит только за \(|q|\times|d|\) скалярных произведений — дёшево относительно прохода трансформера по паре.</span><span lang="en">Query time pays only for \(|q|\times|d|\) dot products — cheap relative to a transformer pass over the pair.</span></span></li>
       </ul>
     </div>
+  </div>
+  <div class="def-where formula-key" data-defines="q d">
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
   </div>
   
 </section>
@@ -519,6 +554,9 @@
 }
   </script>
   <p class="viz-caption"><span lang="ru">Считай <strong>ячейки</strong>. У ColBERT <strong>один</strong> прогон кодировщика запроса, как у разведчика; <strong>стягивание</strong> перенесено в MaxSim — токен с токеном. Серые векторы образуют сетку: по одному на <em>токен</em> документа. Это детализация без \(N\) онлайн-прогонов BERT. Цена сетки — на следующем слайде.</span><span lang="en">Count the <strong>cells</strong>. ColBERT makes <strong>one</strong> query-encoder pass, like the Scout; the <strong>contraction</strong> moves to MaxSim, token against token. The grey vectors form a grid: one per document <em>token</em>. That is token detail without \(N\) online BERT passes. The next slide counts the grid's cost.</span></p>
+  <div class="def-where formula-key" data-defines="N">
+    <span>\(N\) — <span lang="ru">число документов в коллекции</span><span lang="en">corpus size in documents</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="formula" data-screen-label="14b ColBERT · matrix and work">
@@ -533,9 +571,14 @@
       \end{gathered} $$
   </div>
   <div class="formula-support">
-<p class="def-where" data-defines="E_q E_d m n h M T O"><span lang="ru"><b>E<sub>q</sub></b>/<b>E<sub>d</sub></b> — матрицы токенов запроса/документа; <b>m</b>/<b>n</b> — число их строк; <b>h</b> — координаты вектора, здесь 128; <b>T</b> — транспонирование; <b>M</b> — матрица сходств; <b>O</b> — порядок роста числа операций.</span><span lang="en"><b>E<sub>q</sub></b>/<b>E<sub>d</sub></b> are query/document token matrices; <b>m</b>/<b>n</b> are their row counts; <b>h</b> is vector width, here 128; <b>T</b> is transpose; <b>M</b> is the similarity matrix; <b>O</b> describes operation-count growth.</span></p>
+<p class="def-where" data-defines="E_q E_d m n h M T O"><span lang="ru">\(E_{q}\)/\(E_{d}\) — матрицы токенов запроса/документа; \(m\)/\(n\) — число их строк; \(h\) — координаты вектора, здесь 128; \(T\) — транспонирование; \(M\) — матрица сходств; \(O\) — порядок роста числа операций.</span><span lang="en">\(E_{q}\)/\(E_{d}\) are query/document token matrices; \(m\)/\(n\) are their row counts; \(h\) is vector width, here 128; \(T\) is transpose; \(M\) is the similarity matrix; \(O\) describes operation-count growth.</span></p>
   <p class="small muted center mt-2"><span lang="ru"><strong>m·n</strong> клеток × работа по <strong>h</strong> координатам; затем максимум каждой строки и сумма. Векторы документов уже сохранены, но их чтение и сравнение остаются. Индекс и отбор кандидатов нужны, чтобы не повторять полное сравнение со всем корпусом.</span><span lang="en"><strong>m·n</strong> cells × work across <strong>h</strong> coordinates; then row maxima and a sum. Document vectors are cached, but reading and comparing them still costs work. Indexing and candidate selection avoid full scoring against the entire corpus.</span></p>
   <p class="small muted center mt-2"><a href="https://arxiv.org/abs/2004.12832" target="_blank" rel="noopener">ColBERT (2020), §3.3–3.6</a></p>
+  </div>
+  <div class="def-where formula-key" data-defines="q d R">
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+    <span>\(\mathbb{R}\) — <span lang="ru">множество действительных чисел</span><span lang="en">real numbers</span></span>
   </div>
   
 </section>
@@ -605,7 +648,7 @@
   
 </section>
 
-<section class="slide" data-type="walkthrough" data-screen-label="16a ColBERTv2 · encode a residual">
+<section class="slide" data-type="formula" data-screen-label="16a ColBERTv2 · encode a residual">
   <div class="slide-header">
     <h2><span lang="ru">Остаточное сжатие: адрес и поправка</span><span lang="en">Residual compression: an address and an offset</span></h2>
     <span class="slide-kicker"><span lang="ru">общая кодовая книга центроидов + компактная запись каждого вектора</span><span lang="en">a shared centroid codebook + a compact code per vector</span></span>
@@ -613,7 +656,8 @@
   <div class="formula-stage" style="font-size:var(--fs-body)">
     $$ r=e-c_t,\qquad \widehat e=c_t+\operatorname{quantize}_{b}(r) $$
   </div>
-  <p class="def-where" data-defines="e c_t t r b quantize e_hat"><span lang="ru"><b>e</b> — исходный вектор; <b>c<sub>t</sub></b> — ближайший центроид; <b>t</b> — его id в кодовой книге; <b>r</b> — остаток; <b>quantize<sub>b</sub></b> — квантование до b бит на координату; <b>ê</b> — восстановленное приближение.</span><span lang="en"><b>e</b> is the original vector; <b>c<sub>t</sub></b> is its nearest centroid; <b>t</b> is its codebook id; <b>r</b> is the residual; <b>quantize<sub>b</sub></b> quantizes each coordinate to b bits; <b>ê</b> is the reconstructed approximation.</span></p>
+  <div class="formula-support">
+  <p class="def-where" data-defines="e c_t t r b quantize_b hat-e"><span lang="ru">\(e\) — исходный вектор; \(c_{t}\) — ближайший центроид; \(t\) — его id в кодовой книге; \(r\) — остаток; \(\operatorname{quantize}_{b}\) — квантование до b бит на координату; \(\widehat e\) — восстановленное приближение.</span><span lang="en">\(e\) is the original vector; \(c_{t}\) is its nearest centroid; \(t\) is its codebook id; \(r\) is the residual; \(\operatorname{quantize}_{b}\) quantizes each coordinate to b bits; \(\widehat e\) is the reconstructed approximation.</span></p>
   <table class="cmp-table">
     <thead><tr><th><span lang="ru">бит / коорд.</span><span lang="en">bits / dim</span></th><th><span lang="ru">id центроида</span><span lang="en">centroid id</span></th><th><span lang="ru">остаток, 128 коорд.</span><span lang="en">residual, 128 dims</span></th><th><span lang="ru">всего / вектор</span><span lang="en">total / vector</span></th></tr></thead>
     <tbody>
@@ -623,6 +667,7 @@
   </table>
   <p class="small muted center mt-2"><span lang="ru">Квантуем <em>поправку</em>, а не записываем все координаты заново. Сравнение — с <strong>256 байтами</strong> для 128 координат по 16 бит. Кодовая книга и метаданные тоже занимают место: <strong>6–10×</strong> относится к индексу целиком.</span><span lang="en">Quantize the <em>offset</em> instead of storing every full coordinate again. Compare with <strong>256 bytes</strong> for 128 dimensions at 16 bits. Codebook and metadata also take space: <strong>6–10×</strong> describes the whole index.</span></p>
   <p class="small muted center mt-2"><a href="https://arxiv.org/abs/2112.01488" target="_blank" rel="noopener">Santhanam et al., ColBERTv2 (2022), §3.3</a></p>
+  </div>
   
 </section>
 
@@ -660,6 +705,11 @@
   <p class="small muted center mt-2"><span lang="ru"><strong>GPU ≈ 6,8×; CPU ≈ 45×.</strong> MRR@10 не падает, но полнота R@1000 различается; обе метрики показаны в шкале ×100. <b>p</b> — число проб центроидов, <b>c</b> — лимит кандидатов исходного поиска, <b>k</b> — число возвращаемых результатов PLAID.</span><span lang="en"><strong>GPU ≈ 6.8×; CPU ≈ 45×.</strong> MRR@10 is preserved, but R@1000 recall differs; both metrics use the ×100 scale. <b>p</b> is centroid probes, <b>c</b> the vanilla candidate limit, and <b>k</b> PLAID's requested result count.</span></p>
   <p class="small muted center mt-2"><span lang="ru">Условия: <strong>кодирование запроса исключено</strong>; минимум средней задержки из 3 прогонов; GPU — NVIDIA TITAN V, 12 ГБ. В CPU-режиме ограничены <em>потоки</em>, не заявлены 8 отдельных процессоров.</span><span lang="en">Conditions: <strong>query encoding excluded</strong>; minimum mean latency across 3 trials; NVIDIA TITAN V GPU, 12 GB. The CPU setting limits <em>threads</em>; it does not mean 8 separate processors.</span></p>
   <p class="small muted center mt-2"><a href="https://arxiv.org/abs/2205.09707" target="_blank" rel="noopener">Santhanam et al., PLAID (2022), §5.1 &amp; Table 3</a></p>
+  <div class="def-where formula-key" data-defines="p c k">
+    <span>\(p\) — <span lang="ru">число проверяемых ячеек индекса</span><span lang="en">index cells probed</span></span>
+    <span>\(c\) — <span lang="ru">размер кодовой книги центроидов</span><span lang="en">centroid codebook size</span></span>
+    <span>\(k\) — <span lang="ru">глубина выдачи</span><span lang="en">retrieval depth</span></span>
+  </div>
   
 </section>
 
@@ -734,6 +784,9 @@
     </div>
   </div>
   <p class="small muted center mt-2"><a href="https://arxiv.org/abs/2109.10086" target="_blank" rel="noopener">SPLADE v2 (2021), §3.1: BERT WordPiece vocabulary</a></p>
+  <div class="def-where formula-key" data-defines="V">
+    <span>\(V\) — <span lang="ru">словарь токенов</span><span lang="en">token vocabulary</span></span>
+  </div>
   
 </section>
 
@@ -746,6 +799,16 @@
     $$ w_j \;=\; \sum_{i \in q} \log\!\big(1 + \mathrm{ReLU}(z_{ij})\big) $$
   </div>
   <p class="small muted center mt-2"><span lang="ru">Для слова словаря \(j\): суммируем по токенам входа \(i\) значение \(\log(1+\mathrm{ReLU}(z_{ij}))\), где \(z_{ij}\) — логит MLM-головы. <strong>ReLU</strong> отбрасывает отрицательные логиты (большинство), \(\log\) усмиряет большие. Регуляризатор <strong>FLOPS</strong> штрафует плотность — поэтому вектор остаётся разрежённым и попадает в инвертированный индекс; на деле штраф применяют <em>раздельно</em> к запросу и документу (\(\lambda_q,\lambda_d\)): запросная разрежённость держит задержку, документная — размер индекса. Пулинг по позициям \(i\) здесь — <strong>sum</strong> (оригинал); с v2 он заменён на <strong>max</strong>.</span><span lang="en">For vocabulary word \(j\): sum over input tokens \(i\) of \(\log(1+\mathrm{ReLU}(z_{ij}))\), where \(z_{ij}\) is the MLM-head logit. <strong>ReLU</strong> drops the negative logits (most of them), \(\log\) tames the large ones. The <strong>FLOPS</strong> regularizer penalizes density — so the vector stays sparse and lands in the inverted index; in practice it is applied <em>separately</em> to query and document (\(\lambda_q,\lambda_d\)): query sparsity bounds latency, doc sparsity bounds index size. The pooling over positions \(i\) here is <strong>sum</strong> (the original); from v2 it becomes <strong>max</strong>.</span></p>
+  <div class="def-where formula-key" data-defines="w_j j i q ReLU z_ij lambda_q lambda_d d">
+    <span>\(w_{j}\) — <span lang="ru">вес терма в словаре</span><span lang="en">vocabulary term weight</span></span>
+    <span>\(j\) — <span lang="ru">номер терма в словаре</span><span lang="en">vocabulary index</span></span>
+    <span>\(i\) — <span lang="ru">позиция токена</span><span lang="en">token position</span></span>
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(\mathrm{ReLU}\) — <span lang="ru">максимум из нуля и входного значения</span><span lang="en">maximum of zero and the input</span></span>
+    <span>\(z_{ij}\) — <span lang="ru">логит терма в этой позиции</span><span lang="en">term logit at a position</span></span>
+    <span>\(\lambda_{q}, \lambda_{d}\) — <span lang="ru">коэффициенты штрафа для запросов и документов</span><span lang="en">query and document penalty weights</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+  </div>
   
 </section>
 
@@ -762,7 +825,7 @@
        \end{gathered} $$
   </div>
   <div class="formula-support">
-<p class="def-where" data-defines="a_ij z_ij i j n w_j sum max ln"><span lang="ru"><b>i</b> — позиция входа, <b>n</b> — число позиций; <b>j</b> — координата словаря. <b>z<sub>ij</sub></b> — логит термина j на позиции i; <b>a<sub>ij</sub></b> — его преобразованный вклад; <b>ln</b> — натуральный логарифм. <b>w<sub>j</sub></b> — итоговый вес; надписи <b>sum / max</b> обозначают способ пулинга, а не степень.</span><span lang="en"><b>i</b> is an input position; <b>n</b> is the number of positions; <b>j</b> is a vocabulary coordinate. <b>z<sub>ij</sub></b> is term j's logit at position i; <b>a<sub>ij</sub></b> is its transformed contribution; <b>ln</b> is the natural logarithm. <b>w<sub>j</sub></b> is the final weight; <b>sum / max</b> label the pooling rule, not an exponent.</span></p>
+<p class="def-where" data-defines="a_ij z_ij i j n w_j sum max"><span lang="ru">\(i\) — позиция входа, \(n\) — число позиций; \(j\) — координата словаря. \(z_{ij}\) — логит термина j на позиции i; \(a_{ij}\) — его преобразованный вклад; \(\ln\) — натуральный логарифм. \(w_{j}\) — итоговый вес; надписи \(\mathrm{sum} / \mathrm{max}\) обозначают способ пулинга, а не степень.</span><span lang="en">\(i\) is an input position; \(n\) is the number of positions; \(j\) is a vocabulary coordinate. \(z_{ij}\) is term j's logit at position i; \(a_{ij}\) is its transformed contribution; \(\ln\) is the natural logarithm. \(w_{j}\) is the final weight; \(\mathrm{sum} / \mathrm{max}\) label the pooling rule, not an exponent.</span></p>
   <table class="cmp-table">
     <thead><tr><th style="width:25%;font-size:var(--fs-small)"><span lang="ru">пулинг</span><span lang="en">pooling</span></th><th><span lang="ru">что остаётся для одного термина j</span><span lang="en">what remains for one term j</span></th></tr></thead>
     <tbody>
@@ -837,6 +900,11 @@
     $$ w_{\text{bank}} = \log(1.5) = \mathbf{0.4055}, \qquad w_{\text{water}} = \log(2.2) = \mathbf{0.7885} \;\; (\textbf{expansion}) $$
   </div>
   <p class="small muted center mt-2"><span lang="ru">Запрос — «river flood», но положительный вес получают и <strong>bank</strong> \((0{,}4055)\), и <strong>water</strong> \((0{,}7885)\) — это термины <em>расширения</em>: их не вводили, но модель их зажгла. «water» — самый яркий из новых. Здесь каждый термин порождён одной входной позицией, так что пулинг по позициям (сумма / max) тривиален; при нескольких позициях их вклады \(\log(1+\mathrm{ReLU})\) сложили бы (оригинал) или взяли по max (v2).</span><span lang="en">The query is "river flood", yet both <strong>bank</strong> \((0.4055)\) and <strong>water</strong> \((0.7885)\) get positive weight — these are <em>expansion</em> terms: never typed, but the model lit them up. "water" is the brightest newcomer. Here each term is produced by a single input position, so the position-pool (sum / max) is trivial; with multiple positions you would sum (original) or max (v2) their \(\log(1+\mathrm{ReLU})\) contributions.</span></p>
+  <div class="def-where formula-key" data-defines="w ReLU w_river w_flood w_bank w_water">
+    <span>\(w\) — <span lang="ru">вес терма после агрегации</span><span lang="en">pooled term weight</span></span>
+    <span>\(\mathrm{ReLU}\) — <span lang="ru">максимум из нуля и входного значения</span><span lang="en">maximum of zero and the input</span></span>
+    <span>\(w_{\text{river}}, w_{\text{flood}}, w_{\text{bank}}, w_{\text{water}}\) — <span lang="ru">веса соответствующих термов</span><span lang="en">weights of the indicated terms</span></span>
+  </div>
   
 </section>
 
@@ -851,6 +919,10 @@
     $$ = 0.9887 + 0.2839 + 0.7517 + 1.0251 = \mathbf{3.0494} $$
   </div>
   <p class="small muted center mt-2"><span lang="ru">Скалярное произведение по общим терминам (river, bank, flood, water). Каждое слагаемое округляем до 4 знаков и суммируем округлённые: \(0{,}9887 + 0{,}2839 + 0{,}7517 + 1{,}0251 = \mathbf{3{,}0494}\). Это та же арифметика инвертированного индекса, что у BM25 — но сигнал богаче (отсылка L3).</span><span lang="en">The dot over the shared terms (river, bank, flood, water). Round each product to 4 places and sum the rounded products: \(0.9887 + 0.2839 + 0.7517 + 1.0251 = \mathbf{3.0494}\). Same inverted-index arithmetic as BM25 — a richer signal (callback L3).</span></p>
+  <div class="def-where formula-key" data-defines="d w_d">
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+    <span>\(w_{d}\) — <span lang="ru">разреженный вектор документа</span><span lang="en">sparse document vector</span></span>
+  </div>
   
 </section>
 
@@ -863,7 +935,7 @@
     $$ S(q,d)=\sum_{j\in V}w_j(q)\,w_j(d) $$
   </div>
   <div class="formula-support">
-<p class="def-where" data-defines="S q d V j w_j(q) w_j(d)"><span lang="ru"><b>q</b> — запрос, <b>d</b> — документ; <b>V</b> — общий словарь; <b>j</b> — одна его координата. <b>w<sub>j</sub>(q)</b> и <b>w<sub>j</sub>(d)</b> — веса одного и того же термина у запроса и документа. <b>S(q,d)</b> — итоговая оценка пары.</span><span lang="en"><b>q</b> is the query; <b>d</b> is the document; <b>V</b> is their shared vocabulary; <b>j</b> is one vocabulary coordinate. <b>w<sub>j</sub>(q)</b> and <b>w<sub>j</sub>(d)</b> are the query and document weights of the same term. <b>S(q,d)</b> is the pair's final score.</span></p>
+<p class="def-where" data-defines="S q d V j w_j"><span lang="ru">\(q\) — запрос, \(d\) — документ; \(V\) — общий словарь; \(j\) — одна его координата. \(w_{j}(q)\) и \(w_{j}(d)\) — веса одного и того же термина у запроса и документа. \(S(q,d)\) — итоговая оценка пары.</span><span lang="en">\(q\) is the query; \(d\) is the document; \(V\) is their shared vocabulary; \(j\) is one vocabulary coordinate. \(w_{j}(q)\) and \(w_{j}(d)\) are the query and document weights of the same term. \(S(q,d)\) is the pair's final score.</span></p>
   <div class="formula-caption">
     <div class="var-block">
       <div class="var-symbol">\(j\)</div>
@@ -918,6 +990,9 @@
     </tbody>
   </table>
   <p class="small muted center mt-2"><span lang="ru">Оба совместимы с инвертированным индексом — SPLADE добавляет выученные веса и расширение, не выходя из классического движка (отсылка L3).</span><span lang="en">Both are inverted-index friendly — SPLADE adds learned weights and expansion without leaving the classical engine (callback L3).</span></p>
+  <div class="def-where formula-key" data-defines="ReLU">
+    <span>\(\mathrm{ReLU}\) — <span lang="ru">максимум из нуля и входного значения</span><span lang="en">maximum of zero and the input</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="table" data-screen-label="27 SPLADE to v2 to plus-plus">
@@ -990,7 +1065,7 @@
     $$ \mathcal R(X)=\sum_{j\in V}\left(\frac1B\sum_{b=1}^{B}w_j(x_b)\right)^2 $$
   </div>
   <div class="formula-support">
-    <p class="def-where" data-defines="R X V j B b x_b w_j"><span lang="ru"><b>X</b> — батч из <b>B</b> текстов; <b>b</b> — номер текста <b>x<sub>b</sub></b>; <b>j</b> — термин словаря <b>V</b>; <b>w<sub>j</sub>(x<sub>b</sub>)</b> — его вес. <b>ℛ(X)</b> — штраф FLOPS для этого батча.</span><span lang="en"><b>X</b> is a batch of <b>B</b> texts; <b>b</b> indexes text <b>x<sub>b</sub></b>; <b>j</b> is a term in vocabulary <b>V</b>; <b>w<sub>j</sub>(x<sub>b</sub>)</b> is its weight. <b>ℛ(X)</b> is the batch's FLOPS penalty.</span></p>
+    <p class="def-where" data-defines="R X V j B b x_b w_j"><span lang="ru">\(X\) — батч из \(B\) текстов; \(b\) — номер текста \(x_{b}\); \(j\) — термин словаря \(V\); \(w_{j}(x_{b})\) — его вес. \(\mathcal R(X)\) — штраф FLOPS для этого батча.</span><span lang="en">\(X\) is a batch of \(B\) texts; \(b\) indexes text \(x_{b}\); \(j\) is a term in vocabulary \(V\); \(w_{j}(x_{b})\) is its weight. \(\mathcal R(X)\) is the batch's FLOPS penalty.</span></p>
     <div class="formula-caption">
       <div class="var-block">
         <div class="var-symbol">1</div>
@@ -1018,7 +1093,7 @@
     $$ \mathcal L=\mathcal L_{\mathrm{rank}}+\lambda_q\mathcal R(Q)+\lambda_d\mathcal R(D) $$
   </div>
   <div class="formula-support">
-    <p class="def-where" data-defines="L L_rank R Q D lambda_q lambda_d"><span lang="ru"><b>ℒ</b> — полная цель; <b>ℒ<sub>rank</sub></b> — поисковая функция потерь; <b>ℛ</b> — штраф FLOPS с предыдущего экрана. <b>Q / D</b> — батч запросов / документов. <b>λ<sub>q</sub>, λ<sub>d</sub> ≥ 0</b> — неотрицательные коэффициенты для запросной / документной стороны.</span><span lang="en"><b>ℒ</b> is the full objective; <b>ℒ<sub>rank</sub></b> is the retrieval loss; <b>ℛ</b> is the previous screen's FLOPS penalty. <b>Q / D</b> are query / document batches. <b>λ<sub>q</sub>, λ<sub>d</sub> ≥ 0</b> are the nonnegative query / document coefficients.</span></p>
+    <p class="def-where" data-defines="L L_rank R Q D lambda_q lambda_d"><span lang="ru">\(\mathcal L\) — полная цель; \(\mathcal L_{\mathrm{rank}}\) — поисковая функция потерь; \(\mathcal R\) — штраф FLOPS с предыдущего экрана. \(Q / D\) — батч запросов / документов. \(\lambda _{q}, \lambda _{d} \geq 0\) — неотрицательные коэффициенты для запросной / документной стороны.</span><span lang="en">\(\mathcal L\) is the full objective; \(\mathcal L_{\mathrm{rank}}\) is the retrieval loss; \(\mathcal R\) is the previous screen's FLOPS penalty. \(Q / D\) are query / document batches. \(\lambda _{q}, \lambda _{d} \geq 0\) are the nonnegative query / document coefficients.</span></p>
     <table class="cmp-table">
       <thead><tr><th><span lang="ru">где давление</span><span lang="en">where pressure acts</span></th><th><span lang="ru">что контролируем</span><span lang="en">what it controls</span></th></tr></thead>
       <tbody>
@@ -1027,6 +1102,10 @@
       </tbody>
     </table>
     <p class="small muted center mt-2"><span lang="ru">Больше коэффициент → сильнее соответствующий штраф. Реальная задержка зависит и от частот терминов, отсечения и движка.</span><span lang="en">A larger coefficient gives its penalty more weight. Actual latency also depends on term frequencies, pruning, and the engine.</span> · <a href="https://arxiv.org/abs/2109.10086" target="_blank" rel="noopener">SPLADE v2 (2021), §3.1, Eq. 5</a></p>
+  </div>
+  <div class="def-where formula-key" data-defines="q d">
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
   </div>
   
 </section>
@@ -1094,6 +1173,12 @@
     $$ \text{RRF}(d) \;=\; \sum_{i} \frac{1}{k + r_i(d)}, \qquad k = 60 $$
   </div>
   <p class="small muted center mt-2"><span lang="ru">\(r_i(d)\) — ранг документа \(d\) в списке \(i\). Каждый список голосует величиной \(1/(k+\text{ранг})\): высокий ранг — большой голос, низкий — маленький. \(k=60\) (Cormack 2009) сглаживает разницу у вершины. Та же RRF, что в L3 — но теперь сливает нейронных партнёров.</span><span lang="en">\(r_i(d)\) is the rank of document \(d\) in list \(i\). Each list votes with \(1/(k+\text{rank})\): a high rank casts a big vote, a low rank a small one. \(k=60\) (Cormack 2009) smooths the difference near the top. The same RRF as L3 — now fusing neural partners.</span></p>
+  <div class="def-where formula-key" data-defines="k d i r_i">
+    <span>\(k\) — <span lang="ru">сглаживающая константа RRF</span><span lang="en">RRF smoothing constant</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+    <span>\(i\) — <span lang="ru">индекс списка</span><span lang="en">ranking index</span></span>
+    <span>\(r_{i}\) — <span lang="ru">позиция в этом списке</span><span lang="en">rank in this list</span></span>
+  </div>
   
 </section>
 
@@ -1106,7 +1191,7 @@
     $$ \mathrm{RRF}(d)=\sum_{i:\,d\in L_i}\frac1{k+r_i(d)},\qquad k=60 $$
   </div>
   <div class="formula-support">
-<p class="def-where" data-defines="RRF d i L_i r_i(d) k"><span lang="ru"><b>d</b> — документ; <b>i</b> — поисковая ветвь; <b>L<sub>i</sub></b> — её возвращённый список; <b>r<sub>i</sub>(d)</b> — место документа в нём, начиная с 1. <b>k</b> — константа сглаживания, здесь 60. <b>RRF(d)</b> — сумма голосов только тех списков, где d присутствует.</span><span lang="en"><b>d</b> is a document; <b>i</b> is a retrieval branch; <b>L<sub>i</sub></b> is its returned list; <b>r<sub>i</sub>(d)</b> is the document's position, starting at 1. <b>k</b> is the smoothing constant, here 60. <b>RRF(d)</b> sums votes only from lists that contain d.</span></p>
+<p class="def-where" data-defines="RRF d i L_i r_i k"><span lang="ru">\(d\) — документ; \(i\) — поисковая ветвь; \(L_{i}\) — её возвращённый список; \(r_{i}(d)\) — место документа в нём, начиная с 1. \(k\) — константа сглаживания, здесь 60. \(\mathrm{RRF}(d)\) — сумма голосов только тех списков, где d присутствует.</span><span lang="en">\(d\) is a document; \(i\) is a retrieval branch; \(L_{i}\) is its returned list; \(r_{i}(d)\) is the document's position, starting at 1. \(k\) is the smoothing constant, here 60. \(\mathrm{RRF}(d)\) sums votes only from lists that contain d.</span></p>
   <table class="cmp-table">
     <thead><tr><th><span lang="ru">настройка</span><span lang="en">choice</span></th><th><span lang="ru">последствие</span><span lang="en">consequence</span></th></tr></thead>
     <tbody>
@@ -1184,6 +1269,11 @@
     $$ D_4 = \mathbf{0.0315}, \quad D_5 = \mathbf{0.0310} \quad\Longrightarrow\quad D_2 > D_3 > D_1 > D_4 > D_5 $$
   </div>
   <p class="small muted center mt-2"><span lang="ru">\(D_1\) — №1 у разрежённого ранкера (лексическое совпадение), но плотный ставит его <em>последним</em>; консенсусный \(D_2\) выигрывает \((\mathbf{0{,}0325})\), а \(D_1\) падает на 3-е место \((\mathbf{0{,}0318})\). RRF награждает согласие, а не однобокий громкий голос.</span><span lang="en">\(D_1\) is the sparse ranker's #1 (a lexical match), but dense ranks it <em>last</em>; the consensus \(D_2\) wins \((\mathbf{0.0325})\) and \(D_1\) falls to 3rd \((\mathbf{0.0318})\). RRF rewards agreement, not a lopsided loud vote.</span></p>
+  <div class="def-where formula-key" data-defines="d r_sparse r_dense D_2 D_3 D_1 D_4 D_5">
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+    <span>\(r_{\text{sparse}}, r_{\text{dense}}\) — <span lang="ru">позиции в разреженном и плотном поиске</span><span lang="en">sparse and dense ranks</span></span>
+    <span>\(D_{2}, D_{3}, D_{1}, D_{4}, D_{5}\) — <span lang="ru">документы-кандидаты</span><span lang="en">candidate documents</span></span>
+  </div>
   
 </section>
 
@@ -1205,6 +1295,10 @@
     </tbody>
   </table>
   <p class="small muted center mt-2"><span lang="ru">RRF устойчив, потому что игнорирует величину оценок — нужны лишь ранги. Комбинации по оценкам могут быть точнее, но требуют калибровки несравнимых шкал: BM25 не ограничен сверху (может достигать десятков), а косинус лежит в \([-1,1]\) — сложи их «как есть», и BM25 полностью забьёт плотную оценку; ровно этот разрыв шкал делает ранговый RRF безопасным выбором по умолчанию.</span><span lang="en">RRF is robust because it ignores score magnitudes — it needs only ranks. Score combinations can be sharper but require calibrating incomparable scales: BM25 is unbounded above (it can reach the tens) while cosine sits in \([-1,1]\) — add them raw and BM25 swamps the dense score entirely; that scale gap is exactly why rank-based RRF is the safe default.</span></p>
+  <div class="def-where formula-key" data-defines="k alpha">
+    <span>\(k\) — <span lang="ru">сглаживающая константа RRF</span><span lang="en">RRF smoothing constant</span></span>
+    <span>\(\alpha\) — <span lang="ru">вес при смешивании</span><span lang="en">mixing weight</span></span>
+  </div>
   
 </section>
 
@@ -1220,7 +1314,7 @@
        \end{gathered} $$
   </div>
   <div class="formula-support">
-<p class="def-where" data-defines="d s s_min s_max s_tilde S alpha dense sparse"><span lang="ru"><b>d</b> — документ; <b>s(d)</b> — исходный балл одной ветви; <b>s<sub>min</sub>, s<sub>max</sub></b> — её минимум и максимум на выбранном наборе кандидатов; <b>s̃</b> — преобразованный балл. <b>dense / sparse</b> — плотная / разрежённая ветвь; <b>α</b> и <b>1 − α</b> — их коэффициенты; <b>S(d)</b> — итог смеси. Запрос фиксирован.</span><span lang="en"><b>d</b> is a document; <b>s(d)</b> is one branch's raw score; <b>s<sub>min</sub>, s<sub>max</sub></b> are its minimum and maximum over the chosen candidate set; <b>s̃</b> is the transformed score. <b>dense / sparse</b> label the two branches; <b>α</b> and <b>1 − α</b> are their weights; <b>S(d)</b> is the mixed score. The query is fixed.</span></p>
+<p class="def-where" data-defines="d s s_min s_max tilde-s S alpha tilde-s_dense tilde-s_sparse"><span lang="ru">\(d\) — документ; \(s(d)\) — исходный балл одной ветви; \(s_{\min}, s_{\max}\) — её минимум и максимум на выбранном наборе кандидатов; \(\widetilde s\) — преобразованный балл. \(\widetilde s_{\mathrm{dense}} / \widetilde s_{\mathrm{sparse}}\) — плотная / разрежённая ветвь; \(\alpha\) и \(1 - \alpha\) — их коэффициенты; \(S(d)\) — итог смеси. Запрос фиксирован.</span><span lang="en">\(d\) is a document; \(s(d)\) is one branch's raw score; \(s_{\min}, s_{\max}\) are its minimum and maximum over the chosen candidate set; \(\widetilde s\) is the transformed score. \(\widetilde s_{\mathrm{dense}} / \widetilde s_{\mathrm{sparse}}\) label the two branches; \(\alpha\) and \(1 - \alpha\) are their weights; \(S(d)\) is the mixed score. The query is fixed.</span></p>
   <table class="cmp-table">
     <thead><tr><th style="width:25%;font-size:var(--fs-small)"><span lang="ru">проверка</span><span lang="en">check</span></th><th><span lang="ru">как читать формулу</span><span lang="en">how to read the formula</span></th></tr></thead>
     <tbody>
@@ -1252,6 +1346,9 @@
   </table>
   <p class="small muted center mt-2"><span lang="ru">Читаем параметры примеров: <code>rank_constant 60</code> — константа \(k\); <code>alpha 0.5</code> — равные коэффициенты плотной и разрежённой сторон. DBSF (<strong>Distribution-Based Score Fusion</strong>) нормирует по среднему и разбросу возвращённых баллов, затем складывает.</span><span lang="en">Read the example parameters: <code>rank_constant 60</code> is the constant \(k\); <code>alpha 0.5</code> gives dense and sparse equal weights. DBSF normalizes using the mean and spread of returned scores, then sums them.</span></p>
   <p class="small muted center mt-2"><a href="https://qdrant.tech/documentation/search/hybrid-queries/" target="_blank" rel="noopener">Qdrant: DBSF</a> · <a href="https://docs.opensearch.org/latest/search-plugins/search-pipelines/score-ranker-processor/" target="_blank" rel="noopener">OpenSearch: rank fusion</a></p>
+  <div class="def-where formula-key" data-defines="k">
+    <span>\(k\) — <span lang="ru">глубина выдачи</span><span lang="en">retrieval depth</span></span>
+  </div>
   
 </section>
 
@@ -1349,6 +1446,14 @@
   </div>
   <p class="small muted center mt-2"><span lang="ru">Оценка задаёт порядок; сама по себе она не обязана быть вероятностью релевантности.</span><span lang="en">The score defines an order; by itself it need not be a relevance probability.</span></p>
   </div>
+  <div class="def-where formula-key" data-defines="x_q,d d R p f_theta theta">
+    <span>\(x_{q,d}\) — <span lang="ru">признаки пары из запроса и документа</span><span lang="en">query-document feature vector</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+    <span>\(\mathbb{R}\) — <span lang="ru">множество действительных чисел</span><span lang="en">real numbers</span></span>
+    <span>\(p\) — <span lang="ru">число признаков</span><span lang="en">feature count</span></span>
+    <span>\(f_{\theta}\) — <span lang="ru">обученная функция оценки</span><span lang="en">learned scoring function</span></span>
+    <span>\(\theta\) — <span lang="ru">параметры модели</span><span lang="en">model parameters</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="definition" data-screen-label="42 Three ways to learn order">
@@ -1367,6 +1472,11 @@
       </ul>
     </div>
   </div>
+  <div class="def-where formula-key" data-defines="d_i i j d_j">
+    <span>\(d_{i}\) — <span lang="ru">документы с указанными индексами</span><span lang="en">documents at the given indices</span></span>
+    <span>\(i, j\) — <span lang="ru">индексы документов</span><span lang="en">document indices</span></span>
+    <span>\(d_{j}\) — <span lang="ru">токены запроса и документа</span><span lang="en">query and document tokens</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="definition" data-screen-label="43 RankNet (pairwise)">
@@ -1384,6 +1494,12 @@
       </ul>
     </div>
   </div>
+  <div class="def-where formula-key" data-defines="P i j s s_i s_j">
+    <span>\(P\) — <span lang="ru">вероятность события</span><span lang="en">event probability</span></span>
+    <span>\(i, j\) — <span lang="ru">индексы документов</span><span lang="en">document indices</span></span>
+    <span>\(s\) — <span lang="ru">оценка документа</span><span lang="en">document score</span></span>
+    <span>\(s_{i}, s_{j}\) — <span lang="ru">оценки соответствующих документов</span><span lang="en">corresponding document scores</span></span>
+  </div>
   
 </section>
 
@@ -1397,6 +1513,13 @@
   </div>
   <p class="def-where"><span lang="ru">где <b>P<sub>ij</sub></b> = моделируемая вероятность того, что <b>i</b> стоит выше <b>j</b>, <b>s<sub>i</sub></b>, <b>s<sub>j</sub></b> = оценки модели для двух документов, <b>&sigma;</b> = логистическая сигмоида.</span><span lang="en">where <b>P<sub>ij</sub></b> = the modelled probability that <b>i</b> outranks <b>j</b>, <b>s<sub>i</sub></b>, <b>s<sub>j</sub></b> = the model's scores for the two documents, <b>&sigma;</b> = the logistic sigmoid.</span></p>
   <p class="small muted center mt-2"><span lang="ru">Если истинно \(i \succ j\), целевая вероятность — \(1\), и стоимость — \(-\log P_{ij}\) (кросс-энтропия). RankNet толкает \(s_i\) вверх, а \(s_j\) — вниз, пока \(P_{ij}\) не приблизится к \(1\). Дальше — числа руками.</span><span lang="en">If truly \(i \succ j\), the target is \(1\), and the cost is \(-\log P_{ij}\) (cross-entropy). RankNet pushes \(s_i\) up and \(s_j\) down until \(P_{ij}\) approaches \(1\). Numbers by hand next.</span></p>
+  <div class="def-where formula-key" data-defines="P_ij i j sigma s_i s_j e">
+    <span>\(P_{ij}\) — <span lang="ru">вероятность предпочтения первого документа</span><span lang="en">probability of preferring the first document</span></span>
+    <span>\(i, j\) — <span lang="ru">индексы документов</span><span lang="en">document indices</span></span>
+    <span>\(\sigma\) — <span lang="ru">логистическая функция</span><span lang="en">logistic sigmoid</span></span>
+    <span>\(s_{i}, s_{j}\) — <span lang="ru">оценки соответствующих документов</span><span lang="en">corresponding document scores</span></span>
+    <span>\(e\) — <span lang="ru">основание натурального логарифма</span><span lang="en">natural logarithm base</span></span>
+  </div>
   
 </section>
 
@@ -1425,6 +1548,12 @@
     </div>
   </div>
   <p class="small muted center mt-2"><span lang="ru"><strong>Кросс-энтропия</strong> сравнивает два распределения предпочтений. Для пары с i ≻ j остаётся только −log P<sub>ij</sub>.</span><span lang="en"><strong>Cross-entropy</strong> compares two preference distributions. For a pair with i ≻ j, only −log P<sub>ij</sub> remains.</span></p>
+  </div>
+  <div class="def-where formula-key" data-defines="L_ij i j y_ij P_ij">
+    <span>\(\mathcal{L}_{ij}\) — <span lang="ru">потери для пары документов</span><span lang="en">pairwise loss</span></span>
+    <span>\(i, j\) — <span lang="ru">индексы документов</span><span lang="en">document indices</span></span>
+    <span>\(y_{ij}\) — <span lang="ru">целевая вероятность предпочтения</span><span lang="en">target preference probability</span></span>
+    <span>\(P_{ij}\) — <span lang="ru">вероятность предпочтения первого документа</span><span lang="en">probability of preferring the first document</span></span>
   </div>
   
 </section>
@@ -1456,6 +1585,15 @@
     </div>
   </div>
   <p class="small muted center mt-2"><span lang="ru">Так как z = s<sub>i</sub> − s<sub>j</sub>, производные по двум оценкам имеют противоположные знаки. Их численный шаг разберём после подстановки.</span><span lang="en">Because z = s<sub>i</sub> − s<sub>j</sub>, the two score derivatives have opposite signs. We will inspect their numerical update after substitution.</span></p>
+  </div>
+  <div class="def-where formula-key" data-defines="L sigma z e softplus P_ij i j">
+    <span>\(\mathcal{L}\) — <span lang="ru">функция потерь</span><span lang="en">loss function</span></span>
+    <span>\(\sigma\) — <span lang="ru">логистическая функция</span><span lang="en">logistic sigmoid</span></span>
+    <span>\(z\) — <span lang="ru">разность оценок</span><span lang="en">score difference</span></span>
+    <span>\(e\) — <span lang="ru">основание натурального логарифма</span><span lang="en">natural logarithm base</span></span>
+    <span>\(\operatorname{softplus}\) — <span lang="ru">логарифм суммы единицы и экспоненты</span><span lang="en">log of one plus the exponential</span></span>
+    <span>\(P_{ij}\) — <span lang="ru">вероятность предпочтения первого документа</span><span lang="en">probability of preferring the first document</span></span>
+    <span>\(i, j\) — <span lang="ru">индексы документов</span><span lang="en">document indices</span></span>
   </div>
   
 </section>
@@ -1509,6 +1647,10 @@
   }
   </script>
   <p class="small muted center mt-2"><span lang="ru">Оценки \(s_i &gt; s_j\) уже задают порядок \([i,j]\). Нижняя рамка отдельно сравнивает \([j,i]\) и \([i,j]\): для λ нужен <strong>модуль эффекта обмена</strong>, а не неверный порядок из этих оценок.</span><span lang="en">The scores \(s_i &gt; s_j\) already imply \([i,j]\). The lower box separately compares \([j,i]\) with \([i,j]\): λ uses the <strong>swap-effect magnitude</strong>, not an incorrect order produced by these scores.</span></p>
+  <div class="def-where formula-key" data-defines="s_i s_j i j">
+    <span>\(s_{i}, s_{j}\) — <span lang="ru">оценки соответствующих документов</span><span lang="en">corresponding document scores</span></span>
+    <span>\(i, j\) — <span lang="ru">индексы документов</span><span lang="en">document indices</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="formula" data-screen-label="46 RankNet, by hand">
@@ -1522,6 +1664,13 @@
     $$ \text{cost} = \log\!\big(1 + e^{-1.2}\big) = \mathbf{0.2633} $$
   </div>
   <p class="small muted center mt-2"><span lang="ru">Модель уже слегка склоняется к верному порядку: \(P_{ij} = \mathbf{0{,}7685} > 0{,}5\). Но стоимость \(\mathbf{0{,}2633}\) ещё не нулевая — есть куда толкать. Вопрос: <em>насколько сильно</em> толкать эту пару?</span><span lang="en">The model already leans the right way: \(P_{ij} = \mathbf{0.7685} > 0.5\). But the cost \(\mathbf{0.2633}\) isn't zero yet — there's room to push. The question: <em>how hard</em> should we push this pair?</span></p>
+  <div class="def-where formula-key" data-defines="s_i s_j i j P_ij sigma e">
+    <span>\(s_{i}, s_{j}\) — <span lang="ru">оценки соответствующих документов</span><span lang="en">corresponding document scores</span></span>
+    <span>\(i, j\) — <span lang="ru">индексы документов</span><span lang="en">document indices</span></span>
+    <span>\(P_{ij}\) — <span lang="ru">вероятность предпочтения первого документа</span><span lang="en">probability of preferring the first document</span></span>
+    <span>\(\sigma\) — <span lang="ru">логистическая функция</span><span lang="en">logistic sigmoid</span></span>
+    <span>\(e\) — <span lang="ru">основание натурального логарифма</span><span lang="en">natural logarithm base</span></span>
+  </div>
   
 </section>
 
@@ -1558,6 +1707,13 @@
   </div>
   <p class="small muted center mt-2"><span lang="ru">Это иллюстрация шага по оценкам. В модели обновляются общие параметры через обратное распространение; на результат влияют и другие пары.</span><span lang="en">This illustrates a step on scores. A model updates shared parameters by backpropagation, with other pairs also contributing.</span></p>
   </div>
+  <div class="def-where formula-key" data-defines="P_ij i j L s_i s_j eta">
+    <span>\(P_{ij}\) — <span lang="ru">вероятность предпочтения первого документа</span><span lang="en">probability of preferring the first document</span></span>
+    <span>\(i, j\) — <span lang="ru">индексы документов</span><span lang="en">document indices</span></span>
+    <span>\(\mathcal{L}\) — <span lang="ru">функция потерь</span><span lang="en">loss function</span></span>
+    <span>\(s_{i}, s_{j}\) — <span lang="ru">оценки соответствующих документов</span><span lang="en">corresponding document scores</span></span>
+    <span>\(\eta\) — <span lang="ru">скорость обучения</span><span lang="en">learning rate</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="formula" data-screen-label="46b nDCG of two documents by hand">
@@ -1593,6 +1749,11 @@
   </div>
   <p class="small muted center mt-2"><span lang="ru">Это отдельное сравнение порядков. Оценки 1,5 и 0,3 из RankNet уже сортируются как [i,j]; на следующем экране используем модуль эффекта обмена.</span><span lang="en">This is a separate comparison of orders. RankNet scores 1.5 and 0.3 already sort as [i,j]; next we use the magnitude of the swap effect.</span></p>
   </div>
+  <div class="def-where formula-key" data-defines="j i nDCG IDCG">
+    <span>\(j, i\) — <span lang="ru">индексы документов</span><span lang="en">document indices</span></span>
+    <span>\(\operatorname{nDCG}\) — <span lang="ru">нормированный дисконтированный накопленный выигрыш</span><span lang="en">normalized discounted cumulative gain</span></span>
+    <span>\({\operatorname{IDCG}}\) — <span lang="ru">DCG при идеальном порядке</span><span lang="en">DCG in ideal order</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="formula" data-screen-label="47 LambdaRank">
@@ -1606,6 +1767,12 @@
     $$ \Delta\text{nDCG} = 1.0 - 0.6309 = \mathbf{0.3691}, \qquad \lambda = 0.2315 \cdot 0.3691 = \mathbf{0.0854} $$
   </div>
   <p class="small muted center mt-2"><span lang="ru">Здесь <strong>gradient — модуль попарного толчка</strong>, λ тянет i вверх, j вниз. Рамка сравнивает два порядка отдельно от оценок \(s_i&gt;s_j\), которые уже ставят i первым. nDCG меняется дискретно: это <strong>эффект обмена</strong>, а не её производная.</span><span lang="en">Here <strong>gradient is the pairwise push magnitude</strong>; λ pulls i up and j down. The box compares two orders separately from scores \(s_i&gt;s_j\), which already place i first. nDCG changes discretely: this is a <strong>swap effect</strong>, not its derivative.</span></p>
+  <div class="def-where formula-key" data-defines="sigma j i lambda s_i s_j">
+    <span>\(\sigma\) — <span lang="ru">логистическая функция</span><span lang="en">logistic sigmoid</span></span>
+    <span>\(j, i\) — <span lang="ru">индексы документов</span><span lang="en">document indices</span></span>
+    <span>\(\lambda\) — <span lang="ru">поправка с учётом изменения метрики</span><span lang="en">metric-weighted update</span></span>
+    <span>\(s_{i}, s_{j}\) — <span lang="ru">оценки соответствующих документов</span><span lang="en">corresponding document scores</span></span>
+  </div>
   
 </section>
 
@@ -1621,7 +1788,7 @@
     \end{aligned} $$
   </div>
   <div class="formula-support">
-<p class="def-where" data-defines="i j P_ij ell_ij Delta_nDCG_ij u_i"><span lang="ru"><b>i, j</b> — документы одного запроса; <b>i ≻ j</b> — предпочтение по релевантности; <b>P<sub>ij</sub></b> — вероятность модели; <b>ℓ<sub>ij</sub> ≥ 0</b> — сила пары; <b>|ΔnDCG<sub>ij</sub>|</b> — модуль эффекта обмена; <b>u<sub>i</sub></b> — суммарный сигнал для i.</span><span lang="en"><b>i, j</b> are one query's documents; <b>i ≻ j</b> is the relevance preference; <b>P<sub>ij</sub></b> is the model probability; <b>ℓ<sub>ij</sub> ≥ 0</b> is pair-force magnitude; <b>|ΔnDCG<sub>ij</sub>|</b> is the swap effect's magnitude; <b>u<sub>i</sub></b> is the total signal for i.</span></p>
+<p class="def-where" data-defines="i j P_ij ell_ij Delta nDCG_ij u_i"><span lang="ru">\(i, j\) — документы одного запроса; \(i \succ j\) — предпочтение по релевантности; \(P_{ij}\) — вероятность модели; \(\mathrm{\ell}_{ij} \geq 0\) — сила пары; \(|\mathrm{\Delta}\operatorname{nDCG}_{ij}|\) — модуль эффекта обмена; \(u_{i}\) — суммарный сигнал для i.</span><span lang="en">\(i, j\) are one query's documents; \(i \succ j\) is the relevance preference; \(P_{ij}\) is the model probability; \(\mathrm{\ell}_{ij} \geq 0\) is pair-force magnitude; \(|\mathrm{\Delta}\operatorname{nDCG}_{ij}|\) is the swap effect's magnitude; \(u_{i}\) is the total signal for i.</span></p>
   <div class="formula-caption">
     <div class="var-block">
       <div class="var-symbol">i ≻ j</div>
@@ -1652,7 +1819,7 @@
     \end{aligned} $$
   </div>
   <div class="formula-support">
-<p class="def-where" data-defines="y_i y_j r_i r_j G D K IDCG Delta i j log2"><span lang="ru"><b>y<sub>i</sub>, y<sub>j</sub></b> — релевантности; <b>r<sub>i</sub>, r<sub>j</sub></b> — места; <b>G</b> — выигрыш; <b>D</b> — дисконт; <b>K</b> — отсечение nDCG@K; <b>IDCG &gt; 0</b> — идеальный DCG запроса; <b>Δ</b> — изменение от обмена i, j; <b>log₂</b> — логарифм по основанию 2.</span><span lang="en"><b>y<sub>i</sub>, y<sub>j</sub></b> are relevance labels; <b>r<sub>i</sub>, r<sub>j</sub></b> are ranks; <b>G</b> is gain; <b>D</b> is discount; <b>K</b> is the nDCG@K cutoff; <b>IDCG &gt; 0</b> is the query's ideal DCG; <b>Δ</b> is the change from swapping i, j; <b>log₂</b> is logarithm base 2.</span></p>
+<p class="def-where" data-defines="y_i y_j r_i r_j G D K IDCG Delta i j"><span lang="ru">\(y_{i}, y_{j}\) — релевантности; \(r_{i}, r_{j}\) — места; \(G\) — выигрыш; \(D\) — дисконт; \(K\) — отсечение nDCG@K; \(\operatorname{IDCG} \gt 0\) — идеальный DCG запроса; \(\mathrm{\Delta}\) — изменение от обмена i, j; \(\log_2\) — логарифм по основанию 2.</span><span lang="en">\(y_{i}, y_{j}\) are relevance labels; \(r_{i}, r_{j}\) are ranks; \(G\) is gain; \(D\) is discount; \(K\) is the nDCG@K cutoff; \(\operatorname{IDCG} \gt 0\) is the query's ideal DCG; \(\mathrm{\Delta}\) is the change from swapping i, j; \(\log_2\) is logarithm base 2.</span></p>
   <div class="formula-caption">
     <div class="var-block">
       <div class="var-symbol">G(yᵢ) − G(yⱼ)</div>
@@ -1668,6 +1835,11 @@
     </div>
   </div>
   <p class="small muted center mt-2"><span lang="ru">За отсечением D = 0. При фиксированном порядке nDCG постоянна: это эффект обмена, а не гладкая производная по оценкам.</span><span lang="en">Beyond the cutoff D = 0. With order fixed, nDCG is constant: this is a swap effect, not a smooth score derivative.</span></p>
+  </div>
+  <div class="def-where formula-key" data-defines="nDCG_ij y r">
+    <span>\(\operatorname{nDCG}_{ij}\) — <span lang="ru">метрика для обмена этой пары</span><span lang="en">ranking metric for this pair swap</span></span>
+    <span>\(y\) — <span lang="ru">метка релевантности</span><span lang="en">relevance grade</span></span>
+    <span>\(r\) — <span lang="ru">позиция в выдаче</span><span lang="en">rank in the list</span></span>
   </div>
   
 </section>
@@ -1686,6 +1858,9 @@
         <li class="obj-item"><span class="obj-check" aria-hidden="true">·</span><span class="obj-text"><span lang="ru"><strong>Мост из L10 оплачен:</strong> RankNet → LambdaRank → LambdaMART, ровно как обещали.</span><span lang="en"><strong>The L10 bridge is paid in full:</strong> RankNet → LambdaRank → LambdaMART, exactly as promised.</span></span></li>
       </ul>
     </div>
+  </div>
+  <div class="def-where formula-key" data-defines="lambda">
+    <span>\(\lambda\) — <span lang="ru">поправка с учётом изменения метрики</span><span lang="en">metric-weighted update</span></span>
   </div>
   
 </section>
@@ -1715,6 +1890,11 @@
     </div>
   </div>
   <p class="small muted center mt-2"><span lang="ru"><strong>MART</strong> — Multiple Additive Regression Trees. Это ансамбль деревьев; реализации могут использовать и кривизну для расчёта значений листьев. Признаки сочетаются нелинейно.</span><span lang="en"><strong>MART</strong> means Multiple Additive Regression Trees. This is a tree ensemble; implementations may also use curvature for leaf values. Feature combinations can be nonlinear.</span></p>
+  </div>
+  <div class="def-where formula-key" data-defines="F_m F_m-1 eta h_m">
+    <span>\(F_{m}, F_{m-1}\) — <span lang="ru">оценка ансамбля после шага и до него</span><span lang="en">ensemble scores after and before this step</span></span>
+    <span>\(\eta\) — <span lang="ru">скорость обучения</span><span lang="en">learning rate</span></span>
+    <span>\(h_{m}\) — <span lang="ru">новое дерево</span><span lang="en">new regression tree</span></span>
   </div>
   
 </section>
@@ -1790,22 +1970,12 @@
   
 </section>
 
-<section class="slide" data-type="table" data-screen-label="51 Listwise">
-  <div class="slide-header">
-    <h2><span lang="ru">Listwise</span><span lang="en">Listwise</span></h2>
-    <span class="slide-kicker"><span lang="ru">оптимизируем весь список целиком</span><span lang="en">optimize the whole list at once</span></span>
+<section class="slide" data-type="divider" data-screen-label="51 Listwise">
+  <div class="divider-content">
+    <div class="divider-num"><span lang="ru">Столп 4 · Обучение ранжированию</span><span lang="en">Pillar 4 · Learning to Rank</span></div>
+    <h1><span lang="ru">От пары к списку</span><span lang="en">From pairs to lists</span></h1>
+    <p class="divider-sub"><span lang="ru">У списочных методов разные цели. <strong>ListNet</strong> в версии top-one учится предсказывать, кто займёт первое место. <strong>ListMLE</strong> оценивает вероятность всего заданного порядка по модели Плакетта — Люса.</span><span lang="en">Listwise objectives differ. The top-one variant of <strong>ListNet</strong> learns who comes first. <strong>ListMLE</strong> models the probability of the entire target order using Plackett–Luce.</span></p>
   </div>
-  <table class="cmp-table">
-    <thead><tr>
-      <th><span lang="ru">метод</span><span lang="en">method</span></th>
-      <th><span lang="ru">идея</span><span lang="en">idea</span></th>
-    </tr></thead>
-    <tbody>
-      <tr><td>ListNet</td><td><span lang="ru">вероятность «топ-один»: распределение над тем, кто первый</span><span lang="en">top-one probability: a distribution over who ranks first</span></td></tr>
-      <tr><td>ListMLE</td><td><span lang="ru">правдоподобие перестановки (Плакетт–Люс)</span><span lang="en">permutation likelihood (Plackett–Luce)</span></td></tr>
-    </tbody>
-  </table>
-  <p class="small muted center mt-2"><span lang="ru">Списочные методы оптимизируют распределение над <em>порядками</em>, а не отдельные пары — ближе к метрике, но дороже в обучении.</span><span lang="en">Listwise methods optimize a distribution over <em>orderings</em>, not single pairs — closer to the metric, costlier to train.</span></p>
   
 </section>
 
@@ -1821,7 +1991,7 @@
     \end{aligned} $$
   </div>
   <div class="formula-support">
-<p class="def-where" data-defines="m i k s_i p_i t_i L log e"><span lang="ru"><b>m</b> — число кандидатов запроса; <b>i, k</b> — их индексы; <b>s<sub>i</sub></b> — оценка; <b>p<sub>i</sub></b> — вероятность первого места; <b>t<sub>i</sub></b> — цель из меток; <b>ℒ</b> — кросс-энтропия; <b>log</b> — натуральный логарифм, <b>e</b> — его основание.</span><span lang="en"><b>m</b> is the query's candidate count; <b>i, k</b> index them; <b>s<sub>i</sub></b> is a score; <b>p<sub>i</sub></b> is top-one probability; <b>t<sub>i</sub></b> is the label-derived target; <b>ℒ</b> is cross-entropy; <b>log</b> is natural logarithm and <b>e</b> its base.</span></p>
+<p class="def-where" data-defines="m i k s_i p_i t_i L e"><span lang="ru">\(m\) — число кандидатов запроса; \(i, k\) — их индексы; \(s_{i}\) — оценка; \(p_{i}\) — вероятность первого места; \(t_{i}\) — цель из меток; \(\mathcal L\) — кросс-энтропия; \(\log\) — натуральный логарифм, \(e\) — его основание.</span><span lang="en">\(m\) is the query's candidate count; \(i, k\) index them; \(s_{i}\) is a score; \(p_{i}\) is top-one probability; \(t_{i}\) is the label-derived target; \(\mathcal L\) is cross-entropy; \(\log\) is natural logarithm and \(e\) its base.</span></p>
   <div class="formula-caption">
     <div class="var-block">
       <div class="var-symbol">pᵢ</div>
@@ -1838,6 +2008,10 @@
   </div>
   <p class="small muted center mt-2"><span lang="ru">Top-one вариант ListNet: кросс-энтропия — суррогат ранжирования, не сама дискретная nDCG.</span><span lang="en">Top-one ListNet: cross-entropy is a ranking surrogate, not discrete nDCG itself.</span></p>
   </div>
+  <div class="def-where formula-key" data-defines="s_k L_ListNet">
+    <span>\(s_k\) — <span lang="ru">оценка кандидата в знаменателе</span><span lang="en">candidate score in the denominator</span></span>
+    <span>\(\mathcal L_{\mathrm{ListNet}}\) — <span lang="ru">потери по распределению первого места</span><span lang="en">first-place distribution loss</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="formula" data-screen-label="51b ListMLE permutation likelihood">
@@ -1852,7 +2026,7 @@
     \end{aligned} $$
   </div>
   <div class="formula-support">
-<p class="def-where" data-defines="pi m pi_r r t s_pi_r theta P_theta L e"><span lang="ru"><b>π</b> — целевой порядок <b>m</b> кандидатов; <b>π<sub>r</sub></b> — документ на месте <b>r</b>; <b>t</b> перебирает оставшиеся места; <b>s<sub>πr</sub></b> — оценка; <b>θ</b> — параметры; <b>P<sub>θ</sub></b> — вероятность порядка; <b>ℒ</b> — её отрицательный натуральный логарифм; <b>e</b> — основание логарифма.</span><span lang="en"><b>π</b> is the target order of <b>m</b> candidates; <b>π<sub>r</sub></b> is the document at rank <b>r</b>; <b>t</b> indexes remaining ranks; <b>s<sub>πr</sub></b> is its score; <b>θ</b> denotes parameters; <b>P<sub>θ</sub></b> is order probability; <b>ℒ</b> is its negative natural logarithm; <b>e</b> is the logarithm's base.</span></p>
+<p class="def-where" data-defines="pi m pi_r r t s_pi_r theta P_theta L e"><span lang="ru">\(\pi\) — целевой порядок \(m\) кандидатов; \(\pi _{r}\) — документ на месте \(r\); \(t\) перебирает оставшиеся места; \(s_{\pi_r}\) — оценка; \(\theta\) — параметры; \(P_{\theta }\) — вероятность порядка; \(\mathcal L\) — её отрицательный натуральный логарифм; \(e\) — основание логарифма.</span><span lang="en">\(\pi\) is the target order of \(m\) candidates; \(\pi _{r}\) is the document at rank \(r\); \(t\) indexes remaining ranks; \(s_{\pi_r}\) is its score; \(\theta\) denotes parameters; \(P_{\theta }\) is order probability; \(\mathcal L\) is its negative natural logarithm; \(e\) is the logarithm's base.</span></p>
   <div class="formula-caption">
     <div class="var-block">
       <div class="var-symbol">r = 1</div>
@@ -1868,6 +2042,10 @@
     </div>
   </div>
   <p class="small muted center mt-2"><span lang="ru">Вероятность по модели Плакетта–Люса. При равных метках явно задаём целевой порядок.</span><span lang="en">Probability follows the Plackett–Luce model. Tied labels require an explicit target order.</span></p>
+  </div>
+  <div class="def-where formula-key" data-defines="s_pi_t L_ListMLE">
+    <span>\({s_{\pi_t}}\) — <span lang="ru">оценка оставшегося кандидата</span><span lang="en">remaining candidate score</span></span>
+    <span>\(\mathcal L_{\mathrm{ListMLE}}\) — <span lang="ru">потери для заданной перестановки</span><span lang="en">target permutation loss</span></span>
   </div>
   
 </section>

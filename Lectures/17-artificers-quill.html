@@ -189,6 +189,11 @@
     <li class="obj-item"><span class="obj-check" aria-hidden="true">&check;</span><span class="obj-text"><span lang="ru"><strong>Выбирать при реальной стоимости</strong> &mdash; задержка, метки, $ &mdash; и называть, когда <em>не</em> переписывать (однофактовые запросы, сильные дообученные ретриверы, уже-общие вопросы).</span><span lang="en"><strong>Choose under real cost</strong> &mdash; latency, labels, $ &mdash; and name when <em>not</em> to rewrite (single-fact queries, strong fine-tuned retrievers, already-generic questions).</span></span></li>
   </ul>
   <p class="small muted center mt-2"><span lang="ru"><strong>Глоссарий (терминология перегружена):</strong> <em>rewrite / переписать</em> (заменить) &middot; <em>expand / расширить</em> (добавить термы) &middot; <em>decompose / декомпозировать</em> (разбить) &middot; <em>step-back</em> (обобщить) &mdash; и <em>классическое</em> (PRF/RM3, из корпуса) против <em>LLM</em>-расширения (из знания о мире) &middot; <em>промптованный</em> против <em>обученного</em> переписчика.</span><span lang="en"><strong>Glossary (the vocabulary is overloaded):</strong> <em>rewrite</em> (replace) &middot; <em>expand</em> (add terms) &middot; <em>decompose</em> (split) &middot; <em>step-back</em> (generalize) &mdash; and <em>classical</em> (PRF/RM3, from the corpus) vs <em>LLM</em> expansion (from world knowledge) &middot; <em>prompted</em> vs <em>trained</em> rewriter.</span></p>
+  <div class="def-where formula-key" data-defines="k p n">
+    <span>\(k\) — <span lang="ru">константа сглаживания RRF</span><span lang="en">RRF smoothing constant</span></span>
+    <span>\(p\) — <span lang="ru">вероятность успеха одного шага</span><span lang="en">single-step success probability</span></span>
+    <span>\(n\) — <span lang="ru">число шагов</span><span lang="en">number of steps</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="two-col" data-screen-label="05 Hook &middot; the paradox">
@@ -299,6 +304,10 @@
       <p class="small muted center mt-2"><span lang="ru">Золото делит с запросом лишь <em>sour</em>; ловушка из конфетного блога делит <em>sour</em> и <em>taste</em> &mdash; поэтому <strong>ловушка обгоняет золото</strong>. Ответ в корпусе; просто слова не совпадают.</span><span lang="en">The gold shares only <em>sour</em> with the query; the candy-blog trap shares <em>sour</em> and <em>taste</em> &mdash; so the <strong>trap outranks the gold</strong>. The answer is in the corpus; the words just don&rsquo;t line up.</span></p>
     </div>
   </div>
+  <div class="def-where formula-key" data-defines="d_gold d_trap">
+    <span>\(d_{\text{gold}}\) — <span lang="ru">целевой документ</span><span lang="en">target document</span></span>
+    <span>\(d_{\text{trap}}\) — <span lang="ru">отвлекающий документ</span><span lang="en">distractor document</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="two-col" data-screen-label="09 The classical cure &middot; PRF">
@@ -331,6 +340,15 @@
     </div>
   </div>
   <p class="small muted center mt-2"><span lang="ru"><strong>Общий механизм:</strong> найти &rarr; <em>предположить</em> top-k релевантными &rarr; собрать их термы &rarr; перезапросить. Параллельные близнецы, а не предок-и-наследник.</span><span lang="en"><strong>Shared mechanism:</strong> retrieve &rarr; <em>assume</em> the top-k relevant &rarr; harvest their terms &rarr; re-query. Parallel siblings, not ancestor-and-heir.</span></p>
+  <div class="def-where formula-key" data-defines="alpha beta gamma d P_RM3 lambda P P_RM">
+    <span>\(\alpha\) — <span lang="ru">вес при смешивании</span><span lang="en">mixing weight</span></span>
+    <span>\(\beta, \gamma\) — <span lang="ru">веса релевантных и нерелевантных примеров</span><span lang="en">relevant and nonrelevant feedback weights</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+    <span>\(P_{\text{RM3}}\) — <span lang="ru">смешанная модель запроса</span><span lang="en">interpolated query model</span></span>
+    <span>\(\lambda\) — <span lang="ru">коэффициент интерполяции</span><span lang="en">interpolation weight</span></span>
+    <span>\(P\) — <span lang="ru">вероятность события</span><span lang="en">event probability</span></span>
+    <span>\(P_{\text{RM}}\) — <span lang="ru">модель релевантности</span><span lang="en">relevance model</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="formula" data-screen-label="10 RM3, by hand">
@@ -344,6 +362,10 @@
     $$ \cos(q,\text{gold}):\ 0.22 \;\longrightarrow\; 0.28,\qquad \text{gold rank}:\ 4 \;\longrightarrow\; 3 $$
   </div>
   <p class="small muted center mt-2"><span lang="ru"><strong>channeling</strong> обратно даёт реальный подъём &mdash; но тот же проход тянет из ловушки <em>{candy, citric, sweet}</em>, а слово золота &mdash; <em>under-extraction</em> &mdash; RM3 <strong>изобрести не может</strong>. Стоимость: <strong>0 вызовов LLM</strong>.</span><span lang="en"><strong>channeling</strong> folded back earns a real lift &mdash; but the same pass drags in the trap&rsquo;s <em>{candy, citric, sweet}</em>, and the gold&rsquo;s word &mdash; <em>under-extraction</em> &mdash; RM3 <strong>cannot invent</strong>. Cost: <strong>0 LLM calls</strong>.</span></p>
+  <div class="def-where formula-key" data-defines="q d_3 d_4">
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(d_{3}, d_{4}\) — <span lang="ru">документы примера</span><span lang="en">example documents</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="formula" data-screen-label="10a PRF ceiling &middot; the support">
@@ -355,7 +377,17 @@
     $$ \operatorname{supp} P_{\mathrm{RM}} \;\subseteq\; \bigcup_{d \,\in\, D_k} \operatorname{supp} d $$
     $$ w \notin q \cup \textstyle\bigcup_{d \in D_k} d \quad\Longrightarrow\quad P_{\mathrm{RM3}}(w) = (1-\lambda)\underbrace{P(w\mid q)}_{=\,0} + \lambda\underbrace{P_{\mathrm{RM}}(w)}_{=\,0} = 0 $$
   </div>
-  <p class="def-where"><span lang="ru">где <b>supp</b> = носитель распределения (термы с ненулевой вероятностью), <b>D<sub>k</sub></b> = top-k первого прохода.</span><span lang="en">where <b>supp</b> = the support of a distribution (terms with non-zero probability), <b>D<sub>k</sub></b> = the first pass's top-k.</span></p>
+  <div class="def-where formula-key" data-defines="supp P_RM d D_k k w q P_RM3 P">
+    <span>\(P_{\mathrm{RM}}\) — <span lang="ru">модель релевантности</span><span lang="en">relevance model</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+    <span>\(D_{k}\) — <span lang="ru">документы для обратной связи</span><span lang="en">feedback documents</span></span>
+    <span>\(k\) — <span lang="ru">глубина выдачи</span><span lang="en">retrieval depth</span></span>
+    <span>\(w\) — <span lang="ru">терм расширения</span><span lang="en">expansion term</span></span>
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(P_{\mathrm{RM3}}\) — <span lang="ru">смешанная модель запроса</span><span lang="en">interpolated query model</span></span>
+    <span>\(P\) — <span lang="ru">вероятность события</span><span lang="en">event probability</span></span>
+    <span>\(\operatorname{supp}\) — <span lang="ru">термы с ненулевой вероятностью</span><span lang="en">terms with nonzero probability</span></span>
+  </div>
   <div class="formula-caption">
     <div class="var-block">
       <div class="var-symbol">\(w \in D_k\)</div>
@@ -469,6 +501,9 @@
       </div>
     </div>
   </div>
+  <div class="def-where formula-key" data-defines="q">
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="two-col" data-screen-label="15 HyDE, formally">
@@ -504,6 +539,11 @@
         </div>
       </div>
     </div>
+  </div>
+  <div class="def-where formula-key" data-defines="i d_i q">
+    <span>\(i\) — <span lang="ru">индекс элемента</span><span lang="en">item index</span></span>
+    <span>\(d_{i}\) — <span lang="ru">документы с указанными индексами</span><span lang="en">documents at the given indices</span></span>
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
   </div>
   
 </section>
@@ -542,6 +582,9 @@
   <div class="viz-frame fig-fit" style="--fig-max:32cqh; --fig-w:32%;">
     <img src="assets/img/L14/L14-04-two-spaces.webp?v=1" alt="Sir Cosine shows S&#xE9;r&#xE9;ga two regions of a unit circle: in question-space the raw query sits stranded beside a decoy, in document-space the drafted pseudo-answer lands right next to the true scroll, and an arrow flips the nearest neighbour from decoy to gold." />
   </div>
+  <div class="def-where formula-key" data-defines="q">
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="formula" data-screen-label="16a Two spaces &middot; formally">
@@ -569,6 +612,15 @@
     </div>
   </div>
   <p class="small muted center mt-3"><span lang="ru">Порядок задаёт <em>среднее</em> сходство: разнобой черновиков усредняется прочь, а общий крен &mdash; в себя.</span><span lang="en">The order is set by the <em>average</em> similarity: draft wobble averages away, a shared lean averages into itself.</span></p>
+  <div class="def-where formula-key" data-defines="s q d hat-d hat-d_i e k i">
+    <span>\(s\) — <span lang="ru">оценка сходства</span><span lang="en">similarity score</span></span>
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+    <span>\(\hat{d}, \hat{d}_{i}\) — <span lang="ru">сгенерированные документы</span><span lang="en">hypothetical documents</span></span>
+    <span>\(e\) — <span lang="ru">вектор для поиска</span><span lang="en">retrieval embedding</span></span>
+    <span>\(k\) — <span lang="ru">число сгенерированных документов</span><span lang="en">hypothetical document count</span></span>
+    <span>\(i\) — <span lang="ru">индекс элемента</span><span lang="en">item index</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="viz" data-max-step="3" data-current-step="0" data-screen-label="17 Climb &middot; hyde-embed">
@@ -623,6 +675,11 @@
   <p class="small muted center mt-2"><span lang="ru">Усреднение &mdash; лекарство от дисперсии, не от смещения &mdash; оно сглаживает <em>независимое</em> дрожание, но никогда общий крен.</span><span lang="en">Averaging is a variance cure, not a bias cure &mdash; it smooths <em>independent</em> wobble, never a shared lean.</span></p>
   <div class="viz-frame fig-fit" style="--fig-max:22cqh; --fig-w:22%;">
     <img src="assets/img/L14/L14-12-k-drafts-average.webp?v=1" alt="Five drafted answer-scrolls pinned around a target-ring: on the left they scatter evenly and the centre-pin lands dead on the gold scroll, on the right all five lean the same way and the centre-pin has drifted with them; a cord ties the pin back to the original question-scroll." />
+  </div>
+  <div class="def-where formula-key" data-defines="i d_i q">
+    <span>\(i\) — <span lang="ru">индекс элемента</span><span lang="en">item index</span></span>
+    <span>\(d_{i}\) — <span lang="ru">документы с указанными индексами</span><span lang="en">documents at the given indices</span></span>
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
   </div>
   
 </section>
@@ -795,6 +852,12 @@
     <span class="step-counter">0/4</span>
     <button data-step-act="next" aria-label="Next step">&rarr;</button>
   </div>
+  <div class="def-where formula-key" data-defines="q hat-d e f">
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(\hat{d}\) — <span lang="ru">сгенерированные документы</span><span lang="en">hypothetical documents</span></span>
+    <span>\(e\) — <span lang="ru">вектор для поиска</span><span lang="en">retrieval embedding</span></span>
+    <span>\(f\) — <span lang="ru">функция кодирования</span><span lang="en">embedding function</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="two-col" data-screen-label="24 Expansion mirror">
@@ -830,6 +893,9 @@
     </div>
   </div>
   <p class="small muted center mt-2"><span lang="ru">Тот же лексический мост, два конца: <em>растим запрос</em> (время запроса) или <em>растим документ</em> (время индексации).</span><span lang="en">Same vocabulary bridge, two ends: <em>grow the query</em> (query time) or <em>grow the document</em> (index time).</span></p>
+  <div class="def-where formula-key" data-defines="q">
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="divider" data-screen-label="25 Divider &middot; Step-back">
@@ -854,7 +920,7 @@
       <div class="def-card">
         <span class="def-tag"><span lang="ru">Установка &middot; один гиперспецифичный инцидент</span><span lang="en">The setup &middot; one hyper-specific incident</span></span>
         <div class="def-body">
-          <p><span lang="ru"><strong>Запрос \(q_{sb}\):</strong> <em>&laquo;почему моя доза 18 г в корзине 58 мм дала кислый 22-секундный шот?&raquo;</em></span><span lang="en"><strong>Query \(q_{sb}\):</strong> <em>&ldquo;why did my 18g dose in a 58mm basket pull a 22-second sour shot?&rdquo;</em></span></p>
+          <p><span lang="ru"><strong>Запрос \(q_{\mathrm{sb}}\):</strong> <em>&laquo;почему моя доза 18 г в корзине 58 мм дала кислый 22-секундный шот?&raquo;</em></span><span lang="en"><strong>Query \(q_{\mathrm{sb}}\):</strong> <em>&ldquo;why did my 18g dose in a 58mm basket pull a 22-second sour shot?&rdquo;</em></span></p>
           <p><span lang="ru">Корпус хранит <strong>принцип</strong> (d5): <em>экстракция управляется помолом, температурой, давлением, временем контакта.</em> Но он никогда не упоминает <code>18g</code>, <code>58mm</code> или <code>22s</code> &mdash; точное событие не описано <strong>ни в одном чанке</strong>.</span><span lang="en">The corpus holds the <strong>principle</strong> (d5): <em>extraction is governed by grind, temperature, pressure, contact time.</em> But it never mentions <code>18g</code>, <code>58mm</code>, or <code>22s</code> &mdash; the exact event lives in <strong>no chunk</strong>.</span></p>
         </div>
       </div>
@@ -863,12 +929,15 @@
       <table class="cmp-table">
         <thead><tr><th><span lang="ru">специфичный запрос против общего принципа (d5)</span><span lang="en">the specific query vs the general principle (d5)</span></th><th><span lang="ru">косинус</span><span lang="en">cosine</span></th></tr></thead>
         <tbody>
-          <tr><td><span lang="ru"><strong>\(q_{sb}\)</strong> &rarr; принцип &mdash; нулевое лексическое пересечение</span><span lang="en"><strong>\(q_{sb}\)</strong> &rarr; principle &mdash; zero lexical overlap</span></td><td class="cell-bad">0.00</td></tr>
+          <tr><td><span lang="ru"><strong>\(q_{\mathrm{sb}}\)</strong> &rarr; принцип &mdash; нулевое лексическое пересечение</span><span lang="en"><strong>\(q_{\mathrm{sb}}\)</strong> &rarr; principle &mdash; zero lexical overlap</span></td><td class="cell-bad">0.00</td></tr>
           <tr><td><span lang="ru">принцип <em>прямо тут</em>, недосягаем</span><span lang="en">the principle is <em>right there</em>, unreachable</span></td><td>&mdash;</td></tr>
         </tbody>
       </table>
       <p class="small muted center mt-2"><span lang="ru"><strong>HyDE угадывает ответ; здесь мы его не знаем. Лекарство &mdash; сменить <em>высоту</em> вопроса, а не его слова.</strong></span><span lang="en"><strong>HyDE guesses an answer; here we don't know one. The fix is to change the <em>altitude</em> of the question, not its words.</strong></span></p>
     </div>
+  </div>
+  <div class="def-where formula-key" data-defines="q_sb">
+    <span>\(q_{\mathrm{sb}}\) — <span lang="ru">обобщённый запрос</span><span lang="en">generalized query</span></span>
   </div>
   
 </section>
@@ -931,6 +1000,14 @@
     </div>
   </div>
   <p class="small muted center mt-3"><span lang="ru">Чем больше конъюнктов снято, тем шире \(R(q^{\uparrow})\) и тем больше в нём нерелевантного &mdash; цена переабстрагирования. Нечего снимать &rArr; \(q^{\uparrow} = q\), вызов впустую.</span><span lang="en">The more conjuncts you drop, the wider \(R(q^{\uparrow})\) grows and the more irrelevance it holds &mdash; the price of over-abstraction. Nothing to drop &rArr; \(q^{\uparrow} = q\), a wasted call.</span></p>
+  <div class="def-where formula-key" data-defines="q c_1 c_m c_j m d D j">
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(c_{1}, c_{m}, c_{j}\) — <span lang="ru">ограничения запроса</span><span lang="en">query constraints</span></span>
+    <span>\(m\) — <span lang="ru">число ограничений</span><span lang="en">constraint count</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+    <span>\(D\) — <span lang="ru">коллекция документов</span><span lang="en">document collection</span></span>
+    <span>\(j\) — <span lang="ru">индекс второго элемента</span><span lang="en">second item index</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="two-col" data-screen-label="28 Step-back by hand">
@@ -942,7 +1019,7 @@
     <div class="twocol-col">
       <div class="def-card">
         <span class="def-tag"><span lang="ru">Этап 1 &middot; специфичный запрос буксует</span><span lang="en">Stage 1 &middot; the specific query stalls</span></span>
-        <div class="def-term">\( \cos(q_{sb},\; d_5) = 0.00 \)</div>
+        <div class="def-term">\( \cos(q_{\mathrm{sb}},\; d_5) = 0.00 \)</div>
         <p class="def-where"><span lang="ru">где <b>q<sub>sb</sub></b> = слишком специфичный запрос, <b>d<sub>5</sub></b> = пассаж с принципом.</span><span lang="en">where <b>q<sub>sb</sub></b> = the over-specific query, <b>d<sub>5</sub></b> = the principle passage.</span></p>
         <div class="def-body">
           <p><span lang="ru"><em>&laquo;почему 18 г в корзине 58 мм дали кислый 22-секундный шот?&raquo;</em> не делит <strong>ни одного терма</strong> с принципом &mdash; нигде не ранжирован.</span><span lang="en"><em>&ldquo;why did 18g in a 58mm basket pull a 22-second sour shot?&rdquo;</em> shares <strong>no term</strong> with the principle &mdash; ranked nowhere.</span></p>
@@ -960,10 +1037,14 @@
         <span class="def-tag"><span lang="ru">Этап 3 &middot; переворот ранга</span><span lang="en">Stage 3 &middot; the rank flip</span></span>
         <div class="def-term">\( \cos(\text{generic},\; d_5) = 0.57 \)</div>
         <div class="def-body">
-          <p><span lang="ru">Общий вопрос приземляется на принцип &mdash; d5 всплывает там, где \(q_{sb}\) никогда не мог. Косинус растёт: <b class="cell-bad">0,00</b> &rarr; <b class="cell-good">0,57</b>.</span><span lang="en">The generic question lands on the principle &mdash; d5 surfaces where \(q_{sb}\) never could. The rank flips: <b class="cell-bad">0.00</b> &rarr; <b class="cell-good">0.57</b>.</span></p>
+          <p><span lang="ru">Общий вопрос приземляется на принцип &mdash; d5 всплывает там, где \(q_{\mathrm{sb}}\) никогда не мог. Косинус растёт: <b class="cell-bad">0,00</b> &rarr; <b class="cell-good">0,57</b>.</span><span lang="en">The generic question lands on the principle &mdash; d5 surfaces where \(q_{\mathrm{sb}}\) never could. The rank flips: <b class="cell-bad">0.00</b> &rarr; <b class="cell-good">0.57</b>.</span></p>
         </div>
       </div>
     </div>
+  </div>
+  <div class="def-where formula-key" data-defines="q_sb d_5">
+    <span>\(q_{\mathrm{sb}}\) — <span lang="ru">обобщённый запрос</span><span lang="en">generalized query</span></span>
+    <span>\(d_{5}\) — <span lang="ru">документы примера</span><span lang="en">example documents</span></span>
   </div>
   
 </section>
@@ -1136,6 +1217,13 @@
   <div class="viz-frame fig-fit" style="--fig-max:38cqh; --fig-w:36%;">
     <img src="assets/img/L14/L14-07-rrf-consensus.webp?v=1" alt="Three separate ranked columns of scrolls flow together and the one scroll several columns agree on near the top rises to the crown of the merged list, outranking a scroll that only a single column loved, while S&#xE9;r&#xE9;ga tallies the reciprocal ranks." />
   </div>
+  <div class="def-where formula-key" data-defines="s d i k r_i">
+    <span>\(s\) — <span lang="ru">итоговая оценка RRF</span><span lang="en">combined RRF score</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+    <span>\(i\) — <span lang="ru">номер поисковой ветви</span><span lang="en">retriever index</span></span>
+    <span>\(k\) — <span lang="ru">константа сглаживания RRF</span><span lang="en">RRF smoothing constant</span></span>
+    <span>\(r_{i}\) — <span lang="ru">ранг документа в списке</span><span lang="en">document rank in the list</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="formula" data-screen-label="36 RRF by hand">
@@ -1150,6 +1238,11 @@
     $$ \text{one paraphrase that loves it (rank 1 only):}\quad s = \frac{1}{60+1} = \frac{1}{61} \approx 0.0164 $$
   </div>
   <p class="small muted center mt-2"><span lang="ru"><strong>0,0484 &gt; 0,0164.</strong> Три формулировки, которые <em>согласны</em> насчёт золота (ранги 3, 1, 2), бьют одну формулировку, ранжирующую его первым в одиночку. В этом примере консенсус по парафразам побеждает &mdash; и \(k=60\) ограничивает вклад отдельного попадания ранга 1, но не гарантирует победу большинства.</span><span lang="en"><strong>0.0484 &gt; 0.0164.</strong> Three phrasings that <em>agree</em> on the gold (ranks 3, 1, 2) beat one phrasing that ranks it first alone. Consensus across paraphrases wins &mdash; and \(k=60\) keeps any single rank-1 hit from dominating.</span></p>
+  <div class="def-where formula-key" data-defines="k r s">
+    <span>\(k\) — <span lang="ru">константа сглаживания RRF</span><span lang="en">RRF smoothing constant</span></span>
+    <span>\(r\) — <span lang="ru">ранг документа в списке</span><span lang="en">document rank in the list</span></span>
+    <span>\(s\) — <span lang="ru">итоговая оценка RRF</span><span lang="en">combined RRF score</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="two-col" data-screen-label="37 Rank vs score fusion">
@@ -1188,7 +1281,16 @@
     $$ s_{\sigma}(d) = \sum_i w_i\,\sigma_i(d) \qquad\Big|\qquad s_{r}(d) = \sum_i \frac{1}{k + r_i(d)} $$
     $$ 0 \;<\; \frac{1}{k + r_i(d)} \;\le\; \frac{1}{k+1}, \qquad \frac{1}{k+r} - \frac{1}{k+r+1} \;=\; \frac{1}{(k+r)(k+r+1)} $$
   </div>
-  <p class="def-where"><span lang="ru">где <b>s<sub>&sigma;</sub></b> и <b>s<sub>r</sub></b> &mdash; слияние по баллам и по рангам, <b>&sigma;<sub>i</sub>(d)</b> &mdash; сырая оценка в списке <i>i</i>, <b>r<sub>i</sub>(d)</b> &mdash; ранг, <b>k</b> &mdash; константа гашения.</span><span lang="en">where <b>s<sub>&sigma;</sub></b> = score fusion, <b>s<sub>r</sub></b> = rank fusion, <b>&sigma;<sub>i</sub>(d)</b> = the raw similarity in list <i>i</i>, <b>r<sub>i</sub>(d)</b> = the document's rank in it, <b>k</b> = the damping constant.</span></p>
+  <div class="def-where formula-key" data-defines="k s_sigma sigma sigma_i d i w_i s_r r r_i">
+    <span>\(s_{\sigma}\) — <span lang="ru">результат смешивания оценок</span><span lang="en">combined score</span></span>
+    <span>\(\sigma, \sigma_{i}\) — <span lang="ru">оценки поисковых ветвей</span><span lang="en">retriever scores</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+    <span>\(i\) — <span lang="ru">номер поисковой ветви</span><span lang="en">retriever index</span></span>
+    <span>\(w_{i}\) — <span lang="ru">вес поисковой ветви</span><span lang="en">retriever weight</span></span>
+    <span>\(s_{r}\) — <span lang="ru">результат объединения по рангам</span><span lang="en">rank fusion score</span></span>
+    <span>\(r, r_{i}\) — <span lang="ru">ранг документа в списке</span><span lang="en">document rank in the list</span></span>
+    <span>\(k\) — <span lang="ru">константа сглаживания RRF</span><span lang="en">RRF smoothing constant</span></span>
+  </div>
   <div class="formula-caption">
     <div class="var-block">
       <div class="var-symbol">\(w_i\,\sigma_i\)</div>
@@ -1265,6 +1367,9 @@
       </div>
     </details>
   </div>
+  <div class="def-where formula-key" data-defines="k">
+    <span>\(k\) — <span lang="ru">константа сглаживания RRF</span><span lang="en">RRF smoothing constant</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="divider" data-screen-label="40 Divider &middot; Decomposition">
@@ -1310,6 +1415,9 @@
       <p class="small muted center mt-2"><span lang="ru"><strong>L15 уже это показал.</strong> Ответы существуют &mdash; просто разбросаны. Разбиение запроса возвращает каждый; сохранение его целым не возвращает ни одного.</span><span lang="en"><strong>L15 already showed this.</strong> The answers exist &mdash; just scattered. Splitting the query recovers every one; keeping it whole recovers none.</span></p>
     </div>
   </div>
+  <div class="def-where formula-key" data-defines="q_dec">
+    <span>\(q_{\text{dec}}\) — <span lang="ru">запрос после декомпозиции</span><span lang="en">decomposed query</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="formula" data-screen-label="41a Decomposition &middot; the retrieval condition">
@@ -1337,6 +1445,13 @@
     </div>
   </div>
   <p class="small muted center mt-3"><span lang="ru">Диагностика проверяема: разбивай, когда стороны расходятся. При \(n = 1\) они совпадают &mdash; разбивать нечего, лишний переход добавит только риск.</span><span lang="en">The diagnosis is checkable: split when the sides genuinely differ. At \(n = 1\) they coincide &mdash; nothing to split, and every extra hop adds only risk.</span></p>
+  <div class="def-where formula-key" data-defines="A B d j A_j d_j">
+    <span>\(\mathrm{A}, \mathrm{B}\) — <span lang="ru">два условия поиска</span><span lang="en">two retrieval conditions</span></span>
+    <span>\(d\) — <span lang="ru">документ из коллекции</span><span lang="en">corpus document</span></span>
+    <span>\(j\) — <span lang="ru">индекс второго элемента</span><span lang="en">second item index</span></span>
+    <span>\(A_{j}\) — <span lang="ru">отдельное условие</span><span lang="en">individual condition</span></span>
+    <span>\(d_{j}\) — <span lang="ru">документы с указанными индексами</span><span lang="en">documents at the given indices</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="table" data-screen-label="42 Three flavors of decomposition">
@@ -1400,6 +1515,11 @@
   <div class="viz-frame fig-fit" style="--fig-max:26cqh; --fig-w:26%;">
     <img src="assets/img/L14/L14-16-chain-of-hops.webp?v=1" alt="Three chain-links in a row each cradle a scroll and hand it forward, while a broad ribbon entering the first link comes out visibly narrower after each one; the middle link is cracked open and from that crack onward every scroll is drawn upside-down, as S&#xE9;r&#xE9;ga traces the shrinking ribbon with a finger." />
   </div>
+  <div class="def-where formula-key" data-defines="P_compose p n">
+    <span>\(P_{\text{compose}}\) — <span lang="ru">вероятность успеха всей цепочки</span><span lang="en">joint success probability</span></span>
+    <span>\(p\) — <span lang="ru">вероятность успеха одного шага</span><span lang="en">single-step success probability</span></span>
+    <span>\(n\) — <span lang="ru">число шагов</span><span lang="en">number of steps</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="default" data-screen-label="44 Self-ask trace">
@@ -1450,6 +1570,11 @@
     </div>
   </div>
   <p class="small muted center mt-2"><span lang="ru"><strong>Декомпозируй, когда запрос действительно составной.</strong> Для однофактового поиска сырой запрос уже правильной формы &mdash; каждый лишний переход &mdash; чистый риск и задержка.</span><span lang="en"><strong>Decompose when the query is genuinely compound.</strong> For a single-fact lookup, the raw query is already the right shape &mdash; every extra hop is pure risk and latency.</span></p>
+  <div class="def-where formula-key" data-defines="P_compose p n">
+    <span>\(P_{\text{compose}}\) — <span lang="ru">вероятность успеха всей цепочки</span><span lang="en">joint success probability</span></span>
+    <span>\(p\) — <span lang="ru">вероятность успеха одного шага</span><span lang="en">single-step success probability</span></span>
+    <span>\(n\) — <span lang="ru">число шагов</span><span lang="en">number of steps</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="divider" data-screen-label="46 Divider &middot; The quill learns">
@@ -1518,18 +1643,36 @@
   <div class="viz-frame fig-fit" style="--fig-max:26cqh; --fig-w:26%;">
     <img src="assets/img/L14/L14-17-reward-around-boxes.webp?v=1" alt="A thick arrow aimed straight through two sealed iron boxes &#x2014; a keyhole-less index-chest and a shut lantern-reader &#x2014; stops flat against the first wall, so S&#xE9;r&#xE9;ga sends three sampled rewrite-slips around the outside instead; each comes back with a weight-stone of a different size, and hauling on the heaviest moves only the quill&#x27;s own nib." />
   </div>
+  <div class="def-where formula-key" data-defines="theta E_simpi_theta(q) hat-q pi_theta q">
+    <span>\(\theta\) — <span lang="ru">параметры модели</span><span lang="en">model parameters</span></span>
+    <span>\(\mathbb{E}_{\hat q \sim \pi_\theta(q)}\) — <span lang="ru">среднее по вариантам запроса</span><span lang="en">expectation over rewrites</span></span>
+    <span>\(\hat{q}\) — <span lang="ru">переписанный запрос</span><span lang="en">rewritten query</span></span>
+    <span>\(\pi_{\theta}\) — <span lang="ru">стратегия переписывания</span><span lang="en">query rewriting policy</span></span>
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="formula" data-screen-label="48a How the reward reaches &theta;">
   <div class="slide-header slide-header--flush">
-    <h2><span lang="ru">Как награда доходит до \(\theta\) сквозь замороженные чёрные ящики</span><span lang="en">How the reward reaches \(\theta\) through frozen black boxes</span></h2>
+    <h2><span lang="ru">Как награда меняет \(\theta\)</span><span lang="en">How the reward reaches \(\theta\) through frozen black boxes</span></h2>
     <span class="slide-kicker"><span lang="ru">«шаг policy-gradient подталкивает \(\theta\)» &mdash; вот чем именно подталкивает</span><span lang="en">"a policy-gradient step nudges \(\theta\)" &mdash; here is what does the nudging</span></span>
   </div>
   <div class="formula-stage">
     $$ \nabla_\theta\, \mathbb{E}_{\hat q \sim \pi_\theta(\cdot\,\mid q)}\big[\,R(\hat q)\,\big] \;=\; \mathbb{E}_{\hat q \sim \pi_\theta(\cdot\,\mid q)}\big[\, R(\hat q)\; \nabla_\theta \log \pi_\theta(\hat q \mid q) \,\big] $$
     $$ R(\hat q) = R\big(\mathrm{read}(\mathrm{retrieve}(\hat q))\big), \qquad \mathbb{E}_{\hat q \sim \pi_\theta}\big[\nabla_\theta \log \pi_\theta(\hat q \mid q)\big] = 0 $$
   </div>
-  <p class="def-where"><span lang="ru">где <b>&theta;</b> &mdash; веса переписчика, <b>&pi;<sub>&theta;</sub></b> &mdash; его политика над переписываниями, <b>q&#770;</b> &mdash; сэмплированное переписывание, <b>R</b> &mdash; награда за ответ.</span><span lang="en">where <b>&theta;</b> = the rewriter's weights, <b>&pi;<sub>&theta;</sub></b> = its policy &mdash; a distribution over rewrites, <b>q&#770;</b> = a sampled rewrite, <b>R</b> = the downstream answer reward.</span></p>
+  <div class="def-where formula-key" data-defines="R theta E_simpi_theta(cdotmidq) E_simpi_theta hat-q pi_theta q read retrieve b E">
+    <span>\(\theta\) — <span lang="ru">параметры модели</span><span lang="en">model parameters</span></span>
+    <span>\(\mathbb{E}_{\hat q \sim \pi_\theta(\cdot\,\mid q)}, \mathbb{E}_{\hat q \sim \pi_\theta}\) — <span lang="ru">среднее по вариантам запроса</span><span lang="en">expectation over rewrites</span></span>
+    <span>\(\hat{q}\) — <span lang="ru">переписанный запрос</span><span lang="en">rewritten query</span></span>
+    <span>\(\pi_{\theta}\) — <span lang="ru">стратегия переписывания</span><span lang="en">query rewriting policy</span></span>
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(\mathrm{read}\) — <span lang="ru">модель чтения</span><span lang="en">answer reader</span></span>
+    <span>\(\mathrm{retrieve}\) — <span lang="ru">функция поиска</span><span lang="en">retrieval function</span></span>
+    <span>\(b\) — <span lang="ru">базовое значение награды</span><span lang="en">reward baseline</span></span>
+    <span>\(\mathbb{E}\) — <span lang="ru">математическое ожидание</span><span lang="en">expected value</span></span>
+    <span>\(R\) — <span lang="ru">награда за ответ</span><span lang="en">answer reward</span></span>
+  </div>
   <div class="formula-caption">
     <div class="var-block">
       <div class="var-symbol">\(\nabla_\theta \log \pi_\theta\)</div>
@@ -1544,7 +1687,7 @@
       <div class="var-desc"><strong><span lang="ru">Базовая линия режет разброс</span><span lang="en">A baseline cuts the variance</span></strong><br /><span lang="ru">из награды вычитают опорное значение: оценка остаётся несмещённой, потому что матожидание \(\nabla_\theta \log \pi_\theta\) нулевое, а дисперсия падает.</span><span lang="en">subtract a reference value: the estimator stays unbiased because \(\mathbb{E}[\nabla_\theta \log \pi_\theta] = 0\), while its spread shrinks.</span></div>
     </div>
   </div>
-  <p class="small muted center mt-3"><span lang="ru">Сэмплируй переписывания &rarr; взвесь наградой &rarr; шагни. Заморозка ретривера и reader&rsquo;а &mdash; <em>следствие</em>, а не скромность. Подмену &laquo;складное переписывание&raquo; &rarr; &laquo;верный ответ&raquo; стережёт Гудхарт.</span><span lang="en">Sample rewrites &rarr; weight by the reward &rarr; step. Freezing retriever and reader is a <em>consequence</em>, not modesty. Swapping &ldquo;a good-looking rewrite&rdquo; for &ldquo;a correct answer&rdquo; is what Goodhart watches.</span></p>
+  <p class="small muted center mt-3"><span lang="ru">Меняй вероятность переписывания по награде за ответ. Поиск и модель чтения остаются замороженными.</span><span lang="en">Use answer reward to adjust rewrite probabilities. Keep retrieval and the reader frozen.</span></p>
   
 </section>
 <section class="slide" data-type="default" data-screen-label="49 The RRR loop">
@@ -1571,6 +1714,13 @@
       <tr><td><span lang="ru"><strong>адаптируется к твоему конвейеру?</strong></span><span lang="en"><strong>adapts to your pipeline?</strong></span></td><td class="cell-bad"><span lang="ru">обобщённый</span><span lang="en">generic</span></td><td class="cell-good"><span lang="ru">настроен на этот ретривер + reader</span><span lang="en">tuned to this retriever + reader</span></td></tr>
     </tbody>
   </table>
+  <div class="def-where formula-key" data-defines="theta hat-q pi_theta q R">
+    <span>\(\theta\) — <span lang="ru">параметры модели</span><span lang="en">model parameters</span></span>
+    <span>\(\hat{q}\) — <span lang="ru">переписанный запрос</span><span lang="en">rewritten query</span></span>
+    <span>\(\pi_{\theta}\) — <span lang="ru">стратегия переписывания</span><span lang="en">query rewriting policy</span></span>
+    <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
+    <span>\(R\) — <span lang="ru">награда за ответ</span><span lang="en">answer reward</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="table" data-screen-label="50 The cost/quality frontier">
@@ -1597,7 +1747,7 @@
       <tr>
         <td><span lang="ru"><strong>промптованная LLM</strong> (HyDE&hellip;)</span><span lang="en"><strong>prompted LLM</strong> (HyDE&hellip;)</span></td>
         <td class="cell-good"><span lang="ru">высокая &mdash; знание о мире</span><span lang="en">high &mdash; world knowledge</span></td>
-        <td class="cell-bad"><span lang="ru">$$ &middot; задержка, 1 вызов LLM на каждый</span><span lang="en">$$ &middot; latency, 1 LLM call each</span></td>
+        <td class="cell-bad"><span lang="ru">платно &middot; задержка на каждый вызов LLM</span><span lang="en">paid &middot; latency from one LLM call per item</span></td>
         <td><span lang="ru">instruction-tuned генератор</span><span lang="en">an instruction-tuned generator</span></td>
         <td><span lang="ru">zero-shot, без меток; но заморожен и обобщён</span><span lang="en">zero-shot, no labels; but frozen &amp; generic</span></td>
       </tr>
@@ -1656,6 +1806,9 @@
     </div>
   </div>
   <p class="small muted center mt-2"><span lang="ru"><strong>Двигается только запрос. Если оценка растёт, её заслужило переписывание &mdash; не ретривер.</strong></span><span lang="en"><strong>Only the query moves. If the score rises, the rewrite &mdash; not the retriever &mdash; earned it.</strong></span></p>
+  <div class="def-where formula-key" data-defines="k">
+    <span>\(k\) — <span lang="ru">глубина выдачи</span><span lang="en">retrieval depth</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="walkthrough" data-max-step="4" data-current-step="0" data-screen-label="52a Reading the ruler &middot; by hand">
@@ -1701,6 +1854,15 @@
     <button data-step-act="prev" aria-label="Previous step">&larr;</button>
     <span class="step-counter">0/4</span>
     <button data-step-act="next" aria-label="Next step">&rarr;</button>
+  </div>
+  <div class="def-where formula-key" data-defines="D g L_A L_B A B rank_A rank_B RR_A RR_B k">
+    <span>\(D\) — <span lang="ru">коллекция документов</span><span lang="en">document collection</span></span>
+    <span>\(g\) — <span lang="ru">целевой документ</span><span lang="en">gold document</span></span>
+    <span>\(L_{A}, L_{B}\) — <span lang="ru">списки двух методов</span><span lang="en">two result lists</span></span>
+    <span>\(A, B\) — <span lang="ru">сравниваемые методы</span><span lang="en">methods compared</span></span>
+    <span>\(\mathrm{rank}_{A}, \mathrm{rank}_{B}\) — <span lang="ru">позиции целевого документа</span><span lang="en">gold document ranks</span></span>
+    <span>\(\mathrm{RR}_{A}, \mathrm{RR}_{B}\) — <span lang="ru">обратные ранги цели</span><span lang="en">reciprocal target ranks</span></span>
+    <span>\(k\) — <span lang="ru">глубина выдачи</span><span lang="en">retrieval depth</span></span>
   </div>
   
 </section>
@@ -1821,6 +1983,9 @@
     </tbody>
   </table>
   <p class="small muted center mt-2"><span lang="ru"><strong>Тезис в ценах:</strong> один вызов HyDE купил RR&nbsp;0,25&nbsp;&rarr;&nbsp;1,00. Высокая окупаемость &mdash; но счётчик никогда не показывает ноль для LLM-переписывания. Один вызов может выдать все парафразы; затем нужны N извлечений. Ноль вызовов LLM у RM3 не означает нулевую стоимость поиска.</span><span lang="en"><strong>The thesis, priced:</strong> one HyDE call bought RR&nbsp;0.25&nbsp;&rarr;&nbsp;1.00. High-ROI &mdash; but the meter never reads zero for an LLM rewrite. One call can return all paraphrases, followed by N retrievals. RM3's zero LLM calls do not mean zero retrieval cost.</span></p>
+  <div class="def-where formula-key" data-defines="N">
+    <span>\(N\) — <span lang="ru">число вариантов запроса</span><span lang="en">number of query variants</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="table" data-screen-label="55 Toy vs literature">
@@ -1861,6 +2026,9 @@
     </tbody>
   </table>
   <p class="small muted center mt-2"><span lang="ru"><strong>Правило дерева:</strong> выбирай наименее затратный приём, который закрывает <em>тот разрыв, что у тебя реально есть</em>. Не декомпозируй однофактовый запрос; не делай step-back и без того общему запросу.</span><span lang="en"><strong>Rule of the tree:</strong> spend the smallest move that closes <em>the gap you actually have</em>. Don't decompose a single-fact query; don't step-back an already-generic one.</span></p>
+  <div class="def-where formula-key" data-defines="N">
+    <span>\(N\) — <span lang="ru">число вариантов запроса</span><span lang="en">number of query variants</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="definition" data-screen-label="57 Honest limits">
@@ -1988,6 +2156,9 @@
       <span class="ref-year">2021</span>
     </li>
   </ol>
+  <div class="def-where formula-key" data-defines="k">
+    <span>\(k\) — <span lang="ru">константа сглаживания RRF</span><span lang="en">RRF smoothing constant</span></span>
+  </div>
   
 </section>
 <section class="slide" data-type="references" data-screen-label="62 References &middot; LLM rewriting">
