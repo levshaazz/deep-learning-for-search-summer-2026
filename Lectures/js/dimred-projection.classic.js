@@ -21,6 +21,7 @@
   function defineWidget({
     id,
     maxStep,
+    stepVariants = {},
     render,
     rootClass,
     exportName,
@@ -28,9 +29,12 @@
     bareRoot = false,
     scaffold = true
   }) {
-    const MAX = maxStep;
     const cls = rootClass || `${id}-root`;
     function mount(host, { data, labels = {}, ...rest } = {}) {
+      var _a, _b;
+      const variant = Object.hasOwn(stepVariants, labels.variant) ? stepVariants[labels.variant] : null;
+      const MAX = (_a = variant == null ? void 0 : variant.maxStep) != null ? _a : maxStep;
+      const captionPrefix = (_b = variant == null ? void 0 : variant.captionPrefix) != null ? _b : "s";
       if (bareRoot) {
         host.classList.add(cls);
       } else {
@@ -69,7 +73,8 @@
         host.innerHTML = "";
         update = render(ctx);
         if (active.alt && !host.querySelector('[role="img"]')) {
-          host.setAttribute("role", "img");
+          const interactive = host.querySelector('button, input, select, textarea, a[href], [tabindex="0"], table, [role="table"]');
+          host.setAttribute("role", interactive ? "group" : "img");
           host.setAttribute("aria-label", active.alt);
           ownsHostAlt = true;
         } else if (ownsHostAlt) {
@@ -86,9 +91,9 @@
       }
       paint();
       let step = -1;
-      function setStep(k) {
+      function setStep(k, { reset = false } = {}) {
         k = Math.max(0, Math.min(MAX, k | 0));
-        let same = k === step;
+        let same = k === step && !reset;
         step = k;
         host.dataset.step = String(k);
         if (!rendered()) {
@@ -101,7 +106,7 @@
         }
         if (typeof update === "function" && !same) update(k);
         if (scaffold) {
-          cap.textContent = active["s" + k] || "";
+          cap.textContent = active[captionPrefix + k] || "";
           counter.textContent = `${k} / ${MAX}`;
         }
       }
@@ -122,7 +127,7 @@
         cap.style.minHeight = "0px";
         let max = 0;
         for (const L of langs) for (let k = 0; k <= MAX; k++) {
-          cap.textContent = L && L["s" + k] || "";
+          cap.textContent = L && L[captionPrefix + k] || "";
           const h = cap.getBoundingClientRect().height;
           if (h > max) max = h;
         }
@@ -266,7 +271,7 @@
         class: "dr-blurlbl",
         "text-anchor": "middle"
       }, svg));
-      blurLbl.textContent = labels.blur300 || "300-D \xB7 unseeable";
+      blurLbl.textContent = labels.blur300 || "50-D \xB7 unseeable";
       function scatter(name, from, to, pts, scaler) {
         layer(name, from, to);
         const labelSet = /* @__PURE__ */ new Set(["king", "dog", "germany", "tokyo", "computer", "car", "woman"]);
@@ -344,7 +349,7 @@
         frameRect.classList.toggle("is-hidden", k === 2);
         svg.setAttribute("viewBox", `0 0 ${W} ${k === 2 ? H_BARS : H_SCATTER}`);
         if (k <= 0) {
-          ttl.textContent = labels.t300 || "300-D space";
+          ttl.textContent = labels.t300 || "50-D space";
           sub.textContent = "";
         } else if (k === 1) {
           ttl.textContent = labels.tPca || "PCA \u2192 2-D";

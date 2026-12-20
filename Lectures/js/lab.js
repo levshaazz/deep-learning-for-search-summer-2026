@@ -115,7 +115,21 @@
           t.classList.add('is-new');
         }
       });
-      if (captionEl) captionEl.textContent = step.dataset.caption || '';
+      if (captionEl) {
+        const { caption, captionRu } = step.dataset;
+        if (captionRu) {
+          // Keep the live caption in sync even when the language changes mid-step.
+          const ru = document.createElement('span');
+          const en = document.createElement('span');
+          ru.lang = 'ru';
+          en.lang = 'en';
+          ru.textContent = captionRu;
+          en.textContent = caption;
+          captionEl.replaceChildren(ru, en);
+        } else {
+          captionEl.textContent = caption || '';
+        }
+      }
     }
     slide.addEventListener('slide:step', paint);
     slide.addEventListener('slide:enter', () => { slide.dataset.currentStep = '0'; paint(); });

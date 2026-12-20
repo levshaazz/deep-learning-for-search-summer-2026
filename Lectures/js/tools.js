@@ -28,11 +28,16 @@
   function applyLang(lang) {
     prefs.lang = lang;
     document.documentElement.dataset.lang = lang;
+    // The static alt is the Russian fallback, including when JS is disabled.
+    $$('img[data-alt-en]').forEach((img) => {
+      img.dataset.altRu ??= img.alt;
+      img.alt = lang === 'en' ? img.dataset.altEn : img.dataset.altRu;
+    });
     /* Sync the document lang attribute for screen readers — without
        this they read all content with the same locale's phonetics. */
     document.documentElement.lang = lang === 'ru' ? 'ru' : 'en';
     savePrefs();
-    updateToolbarState();
+    updateToolbarLanguage();
     if (typeof syncDocTitle === 'function') syncDocTitle();
     /* The new language can wrap differently on the current slide. refit()
        schedules measurement after the language selectors have changed. */
@@ -53,26 +58,63 @@
   }
 
   /* ---------------- Toolbar ---------------- */
+  // The last two controls can be added by tweaks.js after deck:ready.
+  const toolbarLabels = {
+    prev: { ru: 'Назад', en: 'Previous', key: '←' },
+    next: { ru: 'Вперёд', en: 'Next', key: '→' },
+    overview: { ru: 'Обзор слайдов', en: 'Overview', key: 'O' },
+    toc: { ru: 'Оглавление', en: 'Table of contents' },
+    lang: { ru: 'RU · Переключить на английский', en: 'EN · Switch to Russian', key: 'L' },
+    theme: { ru: 'Сменить тему', en: 'Toggle theme', key: 'D' },
+    pen: { ru: 'Перо', en: 'Pen', key: 'P' },
+    notes: { ru: 'Заметки докладчика', en: 'Presenter notes', key: 'N' },
+    pdf: { ru: 'Скачать PDF', en: 'Download PDF',
+      title: { ru: 'Скачать PDF (один слайд на страницу)', en: 'Download PDF (one slide per page)' } },
+    fullscreen: { ru: 'Полноэкранный режим', en: 'Fullscreen', key: 'F' },
+    tweaks: { ru: 'Настроить оформление', en: 'Visual tweaks', key: 'V' },
+    'presenter-win': { ru: 'Открыть окно докладчика', en: 'Open presenter window', key: 'Shift+N' },
+  };
+
+  function labelToolbarButton(button) {
+    const labels = toolbarLabels[button.dataset.act];
+    if (!labels) return;
+    const lang = prefs.lang === 'ru' ? 'ru' : 'en';
+    const name = labels[lang];
+    button.setAttribute('aria-label', name);
+    button.title = labels.title?.[lang] || (labels.key ? name + ' (' + labels.key + ')' : name);
+  }
+
+  function updateToolbarLanguage() {
+    $$('.toolbar button[data-act]').forEach(labelToolbarButton);
+    const ru = prefs.lang === 'ru';
+    const badge = $('.toolbar [data-lang-label]');
+    if (badge) badge.textContent = ru ? 'RU' : 'EN';
+    const hint = $('.kbd-hint');
+    if (hint) hint.innerHTML = ru
+      ? '<kbd>←</kbd> <kbd>→</kbd> навигация · <kbd>O</kbd> обзор · <kbd>T</kbd> панель'
+      : '<kbd>←</kbd> <kbd>→</kbd> navigate · <kbd>O</kbd> overview · <kbd>T</kbd> tools';
+  }
+
   let toolbarVisible = false;
   function ensureToolbar() {
     if ($('.toolbar')) return $('.toolbar');
     const tb = document.createElement('div');
     tb.className = 'toolbar';
     tb.innerHTML = `
-      <button data-act="prev" title="Previous (←)" aria-label="Previous">${icon('arrow-left')}</button>
+      <button data-act="prev">${icon('arrow-left')}</button>
       <span class="toolbar-slide-num"><span data-tb-num>1</span> / <span data-tb-total>—</span></span>
-      <button data-act="next" title="Next (→)" aria-label="Next">${icon('arrow-right')}</button>
+      <button data-act="next">${icon('arrow-right')}</button>
       <span class="toolbar-sep"></span>
-      <button data-act="overview" title="Overview (O)" aria-label="Overview">${icon('grid')}</button>
-      <button data-act="toc" title="Table of contents" aria-label="TOC">${icon('list')}</button>
+      <button data-act="overview">${icon('grid')}</button>
+      <button data-act="toc">${icon('list')}</button>
       <span class="toolbar-sep"></span>
-      <button data-act="lang" title="Toggle language" aria-label="Language"><span data-lang-label>RU</span></button>
-      <button data-act="theme" title="Toggle theme" aria-label="Theme">${icon('sun')}</button>
+      <button data-act="lang"><span data-lang-label>RU</span></button>
+      <button data-act="theme">${icon('sun')}</button>
       <span class="toolbar-sep"></span>
-      <button data-act="pen" title="Pen (P)" aria-label="Pen">${icon('pen')}</button>
-      <button data-act="notes" title="Presenter notes (N)" aria-label="Notes">${icon('note')}</button>
-      <button data-act="pdf" title="Download PDF (one slide per page)" aria-label="Download PDF">${icon('download')}</button>
-      <button data-act="fullscreen" title="Fullscreen (F)" aria-label="Fullscreen">${icon('expand')}</button>
+      <button data-act="pen">${icon('pen')}</button>
+      <button data-act="notes">${icon('note')}</button>
+      <button data-act="pdf">${icon('download')}</button>
+      <button data-act="fullscreen">${icon('expand')}</button>
     `;
     document.body.appendChild(tb);
 
@@ -114,8 +156,6 @@
 
   function updateToolbarState() {
     const tb = $('.toolbar'); if (!tb) return;
-    const langBtn = tb.querySelector('[data-act="lang"] [data-lang-label]');
-    if (langBtn) langBtn.textContent = prefs.lang === 'ru' ? 'RU' : 'EN';
     const themeBtn = tb.querySelector('[data-act="theme"]');
     if (themeBtn) {
       themeBtn.innerHTML = prefs.theme === 'light' ? icon('moon') : icon('sun');
@@ -606,8 +646,8 @@
     // Kbd hint
     const hint = document.createElement('div');
     hint.className = 'kbd-hint';
-    hint.innerHTML = `<kbd>←</kbd> <kbd>→</kbd> navigate · <kbd>O</kbd> overview · <kbd>T</kbd> tools`;
     document.body.appendChild(hint);
+    updateToolbarLanguage();
     hint.classList.add('is-visible');
     setTimeout(() => hint.classList.remove('is-visible'), 4500);
 
@@ -627,5 +667,5 @@
   });
 
   // Expose
-  window.LectureTools = { applyLang, applyTheme, toggleTocPop, renderQRs };
+  window.LectureTools = { applyLang, applyTheme, labelToolbarButton, toggleTocPop, renderQRs };
 })();

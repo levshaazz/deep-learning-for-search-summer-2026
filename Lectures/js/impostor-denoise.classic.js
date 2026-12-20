@@ -21,6 +21,7 @@
   function defineWidget({
     id,
     maxStep,
+    stepVariants = {},
     render,
     rootClass,
     exportName,
@@ -28,9 +29,12 @@
     bareRoot = false,
     scaffold = true
   }) {
-    const MAX = maxStep;
     const cls = rootClass || `${id}-root`;
     function mount(host, { data, labels = {}, ...rest } = {}) {
+      var _a, _b;
+      const variant = Object.hasOwn(stepVariants, labels.variant) ? stepVariants[labels.variant] : null;
+      const MAX = (_a = variant == null ? void 0 : variant.maxStep) != null ? _a : maxStep;
+      const captionPrefix = (_b = variant == null ? void 0 : variant.captionPrefix) != null ? _b : "s";
       if (bareRoot) {
         host.classList.add(cls);
       } else {
@@ -69,7 +73,8 @@
         host.innerHTML = "";
         update = render(ctx);
         if (active.alt && !host.querySelector('[role="img"]')) {
-          host.setAttribute("role", "img");
+          const interactive = host.querySelector('button, input, select, textarea, a[href], [tabindex="0"], table, [role="table"]');
+          host.setAttribute("role", interactive ? "group" : "img");
           host.setAttribute("aria-label", active.alt);
           ownsHostAlt = true;
         } else if (ownsHostAlt) {
@@ -86,9 +91,9 @@
       }
       paint();
       let step = -1;
-      function setStep(k) {
+      function setStep(k, { reset = false } = {}) {
         k = Math.max(0, Math.min(MAX, k | 0));
-        let same = k === step;
+        let same = k === step && !reset;
         step = k;
         host.dataset.step = String(k);
         if (!rendered()) {
@@ -101,7 +106,7 @@
         }
         if (typeof update === "function" && !same) update(k);
         if (scaffold) {
-          cap.textContent = active["s" + k] || "";
+          cap.textContent = active[captionPrefix + k] || "";
           counter.textContent = `${k} / ${MAX}`;
         }
       }
@@ -122,7 +127,7 @@
         cap.style.minHeight = "0px";
         let max = 0;
         for (const L of langs) for (let k = 0; k <= MAX; k++) {
-          cap.textContent = L && L["s" + k] || "";
+          cap.textContent = L && L[captionPrefix + k] || "";
           const h = cap.getBoundingClientRect().height;
           if (h > max) max = h;
         }
@@ -236,19 +241,20 @@
         "marker-end": ""
       }, svg));
       dragArrow.setAttribute("stroke-dasharray", "4 3");
+      const noteY = axY + 46;
       layer("why", 2);
       add("why", el("circle", { cx: n5x, cy: axY, r: 11, class: "imd-emph", fill: "none" }, svg));
-      add("why", el("text", { x: (cx(n4.cosPos) + n5x) / 2, y: axY + 30, class: "imd-why", "text-anchor": "middle" }, svg)).textContent = labels.whyLabel || "n\u2084 \u2248 n\u2085 on hardness";
+      add("why", el("text", { x: cx(n4.cosPos), y: noteY, class: "imd-why", "text-anchor": "middle" }, svg)).textContent = labels.whyLabel || "n\u2084 \u2248 n\u2085 on hardness";
       layer("filter", 3);
       add("filter", el("line", { x1: n5x - 12, y1: axY - 12, x2: n5x + 12, y2: axY + 12, class: "imd-strike" }, svg));
       add("filter", el("line", { x1: n5x - 12, y1: axY + 12, x2: n5x + 12, y2: axY - 12, class: "imd-strike" }, svg));
-      add("filter", el("text", { x: n5x, y: axY + 36, class: "imd-filterlbl", "text-anchor": "middle" }, svg)).textContent = labels.filteredLabel || "cross-encoder filters n\u2085";
+      add("filter", el("text", { x: n5x, y: noteY, class: "imd-filterlbl", "text-anchor": "middle" }, svg)).textContent = labels.filteredLabel || "cross-encoder filters n\u2085";
       const rows = [
         { key: "inbatch", from: 0, cls: "imd-bar" },
         { key: "undenoised", from: 1, cls: "imd-bar-drop" },
         { key: "denoised", from: 3, cls: "imd-bar-win" }
       ];
-      const chL = PAD + 150, chTop = axY + 64, rowH = 30, barMax = W - PAD - chL - 56;
+      const chL = PAD + 150, chTop = noteY + 34, rowH = 30, barMax = W - PAD - chL - 56;
       const ibase = recall.inbatch && recall.inbatch.mean || 0;
       layer("recallhead", 0);
       add("recallhead", el("text", { x: PAD, y: chTop - 14, class: "imd-head" }, svg)).textContent = labels.recallHead || "recall@10 (measured, 20 seeds)";

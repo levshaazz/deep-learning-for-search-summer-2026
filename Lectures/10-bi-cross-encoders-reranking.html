@@ -202,7 +202,7 @@
             </a>
             <a class="toc-item" href="#/57">
               <span class="toc-num">06</span>
-              <span class="toc-text"><span class="toc-title"><span lang="ru">Пределы и прод</span><span lang="en">Limits &amp; production</span></span><span class="toc-sub">recall floor &middot; rerank depth vs SLA &middot; dense &ne; free</span></span>
+              <span class="toc-text"><span class="toc-title"><span lang="ru">Пределы и прод</span><span lang="en">Limits &amp; production</span></span><span class="toc-sub">recall ceiling &middot; rerank depth vs SLA &middot; dense &ne; free</span></span>
             </a>
           </div>
           
@@ -230,7 +230,7 @@
           </div>
           <ul class="obj-list">
             <li class="obj-item"><span class="obj-check" aria-hidden="true">&check;</span><span class="obj-text"><strong><span lang="ru">Назвать семьи моделей</span><span lang="en">Name the families</span></strong> — <span lang="ru">би: DPR против SBERT (негативы из батча, [CLS] против mean-pool); реранкеры: monoBERT/monoT5, ms-marco-MiniLM.</span><span lang="en">bi: DPR vs SBERT (in-batch negatives, [CLS] vs mean-pool); rerankers: monoBERT/monoT5, ms-marco-MiniLM.</span></span></li>
-            <li class="obj-item"><span class="obj-check" aria-hidden="true">&check;</span><span class="obj-text"><strong><span lang="ru">Рассуждать о глубине и потолке</span><span lang="en">Reason about depth &amp; the ceiling</span></strong> — <span lang="ru">глубина переранжирования \(k\) против задержки/SLA; пайплайн \(\le\) recall@k ретривера.</span><span lang="en">rerank depth \(k\) vs latency/SLA; the pipeline \(\le\) the retriever&rsquo;s recall@k.</span></span></li>
+            <li class="obj-item"><span class="obj-check" aria-hidden="true">&check;</span><span class="obj-text"><strong><span lang="ru">Рассуждать о глубине и потолке</span><span lang="en">Reason about depth &amp; the ceiling</span></strong> — <span lang="ru">глубина \(k\) и задержка. Итоговая полнота \(\le\) полнота кандидатов.</span><span lang="en">depth \(k\) vs latency. Final recall \(\le\) candidate recall.</span></span></li>
             <li class="obj-item"><span class="obj-check" aria-hidden="true">&check;</span><span class="obj-text"><strong><span lang="ru">Опровергнуть «плотный всегда бьёт BM25»</span><span lang="en">Refute &ldquo;dense always beats BM25&rdquo;</span></strong> — <span lang="ru">zero-shot BEIR (отсылка к L3); мост к гибриду/ColBERT (L12) и ANN (L13).</span><span lang="en">with the zero-shot BEIR evidence (callback L3); bridge to hybrid/ColBERT (L12) and ANN (L13).</span></span></li>
           </ul>
   <div class="def-where formula-key" data-defines="k">
@@ -245,7 +245,7 @@
             <p class="divider-sub"><em><span lang="ru">Два вида команды.</span><span lang="en">Two kinds of crew.</span></em> <span lang="ru">Разведчики быстро прочёсывают корпус; судьи медленно совещаются над немногими. Всю галактику не пересудить.</span><span lang="en">Scouts sweep fast and wide; Judges deliberate slowly over a handful. You can&rsquo;t judge a galaxy.</span></p>
           </div>
           <div class="viz-frame fig-fit" style="--fig-max:64cqh; --fig-w:60%;">
-            <img src="assets/img/L7/L7-00-scouts-and-judges.webp?v=1" alt="A wide frontier split in two: on the left a loose band of fast scout figures sweeping across a vast field; on the right a few heavy judges on a raised bench, leaning over a single object — many-fast versus few-careful" />
+            <img src="assets/img/L7/L7-00-scouts-and-judges.webp?v=1" alt="Граница, разделённая надвое: рыхлый отряд быстрых разведчиков прочёсывает широкое поле с одной стороны; несколько грузных судей совещаются над одним делом с другой." data-alt-en="A frontier split in two: a loose band of fast Scouts sweeping a wide field on one side; a few heavy Judges deliberating over a single case on the other." />
           </div>
           
         </section>
@@ -279,7 +279,7 @@
   </div>
           
         </section>
-        <section class="slide" data-type="viz" data-max-step="3" data-current-step="0" data-screen-label="08 One judge, a galaxy">
+        <section class="slide figure-labels" data-type="viz" data-max-step="3" data-current-step="0" data-screen-label="08 One judge, a galaxy">
           <div class="slide-header">
             <h2><span lang="ru">Один судья, галактика дел</span><span lang="en">One judge, a galaxy of cases</span></h2>
             <span class="slide-kicker"><span lang="ru">кросс-энкодер читает \((q,d)\) <em>вместе</em> &rarr; \(O(N)\) чтений на запрос</span><span lang="en">a cross-encoder reads \((q,d)\) <em>together</em> &rarr; \(O(N)\) reads per query</span></span>
@@ -287,26 +287,31 @@
           <div class="viz-frame">
             <svg viewBox="0 0 1500 540" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%" role="img" aria-label="One query needs one cross-encoder read per document, so reads grow linearly with corpus size: a hundred documents is a hundred reads, ten thousand is ten thousand, a million is a million reads that won't finish in time">
               <g font-family="var(--font-sans)">
-                <text x="60" y="56" font-size="26" fill="var(--ink-2)" font-weight="700"><tspan font-family="var(--font-mono)">1 query</tspan> &times; <tspan font-family="var(--font-mono)">N docs</tspan> = N joint reads</text>
+                <text lang="ru" x="60" y="56" font-size="26" fill="var(--ink-2)" font-weight="700">1 запрос × N документов = N пар</text>
+                <text lang="en" x="60" y="56" font-size="26" fill="var(--ink-2)" font-weight="700"><tspan font-family="var(--font-mono)">1 query</tspan> &times; <tspan font-family="var(--font-mono)">N docs</tspan> = N joint reads</text>
                 
                 <g data-step="1">
                   <text x="60" y="170" font-size="24" fill="var(--ink-2)" font-family="var(--font-mono)">N = 10²</text>
                   <rect x="300" y="146" width="180" height="36" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
-                  <text x="510" y="172" font-size="24" fill="var(--accent-ink)" font-family="var(--font-mono)">100 reads &middot; instant</text>
+                  <text lang="ru" x="510" y="172" font-size="24" fill="var(--accent-ink)" font-family="var(--font-mono)">100 пар · мгновенно</text>
+                  <text lang="en" x="510" y="172" font-size="24" fill="var(--accent-ink)" font-family="var(--font-mono)">100 reads &middot; instant</text>
                 </g>
                 <g data-step="2">
                   <text x="60" y="300" font-size="24" fill="var(--ink-2)" font-family="var(--font-mono)">N = 10⁴</text>
                   <rect x="300" y="276" width="540" height="36" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
-                  <text x="870" y="302" font-size="24" fill="var(--accent-ink)" font-family="var(--font-mono)">10,000 reads &middot; seconds</text>
+                  <text lang="ru" x="870" y="302" font-size="24" fill="var(--accent-ink)" font-family="var(--font-mono)">10 000 пар · секунды</text>
+                  <text lang="en" x="870" y="302" font-size="24" fill="var(--accent-ink)" font-family="var(--font-mono)">10,000 reads &middot; seconds</text>
                 </g>
                 <g data-step="3">
                   <text x="60" y="430" font-size="24" fill="var(--ink-2)" font-family="var(--font-mono)">N = 10⁶</text>
                   <rect x="300" y="406" width="900" height="36" rx="6" fill="var(--warm-soft, #FBE6D8)" stroke="var(--warm, #E8743B)" stroke-width="2.5"/>
-                  <text x="300" y="490" font-size="25" fill="var(--warm-ink, #B4521F)" font-weight="800" font-family="var(--font-mono)">1,000,000 reads &middot; won&rsquo;t finish</text>
+                  <text lang="ru" x="300" y="490" font-size="25" fill="var(--warm-ink, #B4521F)" font-weight="800" font-family="var(--font-mono)">1 000 000 пар · не успеем</text>
+                  <text lang="en" x="300" y="490" font-size="25" fill="var(--warm-ink, #B4521F)" font-weight="800" font-family="var(--font-mono)">1,000,000 reads &middot; won&rsquo;t finish</text>
                 </g>
                 <g data-step="0">
                   <line x1="290" y1="120" x2="290" y2="455" stroke="var(--ink-3)" stroke-width="2"/>
-                  <text x="300" y="112" font-size="20" fill="var(--ink-3)">reads grow <em>linearly</em> with the corpus &rarr;</text>
+                  <text lang="ru" x="300" y="112" font-size="20" fill="var(--ink-3)">Число пар растёт линейно с размером корпуса →</text>
+                  <text lang="en" x="300" y="112" font-size="20" fill="var(--ink-3)">reads grow <em>linearly</em> with the corpus &rarr;</text>
                 </g>
               </g>
             </svg>
@@ -351,7 +356,7 @@
             <p class="divider-sub"><span lang="ru">Энкодер L7 даёт пространство. Применить его к паре \((q,d)\) можно ровно двумя способами&nbsp;&mdash; и на этой развилке держится вся лекция.</span><span lang="en">L7&rsquo;s encoder gives a space. There are exactly two ways to apply it to a pair \((q,d)\)&nbsp;&mdash; and the whole lecture hangs on this one fork.</span></p>
           </div>
           <div class="viz-frame fig-fit" style="--fig-max:64cqh; --fig-w:60%;">
-            <img src="assets/img/L7/L7-01-cant-judge-everyone.webp?v=1" alt="One lone Judge at a tiny desk, dwarfed by an endless toppling stack of cases climbing out of frame — one cross-encoder read per document, the O(N) wall that forces this fork." />
+            <img src="assets/img/L7/L7-01-cant-judge-everyone.webp?v=1" alt="Одинокий Судья за скамьёй перед бесконечной, уходящей за горизонт очередью дел — галактика документов, которую ни один вдумчивый читатель не опросит." data-alt-en="A lone Judge at a bench facing an endless, horizon-spanning queue of cases — a galaxy of documents no single careful reader could ever interview." />
           </div>
   <div class="def-where formula-key" data-defines="q d">
     <span>\(q\) — <span lang="ru">поисковый запрос</span><span lang="en">search query</span></span>
@@ -369,27 +374,34 @@
               <defs><marker id="b11a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker></defs>
               <g font-family="var(--font-sans)">
                 
-                <rect x="610" y="58" width="280" height="74" rx="12" fill="none" stroke="var(--ink-2)" stroke-width="3"/>
-                <text x="750" y="103" text-anchor="middle" font-size="28" fill="var(--ink)" font-family="var(--font-mono)">score = cos(q, d)</text>
+                <rect x="578" y="58" width="344" height="74" rx="12" fill="none" stroke="var(--ink-2)" stroke-width="3"/>
+                <text lang="ru" x="750" y="103" text-anchor="middle" font-size="28" fill="var(--ink)" font-family="var(--font-mono)">оценка = cos(q, d)</text>
+                <text lang="en" x="750" y="103" text-anchor="middle" font-size="28" fill="var(--ink)" font-family="var(--font-mono)">score = cos(q, d)</text>
                 <line x1="750" y1="208" x2="750" y2="136" stroke="var(--ink-3)" stroke-width="3" marker-end="url(#b11a)"/>
                 
                 <rect x="558" y="210" width="384" height="122" rx="16" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="3" stroke-dasharray="8 5"/>
-                <text x="750" y="258" text-anchor="middle" font-size="27" fill="var(--accent-ink)" font-weight="700">one embedding space</text>
-                <text x="750" y="296" text-anchor="middle" font-size="19" fill="var(--accent-ink)">trained into one space &rarr; q and d comparable</text>
+                <text lang="ru" x="750" y="258" text-anchor="middle" font-size="27" fill="var(--accent-ink)" font-weight="700">Общее пространство</text>
+                <text lang="en" x="750" y="258" text-anchor="middle" font-size="27" fill="var(--accent-ink)" font-weight="700">one embedding space</text>
+                <text lang="ru" x="750" y="296" text-anchor="middle" font-size="19" fill="var(--accent-ink)">После обучения q и d сравнимы</text>
+                <text lang="en" x="750" y="296" text-anchor="middle" font-size="19" fill="var(--accent-ink)">training makes q and d comparable</text>
                 
-                <rect x="150" y="400" width="240" height="92" rx="14" fill="var(--accent)" stroke="var(--accent-ink)" stroke-width="3"/>
-                <text x="270" y="453" text-anchor="middle" font-size="26" fill="#fff" font-weight="700">query encoder</text>
+                <rect x="130" y="400" width="280" height="92" rx="14" fill="var(--accent)" stroke="var(--accent-ink)" stroke-width="3"/>
+                <text lang="ru" x="270" y="453" text-anchor="middle" font-size="26" fill="#fff" font-weight="700">энкодер запроса</text>
+                <text lang="en" x="270" y="453" text-anchor="middle" font-size="26" fill="#fff" font-weight="700">query encoder</text>
                 <text x="270" y="524" text-anchor="middle" font-size="21" fill="var(--ink-3)" font-family="var(--font-mono)">"river bank"</text>
                 
-                <rect x="1110" y="400" width="240" height="92" rx="14" fill="var(--warm, #E8743B)" stroke="var(--warm-ink, #B4521F)" stroke-width="3"/>
-                <text x="1230" y="446" text-anchor="middle" font-size="26" fill="#fff" font-weight="700">doc encoder</text>
-                <text x="1230" y="474" text-anchor="middle" font-size="18" fill="#fff">offline &middot; once</text>
+                <rect x="1090" y="400" width="280" height="92" rx="14" fill="var(--warm, #E8743B)" stroke="var(--warm-ink, #B4521F)" stroke-width="3"/>
+                <text lang="ru" x="1230" y="446" text-anchor="middle" font-size="26" fill="#fff" font-weight="700">энкодер документа</text>
+                <text lang="en" x="1230" y="446" text-anchor="middle" font-size="26" fill="#fff" font-weight="700">doc encoder</text>
+                <text lang="ru" x="1230" y="474" text-anchor="middle" font-size="18" fill="#fff">заранее · один раз</text>
+                <text lang="en" x="1230" y="474" text-anchor="middle" font-size="18" fill="#fff">offline &middot; once</text>
                 <text x="1230" y="524" text-anchor="middle" font-size="21" fill="var(--ink-3)" font-family="var(--font-mono)">"a beaver by the river bank"</text>
                 
                 <path d="M 270 400 Q 400 300 556 270" fill="none" stroke="var(--ink-3)" stroke-width="3" marker-end="url(#b11a)"/>
                 <path d="M 1230 400 Q 1100 300 944 270" fill="none" stroke="var(--ink-3)" stroke-width="3" marker-end="url(#b11a)"/>
                 <text x="524" y="236" text-anchor="end" font-size="24" fill="var(--accent-ink)" font-family="var(--font-mono)">q</text>
-                <text x="976" y="236" text-anchor="start" font-size="24" fill="var(--warm-ink, #B4521F)" font-family="var(--font-mono)">d (cached)</text>
+                <text lang="ru" x="976" y="236" text-anchor="start" font-size="24" fill="var(--warm-ink, #B4521F)" font-family="var(--font-mono)">d (из кэша)</text>
+                <text lang="en" x="976" y="236" text-anchor="start" font-size="24" fill="var(--warm-ink, #B4521F)" font-family="var(--font-mono)">d (cached)</text>
               </g>
             </svg>
           </div>
@@ -422,9 +434,11 @@
               "role": "img",
               "alt": "Two encoder towers map the query and the document into one shared space; the score is the cosine of the angle between their vectors.",
               "qLabel": "query tower", "dLabel": "doc tower", "cosLabel": "cos θ",
+              "nearNote": "small angle ⇒ near",
+              "cacheLabel": "cached",
               "s0": "Two separate towers: one encodes the query, one encodes the document. Neither ever sees the other.",
               "s1": "Each tower emits one vector — a single point in one shared space (the map from L6).",
-              "s2": "The score is the angle between the two vectors: a small angle means a high cosine — Sir Cosine's ruler.",
+              "s2": "The score is the cosine of the angle between the vectors. A smaller angle gives a higher score.",
               "s3": "The doc vector is computed once, offline, and cached. At query time: one encode + cheap dot-products. That is why Scouts are fast."
             },
     "i18n": {
@@ -434,9 +448,11 @@
         "qLabel": "query tower",
         "dLabel": "doc tower",
         "cosLabel": "cos θ",
+        "nearNote": "small angle ⇒ near",
+        "cacheLabel": "cached",
         "s0": "Two separate towers: one encodes the query, one encodes the document. Neither ever sees the other.",
         "s1": "Each tower emits one vector — a single point in one shared space (the map from L6).",
-        "s2": "The score is the angle between the two vectors: a small angle means a high cosine — Sir Cosine's ruler.",
+        "s2": "The score is the cosine of the angle between the vectors. A smaller angle gives a higher score.",
         "s3": "The doc vector is computed once, offline, and cached. At query time: one encode + cheap dot-products. That is why Scouts are fast."
       },
       "ru": {
@@ -445,9 +461,11 @@
         "qLabel": "башня запроса",
         "dLabel": "башня документа",
         "cosLabel": "cos θ",
+        "nearNote": "малый угол ⇒ близко",
+        "cacheLabel": "в кэше",
         "s0": "Две раздельные башни: одна кодирует запрос, другая — документ. Ни одна не видит другую.",
         "s1": "Каждая башня выдаёт один вектор — точку в общем пространстве (карта из L6).",
-        "s2": "Здесь оценка — косинус угла между векторами: малый угол означает высокий косинус — линейка сэра Косинуса.",
+        "s2": "Оценка — косинус угла между векторами. Чем меньше угол, тем выше оценка.",
         "s3": "Вектор документа считается один раз, офлайн, и кэшируется. На запросе: одно кодирование + дешёвые скалярные произведения. Поэтому Разведчики быстры."
       }
     }
@@ -570,7 +588,7 @@
             <p class="divider-sub"><span lang="ru">«Би-энкодер»&nbsp;&mdash; это <em>семейство</em>. DPR и SBERT открыли дорогу; сегодня лидерборд <strong>MTEB</strong> ранжирует десятки энкодеров&nbsp;&mdash; E5, BGE, GTE, Nomic, Jina, OpenAI&hellip; У каждого свои размерность, длина входа и характер.</span><span lang="en">&ldquo;Bi-encoder&rdquo; is a <em>family</em>. DPR and SBERT opened the road; today the <strong>MTEB</strong> leaderboard ranks dozens of encoders&nbsp;&mdash; E5, BGE, GTE, Nomic, Jina, OpenAI&hellip; each with its own dimension, input length and temperament.</span></p>
           </div>
           <div class="viz-frame fig-fit" style="--fig-max:64cqh; --fig-w:60%;">
-            <img src="assets/img/L7/L7-09-embedder-zoo.webp?v=1" alt="A roster of scout figures of different builds and sizes lined up for selection, one highlighted — the family of embedding models you choose from" />
+            <img src="assets/img/L7/L7-09-embedder-zoo.webp?v=1" alt="Зоопарк существ-би-энкодеров разного размера за подписанными вольерами — E5, BGE, GTE, API-модели — каждое отдельная порода Разведчика, ранжируемая на доске-лидерборде над зверинцем." data-alt-en="A zoo of bi-encoder creatures of different sizes behind labelled enclosures — E5, BGE, GTE, the API models — each a distinct Scout breed, ranked on a leaderboard board hung above the menagerie." />
           </div>
           
         </section>
@@ -745,7 +763,8 @@
           <div class="viz-frame">
             <svg viewBox="0 0 1280 470" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%" role="img" aria-label="A 768-dimension embedding shown as a bar; truncating to the first 512 or 256 dimensions keeps almost all of the MTEB quality, so the index can be 3 times smaller for about one point of quality">
               <g font-family="var(--font-sans)">
-                <text x="90" y="150" font-size="24" fill="var(--ink-2)"><tspan font-weight="700">768-dim</tspan> vector — train it nested</text>
+                <text lang="ru" x="90" y="150" font-size="24" fill="var(--ink-2)">Обучаем вложенные представления размерности до 768</text>
+                <text lang="en" x="90" y="150" font-size="24" fill="var(--ink-2)"><tspan font-weight="700">768-dim</tspan> vector — train it nested</text>
                 
                 <rect x="90"  y="186" width="65"  height="74" fill="var(--accent, #2A6FDB)"/>
                 <rect x="155" y="186" width="65"  height="74" fill="var(--accent, #2A6FDB)" opacity="0.82"/>
@@ -761,16 +780,21 @@
                   <text x="610" y="290">512</text>
                   <text x="870" y="290">768</text>
                 </g>
-                <text x="90" y="330" font-size="19" fill="var(--ink-3)"><tspan font-style="italic">truncate &amp; re-normalize — no retraining</tspan></text>
+                <text lang="ru" x="90" y="330" font-size="19" fill="var(--ink-3)">Обрезаем и снова нормируем без переобучения</text>
+                <text lang="en" x="90" y="330" font-size="19" fill="var(--ink-3)"><tspan font-style="italic">truncate &amp; re-normalize — no retraining</tspan></text>
                 
                 <rect x="930" y="150" width="300" height="200" rx="14" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
                 <text x="950" y="186" font-size="20" font-weight="700" fill="var(--accent-ink)">nomic-embed-v1.5</text>
                 <g font-family="var(--font-mono)" font-size="22" fill="var(--accent-ink)">
-                  <text x="950" y="224">768 dims → 62.3</text>
-                  <text x="950" y="258">512 dims → 62.0</text>
-                  <text x="950" y="292">256 dims → 61.0</text>
+                  <text lang="ru" x="950" y="224">768 координат → 62,3</text>
+                  <text lang="en" x="950" y="224">768 dims → 62.3</text>
+                  <text lang="ru" x="950" y="258">512 координат → 62,0</text>
+                  <text lang="en" x="950" y="258">512 dims → 62.0</text>
+                  <text lang="ru" x="950" y="292">256 координат → 61,0</text>
+                  <text lang="en" x="950" y="292">256 dims → 61.0</text>
                 </g>
-                <text x="950" y="330" font-size="16" fill="var(--ink-2)">MTEB-en · −1 pt, 3× smaller</text>
+                <text lang="ru" x="950" y="330" font-size="16" fill="var(--ink-2)">MTEB-en · −1 балл, втрое короче</text>
+                <text lang="en" x="950" y="330" font-size="16" fill="var(--ink-2)">MTEB-en · −1 pt, 3× smaller</text>
               </g>
             </svg>
           </div>
@@ -820,7 +844,7 @@
             <div class="misc-label"><span lang="ru">Что думают студенты</span><span lang="en">What students think</span></div>
             <p class="misc-statement"><span lang="ru">«Модель с вершины MTEB окажется лучшей и на моих данных».</span><span lang="en">&ldquo;The model at the top of MTEB will be best on my data too.&rdquo;</span></p>
             <button class="misc-reveal-btn" type="button"><span lang="ru">Показать правду</span><span lang="en">Reveal truth</span></button>
-            <div class="misc-truth"><span lang="ru">Не обязательно. Даже сильный плотный ретривер <strong>теряет вне домена</strong>&nbsp;&mdash; и размер падения зависит от обучающих данных: на BEIR (zero-shot, средний nDCG@10) BM25 даёт \(0{,}43\), а DPR, обученный на QA-наборах (NQ/Trivia), а не на MS MARCO, падает до \(0{,}23\); MS MARCO-модели (ANCE, TAS-B) держатся заметно лучше (&asymp;0,4), но в среднем всё ещё ниже BM25. Длинные документы упираются в лимит токенов&nbsp;&mdash; Токенозавр молча отрезает хвост; другой язык&nbsp;&mdash; в одноязычную модель.</span><span lang="en">Not necessarily. Even a strong dense retriever <strong>loses ground out of domain</strong>&nbsp;&mdash; and how far depends on its training data: on BEIR (zero-shot, avg nDCG@10) BM25 reaches \(0.43\), while DPR&nbsp;&mdash; trained on QA sets (NQ/Trivia), not MS MARCO&nbsp;&mdash; falls to \(0.23\); MS MARCO-trained models (ANCE, TAS-B) hold up much better (&asymp;0.4) yet on average still trail BM25. Long documents hit the token limit &mdash; Tokenosaurus quietly snips off the tail; a different language hits an English-only model.</span>
+            <div class="misc-truth"><span lang="ru">В таблице 2 BEIR берём 18 наборов без MS MARCO. Среднее nDCG@10 с равным весом наборов у BM25 равно 0,4234, у Multi-DPR — 0,2371. В эти 18 входит NQ, на котором обучали Multi-DPR. Проверь модель на своих данных.</span><span lang="en">For the 18 rows of BEIR Table 2 excluding MS MARCO, the unweighted mean nDCG@10 is 0.4234 for BM25 and 0.2371 for Multi-DPR. NQ is included and was used to train Multi-DPR. Evaluate the model on your own data.</span>
               <p class="misc-anchor"><strong><span lang="ru">Урок.</span><span lang="en">Lesson.</span></strong> <span lang="ru">Обобщение не бесплатно: <em>мерь</em> на своём домене, <em>адаптируй</em> (дообучение, GPL) или <em>гибридизуй</em> с BM25 (см. дальше).</span><span lang="en">Generalization is not free: <em>measure</em> on your domain, <em>adapt</em> (fine-tune, GPL), or <em>hybridize</em> with BM25 (coming up).</span></p>
             </div>
           </div>
@@ -833,7 +857,7 @@
             <p class="divider-sub"><span lang="ru">Разведчик быстр, потому что читает запрос и документ <em>порознь</em>. Судья медлителен ровно по той же причине наоборот: он читает пару <strong>вместе</strong>&nbsp;&mdash; и потому видит то, что двум отдельным векторам не видно в принципе.</span><span lang="en">The Scout is fast because it reads query and document <em>apart</em>. The Judge is slow for exactly the mirrored reason: it reads the pair <strong>together</strong>&nbsp;&mdash; and therefore sees what two separate vectors cannot see at all.</span></p>
           </div>
           <div class="viz-frame fig-fit" style="--fig-max:64cqh; --fig-w:60%;">
-            <img src="assets/img/L7/L7-13-the-judge-enters.webp?v=1" alt="A tall judge at a high desk reads a query sheet and a document sheet held together through one lens while S&#xE9;r&#xE9;ga presents the pair from below and a queue of scouts waits behind him with single sheets — the cross-encoder scores the pair jointly" />
+            <img src="assets/img/L7/L7-13-the-judge-enters.webp?v=1" alt="Судья за высокой кафедрой заново сравнивает запрос с каждым из отобранных документов." data-alt-en="A tall judge at a high desk reads a query sheet and a document sheet held together through one lens while Séréga presents the pair from below and a queue of scouts waits behind him with single sheets — the cross-encoder scores the pair jointly" />
           </div>
           
         </section>
@@ -849,25 +873,31 @@
                 
                 <g font-family="var(--font-mono)" font-size="20">
                   <rect x="60"  y="380" width="80" height="44" rx="8" fill="var(--bg-inset)" stroke="var(--ink-3)"/><text x="100" y="408" text-anchor="middle" fill="var(--ink-2)">[CLS]</text>
-                  <rect x="150" y="380" width="190" height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="245" y="408" text-anchor="middle" fill="var(--accent-ink)">q tokens</text>
+                  <rect x="150" y="380" width="190" height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/><text lang="ru" x="245" y="408" text-anchor="middle" fill="var(--accent-ink)">токены q</text>
+<text lang="en" x="245" y="408" text-anchor="middle" fill="var(--accent-ink)">q tokens</text>
                   <rect x="350" y="380" width="80" height="44" rx="8" fill="var(--bg-inset)" stroke="var(--rule-strong)"/><text x="390" y="408" text-anchor="middle" fill="var(--ink-3)">[SEP]</text>
-                  <rect x="440" y="380" width="190" height="44" rx="8" fill="var(--warm-soft, #FBE6D8)" stroke="var(--warm, #E8743B)"/><text x="535" y="408" text-anchor="middle" fill="var(--warm-ink, #B4521F)">d tokens</text>
+                  <rect x="440" y="380" width="190" height="44" rx="8" fill="var(--warm-soft, #FBE6D8)" stroke="var(--warm, #E8743B)"/><text lang="ru" x="535" y="408" text-anchor="middle" fill="var(--warm-ink, #B4521F)">токены d</text>
+<text lang="en" x="535" y="408" text-anchor="middle" fill="var(--warm-ink, #B4521F)">d tokens</text>
                   <rect x="640" y="380" width="80" height="44" rx="8" fill="var(--bg-inset)" stroke="var(--rule-strong)"/><text x="680" y="408" text-anchor="middle" fill="var(--ink-3)">[SEP]</text>
                 </g>
                 
                 <line x1="390" y1="380" x2="390" y2="300" stroke="var(--ink-3)" stroke-width="3" marker-end="url(#c18a)"/>
                 <rect x="160" y="210" width="460" height="86" rx="14" fill="var(--accent)" stroke="var(--accent-ink)" stroke-width="3"/>
-                <text x="390" y="248" text-anchor="middle" font-size="26" fill="#fff" font-weight="700">Transformer &mdash; full attention</text>
-                <text x="390" y="278" text-anchor="middle" font-size="18" fill="#fff">q tokens attend to d tokens (across [SEP])</text>
+                <text lang="ru" x="390" y="248" text-anchor="middle" font-size="26" fill="#fff" font-weight="700">Трансформер · полное внимание</text>
+                <text lang="en" x="390" y="248" text-anchor="middle" font-size="26" fill="#fff" font-weight="700">Transformer &mdash; full attention</text>
+                <text lang="ru" x="390" y="278" text-anchor="middle" font-size="18" fill="#fff">Токены q видят токены d через [SEP]</text>
+                <text lang="en" x="390" y="278" text-anchor="middle" font-size="18" fill="#fff">q tokens attend to d tokens (across [SEP])</text>
                 
                 <line x1="390" y1="210" x2="390" y2="150" stroke="var(--ink-3)" stroke-width="3" marker-end="url(#c18a)"/>
                 <rect x="300" y="100" width="180" height="48" rx="10" fill="none" stroke="var(--ink-2)" stroke-width="3"/>
-                <text x="390" y="131" text-anchor="middle" font-size="22" fill="var(--ink)" font-family="var(--font-mono)">[CLS] vector</text>
+                <text lang="ru" x="390" y="131" text-anchor="middle" font-size="22" fill="var(--ink)" font-family="var(--font-mono)">вектор [CLS]</text>
+                <text lang="en" x="390" y="131" text-anchor="middle" font-size="22" fill="var(--ink)" font-family="var(--font-mono)">[CLS] vector</text>
                 
                 <line x1="480" y1="124" x2="700" y2="124" stroke="var(--ink-3)" stroke-width="3" marker-end="url(#c18a)"/>
                 <text x="590" y="112" text-anchor="middle" font-size="18" fill="var(--ink-3)">w&middot;cls+b, &sigma;</text>
                 <rect x="710" y="92" width="240" height="64" rx="12" fill="var(--warm-soft, #FBE6D8)" stroke="var(--warm, #E8743B)" stroke-width="3"/>
-                <text x="830" y="132" text-anchor="middle" font-size="26" fill="var(--warm-ink, #B4521F)" font-family="var(--font-mono)">one score</text>
+                <text lang="ru" x="830" y="132" text-anchor="middle" font-size="26" fill="var(--warm-ink, #B4521F)" font-family="var(--font-mono)">одна оценка</text>
+                <text lang="en" x="830" y="132" text-anchor="middle" font-size="26" fill="var(--warm-ink, #B4521F)" font-family="var(--font-mono)">one score</text>
                 
                 <image href="assets/img/L7/L7-04-interview-room.webp?v=1" x="1000" y="90" width="300" height="300" preserveAspectRatio="xMidYMid meet"/>
               </g>
@@ -986,9 +1016,9 @@
             $$ \text{logit} = w\cdot[\text{CLS}] + b, \qquad \text{score} = \sigma(\text{logit}) $$
           </div>
           <div class="formula-caption">
-            <div class="var-block"><div class="var-symbol">\(2.4\)</div><div class="var-desc"><strong><span lang="ru">релевантный</span><span lang="en">relevant</span></strong><br /><span lang="ru">\([1{,}0,1{,}5]\to\sigma=\mathbf{0{,}9168}\)</span><span lang="en">\([1.0,1.5]\to\sigma=\mathbf{0.9168}\)</span></div></div>
-            <div class="var-block"><div class="var-symbol">\(-1.1\)</div><div class="var-desc"><strong><span lang="ru">негатив</span><span lang="en">negation</span></strong><br /><span lang="ru">\([1{,}0,{-2{,}0}]\to\sigma=\mathbf{0{,}2497}\)</span><span lang="en">\([1.0,{-2.0}]\to\sigma=\mathbf{0.2497}\)</span></div></div>
-            <div class="var-block"><div class="var-symbol">\(w,b\)</div><div class="var-desc"><strong><span lang="ru">голова</span><span lang="en">head</span></strong><br /><span lang="ru">\(w=[0{,}5,1{,}0],\ b=0{,}4\)</span><span lang="en">\(w=[0.5,1.0],\ b=0.4\)</span></div></div>
+            <div class="var-block"><div class="var-symbol">\(2.4\)</div><div class="var-desc"><strong><span lang="ru">релевантный</span><span lang="en">relevant</span></strong><br /><span lang="ru">\([1{,}0;\,1{,}5]\to\sigma=\mathbf{0{,}9168}\)</span><span lang="en">\([1.0,1.5]\to\sigma=\mathbf{0.9168}\)</span></div></div>
+            <div class="var-block"><div class="var-symbol">\(-1.1\)</div><div class="var-desc"><strong><span lang="ru">негатив</span><span lang="en">negation</span></strong><br /><span lang="ru">\([1{,}0;\,-2{,}0]\to\sigma=\mathbf{0{,}2497}\)</span><span lang="en">\([1.0,{-2.0}]\to\sigma=\mathbf{0.2497}\)</span></div></div>
+            <div class="var-block"><div class="var-symbol">\(w,b\)</div><div class="var-desc"><strong><span lang="ru">голова</span><span lang="en">head</span></strong><br /><span lang="ru">\(w=[0{,}5;\,1{,}0],\ b=0{,}4\)</span><span lang="en">\(w=[0.5,1.0],\ b=0.4\)</span></div></div>
           </div>
           <p class="small muted center mt-2"><span lang="ru"><strong>Искусственный</strong> пример: судья <em>может</em> уловить взаимодействие слов (здесь &laquo;not&raquo;) и снизить оценку там, где разведчик бы его упустил. Дальше&nbsp;&mdash; что делают <em>реальные</em> модели.</span><span lang="en">A <strong>constructed</strong> example: the Judge <em>can</em> assign a low score to a term interaction (here the &ldquo;not&rdquo;) a Scout would miss. Next: what the <em>real</em> models do.</span></p>
   <div class="def-where formula-key" data-defines="w b sigma">
@@ -1171,7 +1201,7 @@
             <p class="divider-sub"><span lang="ru">До сих пор мы <em>пользовались</em> готовыми моделями. Откуда они берутся? Контрастная цель (InfoNCE), негативы&nbsp;&mdash; от случайных до двойников&nbsp;&mdash; и дистилляция Судьи в Разведчика. Числа&nbsp;&mdash; из реальных статей.</span><span lang="en">So far we have <em>used</em> trained models. Where do they come from? A contrastive objective (InfoNCE), negatives &mdash; from random to near-twins &mdash; and distilling a Judge into a Scout. The numbers are from real papers.</span></p>
           </div>
           <div class="viz-frame fig-fit" style="--fig-max:64cqh; --fig-w:60%;">
-            <img src="assets/img/L7/L7-10-the-forge.webp?v=1" alt="A forge and training ground where scout and judge figures are drilled and shaped — the training stage" />
+            <img src="assets/img/L7/L7-10-the-forge.webp?v=1" alt="Кузница, где Разведчика куют по форме: позитивный документ притягивается к раскалённому запросу, толпа негативов отгоняется прочь — контрастная цель закаляет клинок о то, с чем он НЕ должен совпасть." data-alt-en="A forge where a Scout is hammered into shape: the positive document pulled toward the glowing query, a crowd of negatives driven away — the contrastive objective tempering the blade against what it must NOT match." />
           </div>
           
         </section>
@@ -1313,7 +1343,7 @@
             <div class="def-term"><span lang="ru">Margin-MSE: ученик повторяет <em>отрыв</em> учителя</span><span lang="en">Margin-MSE: the student copies the teacher&rsquo;s <em>margin</em></span><span class="term-en">\(\mathrm{MSE}\big((s^{S}_{+}-s^{S}_{-}),\,(s^{T}_{+}-s^{T}_{-})\big)\)</span></div>
             <p class="def-where"><span lang="ru">где <b>s<sup>S</sup></b> = оценка ученика (би-энкодера), <b>s<sup>T</sup></b> = оценка учителя (кросс-энкодера), индексы <b><sup>+</sup></b> / <b><sup>&minus;</sup></b> = релевантный / нерелевантный документ, так что каждая скобка — это <b>отрыв</b> соответствующей модели, а <b>MSE</b> = среднеквадратичная ошибка между двумя отрывами.</span><span lang="en">where <b>s<sup>S</sup></b> = a student (bi-encoder) score, <b>s<sup>T</sup></b> = a teacher (cross-encoder) score, superscripts <b><sup>+</sup></b> / <b><sup>&minus;</sup></b> = the relevant / non-relevant document, so each parenthesis is that model&rsquo;s <b>margin</b>, and <b>MSE</b> = mean-squared error between the two margins.</span></p>
             <div class="def-body">
-              <p><span lang="ru">Сильный <strong>кросс-энкодер-учитель</strong> \(T\) оценивает пары; <strong>би-энкодер-ученик</strong> \(S\) подгоняет не сам балл, а <em>разницу</em> между релевантным и нерелевантным (убирает общий сдвиг, но сохраняет масштаб). Мягкие оценки учителя несут куда больше сигнала, чем бинарные метки.</span><span lang="en">A strong <strong>cross-encoder teacher</strong> \(T\) scores pairs; the <strong>bi-encoder student</strong> \(S\) matches not the raw score but the <em>margin</em> between a relevant and non-relevant doc (removes a shared offset, but preserves scale). The teacher&rsquo;s soft scores carry far more signal than binary labels.</span></p>
+              <p><span lang="ru">Сильный <strong>кросс-энкодер-учитель</strong> \(T\) оценивает пары; <strong>би-энкодер-ученик</strong> \(S\) подгоняет <em>разницу</em> оценок релевантного и нерелевантного документов (убирает общий сдвиг, но сохраняет масштаб). Мягкие оценки учителя несут куда больше сигнала, чем бинарные метки.</span><span lang="en">A strong <strong>cross-encoder teacher</strong> \(T\) scores pairs; the <strong>bi-encoder student</strong> \(S\) matches not the raw score but the <em>margin</em> between a relevant and non-relevant doc (removes a shared offset, but preserves scale). The teacher&rsquo;s soft scores carry far more signal than binary labels.</span></p>
               <p class="small muted"><span lang="ru">TAS-B использует Margin-MSE. ColBERTv2 и RocketQAv2 используют другой рецепт: KL по распределению оценок учителя. Дистилляция&nbsp;&mdash; это и есть «научить Разведчика думать как Судья».</span><span lang="en">TAS-B uses Margin-MSE. ColBERTv2 and RocketQAv2 use a different recipe: KL over the teacher&rsquo;s score distribution. Distillation is literally &ldquo;teach the Scout to think like the Judge&rdquo;.</span></p>
             </div>
           </div>
@@ -1337,7 +1367,7 @@
                 <li class="obj-item"><span class="obj-check" aria-hidden="true">2</span><span class="obj-text"><strong><span lang="ru">Контраст со слабым надзором, большой батч.</span><span lang="en">Weakly-supervised contrast, big batch.</span></strong> <span lang="ru">Сотни миллионов добытых пар (E5: ~270M, батч \(32\,768\)).</span><span lang="en">Hundreds of millions of mined pairs (E5: ~270M, batch \(32{,}768\)).</span></span></li>
                 <li class="obj-item"><span class="obj-check" aria-hidden="true">3</span><span class="obj-text"><strong><span lang="ru">Дообучение.</span><span lang="en">Supervised fine-tune.</span></strong> <span lang="ru">Размеченные данные + <em>добытые трудные негативы</em> + <em>дистилляция</em> кросс-энкодера.</span><span lang="en">Labeled data + <em>mined hard negatives</em> + cross-encoder <em>distillation</em>.</span></span></li>
               </ol>
-              <p class="small muted"><span lang="ru">E5 без обучения на размеченных данных (только предобучение) первым обошёл BM25 zero-shot на BEIR <em>без единой метки</em> (\(42{,}9\) против \(41{,}7\); это пул BEIR из статьи про E5 &mdash; иное усреднение, чем 0,43 в другом месте). Нет меток в домене? <strong>GPL</strong>: генерируем запросы + псевдометки кросс-энкодером &rarr; до \(+9{,}3\) nDCG.</span><span lang="en">The unsupervised (pretrain-only) E5 was the first model to beat BM25 zero-shot on BEIR <em>without any labeled data</em> (\(42.9\) vs \(41.7\); the E5 paper&rsquo;s own BEIR pool &mdash; a different averaging from the 0.43 used elsewhere). No in-domain labels? <strong>GPL</strong>: generate queries + cross-encoder pseudo-labels &rarr; up to \(+9.3\) nDCG.</span></p>
+              <p class="small muted"><span lang="ru">E5 без обучения на размеченных данных (только предобучение) первым обошёл BM25 zero-shot на BEIR <em>без единой метки</em> (\(42{,}9\) против \(41{,}7\); это пул BEIR из статьи про E5 &mdash; другой набор задач, чем в таблице 2 BEIR). Нет меток в домене? <strong>GPL</strong>: генерируем запросы + псевдометки кросс-энкодером &rarr; до \(+9{,}3\) nDCG.</span><span lang="en">The unsupervised (pretrain-only) E5 was the first model to beat BM25 zero-shot on BEIR <em>without any labeled data</em> (\(42.9\) vs \(41.7\); the E5 paper&rsquo;s own BEIR pool &mdash; a different set of tasks from BEIR Table 2). No in-domain labels? <strong>GPL</strong>: generate queries + cross-encoder pseudo-labels &rarr; up to \(+9.3\) nDCG.</span></p>
             </div>
           </div>
           
@@ -1372,7 +1402,7 @@
             <p class="divider-sub"><span lang="ru">Каскад&nbsp;&mdash; это <em>онлайн</em>. Но до первого запроса есть тяжёлая <strong>офлайн</strong>-стадия: подготовить данные, закодировать весь корпус и собрать ANN-индекс. Сделал один раз&nbsp;&mdash; окупается на каждом запросе.</span><span lang="en">The cascade is the <em>online</em> story. But before the first query there is a heavy <strong>offline</strong> stage: prepare the data, embed the whole corpus, and build the ANN index. Done once, it pays off on every query.</span></p>
           </div>
           <div class="viz-frame fig-fit" style="--fig-max:64cqh; --fig-w:60%;">
-            <img src="assets/img/L7/L7-11-the-archive.webp?v=1" alt="A vast pre-built archive of filed cards and shelves being assembled, no query present — the offline build-time stage" />
+            <img src="assets/img/L7/L7-11-the-archive.webp?v=1" alt="Огромный архив, готовящийся к открытию — отрывки вычищены, дедуплицированы, нарезаны на ровные полки и расширены вопросами, на которые отвечают — корпус MS MARCO приводится в порядок на этапе сборки, до прихода любого запроса." data-alt-en="A vast archive being readied before opening day — passages cleaned, deduplicated, chunked into uniform shelves and expanded with the questions they answer — the MS MARCO corpus groomed at build time, before any query arrives." />
           </div>
           
         </section>
@@ -1474,7 +1504,7 @@
             <p class="divider-sub"><span lang="ru">Не выбирай&nbsp;&mdash; <em>выстрой стадии</em>. Дёшево-и-широко сначала, дорого-и-узко потом. Это воронка из L1&nbsp;&mdash; теперь нейронная.</span><span lang="en">Don&rsquo;t choose&nbsp;&mdash; <em>stage</em> them. Cheap-and-wide first, dear-and-narrow last. The L1 funnel&nbsp;&mdash; now neural.</span></p>
           </div>
           <div class="viz-frame fig-fit" style="--fig-max:64cqh; --fig-w:60%;">
-            <img src="assets/img/L7/L7-06-hiring-funnel.webp?v=1" alt="A literal hiring funnel: a wide mouth crowded with many applicant-dots narrows through a middle band to a thin spout where a few face a judge's bench" />
+            <img src="assets/img/L7/L7-06-hiring-funnel.webp?v=1" alt="Воронка найма: широкий верх, где быстрые Разведчики отсеивают толпу кандидатов до короткого списка, сужается к нескольким вдумчивым собеседованиям Судей внизу — сначала дёшево-и-широко, в конце дорого-и-узко." data-alt-en="A hiring funnel: a wide top where fast Scouts screen a crowd of applicants down to a shortlist, narrowing to a few careful Judge interviews at the bottom — cheap-and-wide first, dear-and-narrow last." />
           </div>
           
         </section>
@@ -1590,13 +1620,13 @@
           <p class="small muted center mt-2"><span lang="ru">Реальный кросс-энкодер на тех же 8 документах L5 поднимает <strong>nDCG 0,6766 &rarr; 0,9558</strong>; на замороженном подмножестве открытого корпуса&nbsp;&mdash; реранк top-100, та же глубина, что в бюджете каскада,&nbsp;&mdash; <strong>MRR 0,4142 &rarr; 0,4963</strong>. Судьи окупают задержку, поднимая верные ответы.</span><span lang="en">The real cross-encoder on the same L5 8 documents lifts <strong>nDCG 0.6766 &rarr; 0.9558</strong>; on a frozen open-corpus subset&nbsp;&mdash; reranking the top-100, the same depth the cascade budget prices&nbsp;&mdash; <strong>MRR 0.4142 &rarr; 0.4963</strong>. The Judges earn their latency by moving right answers up.</span></p>
           
         </section>
-        <section class="slide" data-type="viz" data-screen-label="49 The recall floor">
+        <section class="slide" data-type="viz" data-screen-label="49 The recall ceiling">
           <div class="slide-header">
             <h2><span lang="ru">Потолок: чего не извлёк&nbsp;&mdash; того не переранжируешь</span><span lang="en">You can&rsquo;t rank what you didn&rsquo;t retrieve</span></h2>
-            <span class="slide-kicker"><span lang="ru">пайплайн \(\le\) recall@k ретривера (callback L5)</span><span lang="en">pipeline \(\le\) retriever recall@k (callback L5)</span></span>
+            <span class="slide-kicker"><span lang="ru">Итоговая полнота \(\le\) полнота кандидатов</span><span lang="en">Final recall \(\le\) candidate recall</span></span>
           </div>
           <div class="viz-frame">
-            <svg viewBox="0 0 1200 480" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%" role="img" aria-label="On the L5 8-document set, recall climbs with depth k: recall at 1 is 0, at 3 is 0.25, at 5 is 0.5, at 8 is 1.0 — deeper retrieval raises the ceiling the reranker can reach">
+            <svg viewBox="0 0 1200 480" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%" role="img" aria-label="On the L5 8-document set, recall climbs with depth k: recall at 1 is 0, at 3 is 0.25, at 5 is 0.5, at 8 is 1.0 — retrieving more relevant documents raises the upper bound on final recall">
               <g font-family="var(--font-sans)">
                 
                 <line x1="160" y1="60" x2="160" y2="380" stroke="var(--ink-3)" stroke-width="2"/>
@@ -1622,7 +1652,7 @@
               </g>
             </svg>
           </div>
-          <p class="viz-caption"><span lang="ru">Судья выбирает только из короткого списка Разведчиков. На наборе L5 полнота растёт с глубиной: \(0 \to 0{,}25 \to 0{,}5 \to 1{,}0\). Извлечёшь слишком мелко&nbsp;&mdash; и ограничишь полноту всего пайплайна. Сначала полнота, потом точность. Каскад с предыдущего разбора переранжирует весь top-8 (recall@8 = 1,0), то есть стоит у самого потолка&nbsp;&mdash; ограничение проявляется, когда на стадии извлечения найдены не все релевантные документы.</span><span lang="en">A Judge picks only from the Scouts&rsquo; shortlist. On the L5 set recall climbs with depth: \(0 \to 0.25 \to 0.5 \to 1.0\). Retrieve too shallow and you cap the whole pipeline. Recall first, precision second. The cascade from the earlier walkthrough reranks the full top-8 (recall@8 = 1.0), so it sits at the ceiling&nbsp;&mdash; the floor only bites when you retrieve shallower than full recall.</span></p>
+          <p class="viz-caption"><span lang="ru">Итоговая полнота не может превысить полноту набора кандидатов. В примере из L05 при увеличении глубины поиска полнота растёт от 0 до 1. Среди восьми кандидатов есть все четыре релевантных документа. Если показать только два результата, максимальная полнота равна 0,5.</span><span lang="en">Final recall cannot exceed candidate recall. On the L5 set, recall rises from 0 to 1 as retrieval depth increases. The eight candidates include all four relevant documents. If we show only two results, the highest possible recall is 0.5.</span></p>
           
         </section>
         <section class="slide" data-type="divider" data-screen-label="50 Divider · In a real product">
@@ -1632,7 +1662,7 @@
             <p class="divider-sub"><span lang="ru">Разведчики и Судьи&nbsp;&mdash; ядро. Вокруг них живёт продукт: приём → чанкование → эмбеддинг → индекс → <strong>извлечение → переранжирование</strong> → собрать контекст → <strong>LLM</strong> → ответ с цитатами. Это и есть RAG.</span><span lang="en">Scouts and Judges are the core. Around them lives a product: ingest → chunk → embed → index → <strong>retrieve → rerank</strong> → assemble context → <strong>LLM</strong> → an answer with citations. That is RAG.</span></p>
           </div>
           <div class="viz-frame fig-fit" style="--fig-max:64cqh; --fig-w:60%;">
-            <img src="assets/img/L7/L7-12-the-product.webp?v=1" alt="The scout-to-judge handoff feeding a single answer desk that hands a sourced answer to a user — the product" />
+            <img src="assets/img/L7/L7-12-the-product.webp?v=1" alt="Готовый продукт: разделённая мастерская, где половина времени сборки (приём, нарезка, эмбеддинг, индекс) работает один раз на медленных часах, а половина времени запроса (эмбеддинг, извлечение, переранжирование, генерация обоснованного ответа) — на каждый запрос на быстрых часах — полный поисково-дополненный конвейер." data-alt-en="The finished product: a split workshop where the build-time half (ingest, chunk, embed, index) runs once on a slow clock, and the query-time half (embed, retrieve, rerank, generate a grounded answer) runs per request on a fast clock — the full retrieval-augmented pipeline." />
           </div>
           
         </section>
@@ -1750,8 +1780,8 @@
             <div class="def-term"><span lang="ru">Reciprocal Rank Fusion</span><span lang="en">Reciprocal Rank Fusion</span><span class="term-en">\(\mathrm{RRF}(d) = \sum_{i}\dfrac{1}{k + \mathrm{rank}_i(d)},\; k=60\)</span></div>
             <p class="def-where"><span lang="ru">где <b>d</b> = документ, <b>i</b> = каждый входной список (BM25, плотный), <b>rank<sub>i</sub>(d)</b> = ранг <b>d</b> в списке <b>i</b> (1 = верх), <b>k</b> = сглаживающая константа (по традиции 60).</span><span lang="en">where <b>d</b> = a document, <b>i</b> = each input list (BM25, dense), <b>rank<sub>i</sub>(d)</b> = the rank of <b>d</b> in list <b>i</b> (1 = top), <b>k</b> = a smoothing constant (60 by convention).</span></p>
             <div class="def-body">
-              <p><span lang="ru">Плотный вектор ловит <em>смысл</em>; BM25 ловит <em>точные</em> и редкие термины (имена, коды, опечатки)&nbsp;&mdash; буквальность Лексического Гремлина здесь работает на тебя. Сложи их ранги (не баллы&nbsp;&mdash; шкалы несовместимы): RRF суммирует обратные ранги, \(k=60\). Это дефолтный гибрид в Elastic/OpenSearch/Qdrant&hellip;</span><span lang="en">A dense vector catches <em>meaning</em>; BM25 catches <em>exact</em> and rare terms (names, codes, typos) &mdash; here the Lexical Gremlin&rsquo;s literal-mindedness works for you. Fuse their ranks (not scores &mdash; incompatible scales): RRF sums reciprocal ranks with \(k=60\). It is the default hybrid in Elastic/OpenSearch/Qdrant&hellip;</span></p>
-              <p class="small muted"><span lang="ru">Зачем: zero-shot BM25 \(0{,}43\) часто бьёт одиночный плотный вектор \(0{,}23\) (DPR на BEIR, L3) &rarr; вместе надёжнее. Anthropic: контекстный гибрид срезал промахи поиска ~49%, а с реранкером ~67%.</span><span lang="en">Why: zero-shot BM25 \(0.43\) often beats a single dense vector \(0.23\) (DPR on BEIR, L3) &rarr; together they are more robust. Anthropic: contextual hybrid cut retrieval failures ~49%, and with a reranker ~67%.</span></p>
+              <p><span lang="ru">Плотный вектор ловит <em>смысл</em>; BM25 ловит <em>точные</em> и редкие термины (имена, коды, опечатки)&nbsp;&mdash; буквальность Лексического Гремлина здесь работает на тебя. Сложи их ранги (не оценки&nbsp;&mdash; шкалы несовместимы): RRF суммирует обратные ранги, \(k=60\). Это дефолтный гибрид в Elastic/OpenSearch/Qdrant&hellip;</span><span lang="en">A dense vector catches <em>meaning</em>; BM25 catches <em>exact</em> and rare terms (names, codes, typos) &mdash; here the Lexical Gremlin&rsquo;s literal-mindedness works for you. Fuse their ranks (not scores &mdash; incompatible scales): RRF sums reciprocal ranks with \(k=60\). It is the default hybrid in Elastic/OpenSearch/Qdrant&hellip;</span></p>
+              <p class="small muted"><span lang="ru">BEIR, таблица 2. Среднее nDCG@10 по 18 строкам без MS MARCO — 0,4234 у BM25 и 0,2371 у Multi-DPR. NQ входит в обучение Multi-DPR. У Anthropic контекстный гибрид сократил долю промахов на ~49%, с переранжированием — на ~67%.</span><span lang="en">For the 18 rows of BEIR Table 2 excluding MS MARCO, the unweighted mean nDCG@10 is 0.4234 for BM25 and 0.2371 for Multi-DPR. NQ is included and was used to train Multi-DPR. Anthropic reports ~49% fewer retrieval failures with contextual hybrid search and ~67% with reranking.</span></p>
             </div>
           </div>
   <div class="def-where formula-key" data-defines="RRF rank_i">
@@ -1778,7 +1808,7 @@
             </details>
           </div>
           <div class="viz-frame fig-fit" style="--fig-max:26cqh; --fig-w:30%;">
-            <img src="assets/img/L7/L7-07-depth-dial.webp?v=1" alt="A dial trading an hourglass for a magnifying glass: turning it deeper tips toward thoroughness but drags the latency hourglass down" />
+            <img src="assets/img/L7/L7-07-depth-dial.webp?v=1" alt="Регулятор с делениями глубины переранжирования k: поворот вверх подаёт Судьям больше кандидатов (больше вытащенных ответов), а растущий индикатор задержки отслеживает цену — нет положения, что глубоко и бесплатно одновременно." data-alt-en="A control dial marked with rerank depth k: turning it up feeds more candidates to the Judges (more recovered answers) while a rising latency gauge tracks the cost — there is no setting that is both deep and free." />
           </div>
   <div class="def-where formula-key" data-defines="k">
     <span>\(k\) — <span lang="ru">глубина выдачи</span><span lang="en">retrieval depth</span></span>
@@ -1788,16 +1818,16 @@
         <section class="slide" data-type="table" data-screen-label="55 Dense isn&#39;t a free lunch">
           <div class="slide-header">
             <h2><span lang="ru">Плотный поиск&nbsp;&mdash; не бесплатный обед</span><span lang="en">Dense isn&rsquo;t a free lunch</span></h2>
-            <span class="slide-kicker"><span lang="ru">zero-shot BM25 <em>бьёт</em> одновекторный плотный (callback L3 BEIR)</span><span lang="en">zero-shot BM25 <em>beats</em> single-vector dense (callback L3 BEIR)</span></span>
+            <span class="slide-kicker"><span lang="ru">Результат зависит от коллекции и обучения</span><span lang="en">Performance depends on the corpus and training</span></span>
           </div>
           <table class="cmp-table">
             <thead><tr><th></th><th>BM25</th><th><span lang="ru">плотный (один вектор)</span><span lang="en">single-vector dense</span></th><th>ColBERTv2</th></tr></thead>
             <tbody>
-              <tr><td><span lang="ru"><strong>BEIR</strong> zero-shot<br/>nDCG@10 (18 наборов; ColBERTv2&nbsp;&mdash; по своим 13)</span><span lang="en"><strong>BEIR</strong> zero-shot<br/>nDCG@10 (18 sets; ColBERTv2 over its own 13)</span></td><td class="cell-good">0.43</td><td>0.23 (DPR)</td><td>0.5</td></tr>
+              <tr><td><strong>BEIR</strong><br/>nDCG@10</td><td class="cell-good">0.4234</td><td>0.2371 (Multi-DPR)</td><td>0.5</td></tr>
               <tr><td><span lang="ru"><strong>MS MARCO</strong> in-domain<br/>MRR@10</span><span lang="en"><strong>MS MARCO</strong> in-domain<br/>MRR@10</span></td><td>0.187</td><td class="cell-good">0.33 <span lang="ru">(ANCE)</span><span lang="en">(ANCE)</span></td><td>&mdash;</td></tr>
             </tbody>
           </table>
-          <p class="small muted center mt-2"><span lang="ru">Вне домена (zero-shot) <strong>BM25 0,43 &gt; DPR 0,23</strong>&nbsp;&mdash; это оригинальный DPR, обученный на QA-наборах; MS MARCO-модели держатся лучше, но в среднем всё ещё ниже BM25. Позднее взаимодействие (ColBERTv2 0,5) возвращается. В домене плотный бьёт BM25 (0,33 &gt; 0,187; 0,33&nbsp;&mdash; ANCE в RocketQA, Table 2; в строках сравниваются разные модели). Один вектор забывает много &rarr; <strong>гибрид</strong> (L12).</span><span lang="en">Out-of-domain (zero-shot) <strong>BM25 0.43 &gt; DPR 0.23</strong> &mdash; that 0.23 is the original QA-trained DPR; MS MARCO-trained models hold up better yet still trail BM25 on average. Late interaction (ColBERTv2 0.5) climbs back. In-domain dense beats BM25 (0.33 &gt; 0.187; the 0.33 is ANCE in RocketQA Table 2; the two rows compare different models). One vector forgets too much &rarr; <strong>hybrid</strong> (L12).</span></p>
+          <p class="small muted center mt-2"><span lang="ru">BEIR, таблица 2. Среднее по 18 наборам без MS MARCO, с равными весами. NQ входит в обучение Multi-DPR. Для ColBERTv2 взяты другие 13 наборов. На MS MARCO 0,33 относится к ANCE (RocketQA, таблица 2). Сравниваем разные модели.</span><span lang="en">BEIR Table 2. Unweighted mean over 18 sets excluding MS MARCO, including NQ used in Multi-DPR training. ColBERTv2 uses its own 13 sets. MS MARCO reports 0.33 for ANCE (RocketQA Table 2). The two rows compare different models.</span></p>
           
         </section>
         <section class="slide" data-type="definition" data-screen-label="56 Production checklist">
@@ -1828,11 +1858,11 @@
             <h1 style="font-size:60px; line-height:1.07; margin-bottom:var(--sp-3);"><span lang="ru">Разведчики и Судьи&nbsp;&mdash; команда побеждает.<br />Но разведка всё ещё <em>линейна</em>.</span><span lang="en">Scouts and Judges&nbsp;&mdash; the team wins the day.<br />But the sweep is still <em>linear</em>.</span></h1>
             <p class="final-sub" style="margin-bottom:var(--sp-3); font-size:var(--fs-label);"><span lang="ru">Быстрый би-энкодер кормит точный кросс-энкодер&nbsp;&mdash; нейронный каскад: Серёга перестаёт искать одного героя и выставляет команду. Дальше: <strong>ANN</strong> делает разведку сублинейной (L13, джамп-гейты), <strong>ColBERT/hybrid</strong> учит разведчика читать документ глубже (L12). А когда корпус заговорит по-русски&nbsp;&mdash; <strong>морфология наносит ответный удар</strong> (L19).</span><span lang="en">A fast bi-encoder feeds an accurate cross-encoder &mdash; the neural cascade: S&eacute;r&eacute;ga stops looking for one hero and fields a team. Next: <strong>ANN</strong> makes the sweep sub-linear (L13, jump-gates), <strong>ColBERT/hybrid</strong> gives the Scout a richer read (L12). And when the corpus starts speaking Russian &mdash; <strong>morphology strikes back</strong> (L19).</span></p>
             <div class="viz-frame fig-fit" style="--fig-max:22cqh; --fig-w:36%; margin:0 auto var(--sp-3);">
-              <img src="assets/img/L7/L7-08-team-wins.webp?v=1" alt="Scouts handing a small shortlist to the judges at the bench, the team working as one, with a faint road toward jump-gates on the horizon" />
+              <img src="assets/img/L7/L7-08-team-wins.webp?v=1" alt="Разведчики передают короткий список судьям за скамьёй — команда работает как одно целое — а вдали еле заметная дорога ведёт к джамп-гейтам на горизонте." data-alt-en="Scouts handing a small shortlist to the Judges at the bench — the team working as one — with a faint road leading off toward jump-gates on the horizon." />
             </div>
             <div class="qr-block">
-              <div class="qr-canvas" data-qr="https://levshaazz.github.io/deep-learning-for-search-summer-2026/"></div>
-              <div class="qr-caption"><span lang="ru">Материалы лекции</span><span lang="en">Full lecture materials</span><span class="qr-url">levshaazz.github.io/deep-learning-for-search-summer-2026</span></div>
+              <div class="qr-canvas" aria-hidden="true" data-qr="https://levshaazz.github.io/deep-learning-for-search-summer-2026/"></div>
+              <div class="qr-caption"><span lang="ru">Материалы лекции</span><span lang="en">Full lecture materials</span><a class="qr-url" href="https://levshaazz.github.io/deep-learning-for-search-summer-2026/">levshaazz.github.io/deep-learning-for-search-summer-2026</a></div>
             </div>
           </div>
           

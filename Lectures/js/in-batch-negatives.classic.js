@@ -21,6 +21,7 @@
   function defineWidget({
     id,
     maxStep,
+    stepVariants = {},
     render,
     rootClass,
     exportName,
@@ -28,9 +29,12 @@
     bareRoot = false,
     scaffold = true
   }) {
-    const MAX = maxStep;
     const cls = rootClass || `${id}-root`;
     function mount(host, { data, labels = {}, ...rest } = {}) {
+      var _a, _b;
+      const variant = Object.hasOwn(stepVariants, labels.variant) ? stepVariants[labels.variant] : null;
+      const MAX = (_a = variant == null ? void 0 : variant.maxStep) != null ? _a : maxStep;
+      const captionPrefix = (_b = variant == null ? void 0 : variant.captionPrefix) != null ? _b : "s";
       if (bareRoot) {
         host.classList.add(cls);
       } else {
@@ -69,7 +73,8 @@
         host.innerHTML = "";
         update = render(ctx);
         if (active.alt && !host.querySelector('[role="img"]')) {
-          host.setAttribute("role", "img");
+          const interactive = host.querySelector('button, input, select, textarea, a[href], [tabindex="0"], table, [role="table"]');
+          host.setAttribute("role", interactive ? "group" : "img");
           host.setAttribute("aria-label", active.alt);
           ownsHostAlt = true;
         } else if (ownsHostAlt) {
@@ -86,9 +91,9 @@
       }
       paint();
       let step = -1;
-      function setStep(k) {
+      function setStep(k, { reset = false } = {}) {
         k = Math.max(0, Math.min(MAX, k | 0));
-        let same = k === step;
+        let same = k === step && !reset;
         step = k;
         host.dataset.step = String(k);
         if (!rendered()) {
@@ -101,7 +106,7 @@
         }
         if (typeof update === "function" && !same) update(k);
         if (scaffold) {
-          cap.textContent = active["s" + k] || "";
+          cap.textContent = active[captionPrefix + k] || "";
           counter.textContent = `${k} / ${MAX}`;
         }
       }
@@ -122,7 +127,7 @@
         cap.style.minHeight = "0px";
         let max = 0;
         for (const L of langs) for (let k = 0; k <= MAX; k++) {
-          cap.textContent = L && L["s" + k] || "";
+          cap.textContent = L && L[captionPrefix + k] || "";
           const h = cap.getBoundingClientRect().height;
           if (h > max) max = h;
         }
@@ -182,6 +187,7 @@
     exportName: "mountInBatchNegatives",
     maxStep: 3,
     render({ host, data, labels, el }) {
+      var _a, _b, _c, _d;
       const toy = data.toy || {};
       const Q = toy.queries || [];
       const D = toy.docs || [];
@@ -217,13 +223,15 @@
       const rowCy = (i) => gy + i * STEP + CELL / 2;
       layer("head", 0);
       add("head", el("text", { x: PAD, y: 18, class: "ibn-head" }, svg)).textContent = labels.gridHead || "one batch: query \xD7 document similarities";
+      const backgrounds = Array.from({ length: B }, () => []);
       D.forEach((_, j) => add("head", el("text", { x: colCx(j), y: gy - 9, class: "ibn-collbl", "text-anchor": "middle" }, svg)).textContent = "d" + j);
       Q.forEach((q, i) => add("head", el("text", { x: gx - 12, y: rowCy(i) + 4, class: "ibn-rowlbl", "text-anchor": "end" }, svg)).textContent = clampLbl("q" + i + "  " + q));
       layer("diag", 0);
       for (let i = 0; i < B; i++) {
         const x = gx + i * STEP, y = gy + i * STEP;
         const r = el("rect", { x, y, width: CELL, height: CELL, rx: 5, class: "ibn-cell ibn-pos" }, svg);
-        r.setAttribute("fill", heatPos(sims[i] && sims[i][i] || 0.8));
+        backgrounds[i][i] = heatPos((_b = (_a = sims[i]) == null ? void 0 : _a[i]) != null ? _b : 0.8);
+        r.setAttribute("fill", backgrounds[i][i]);
         add("diag", r);
       }
       layer("off", 1);
@@ -231,16 +239,18 @@
         if (i === j) continue;
         const x = gx + j * STEP, y = gy + i * STEP;
         const r = el("rect", { x, y, width: CELL, height: CELL, rx: 5, class: "ibn-cell ibn-neg" }, svg);
-        r.setAttribute("fill", heat(sims[i] && sims[i][j] || 0));
+        backgrounds[i][j] = heat((_d = (_c = sims[i]) == null ? void 0 : _c[j]) != null ? _d : 0);
+        r.setAttribute("fill", backgrounds[i][j]);
         add("off", r);
       }
       layer("vals", 1);
       for (let i = 0; i < B; i++) for (let j = 0; j < B; j++) {
         const v = sims[i] && sims[i][j];
         if (typeof v !== "number") continue;
-        const t = el("text", { x: colCx(j), y: rowCy(i) + 5, class: "ibn-cellval", "text-anchor": "middle" }, svg);
+        const t = el("text", { x: colCx(j), y: rowCy(i) + 5, class: "ibn-cellval wgt-cell-value", "text-anchor": "middle" }, svg);
         t.textContent = f2(v);
-        t.setAttribute("fill", i === j || v >= 0.5 ? "#fff" : "var(--ink, #14181F)");
+        if (i !== j) t.classList.add("ibn-neg-value");
+        t.style.setProperty("--cell-bg", backgrounds[i][j]);
         add("vals", t);
       }
       layer("mark", 2);

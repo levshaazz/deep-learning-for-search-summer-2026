@@ -21,6 +21,7 @@
   function defineWidget({
     id,
     maxStep,
+    stepVariants = {},
     render,
     rootClass,
     exportName,
@@ -28,9 +29,12 @@
     bareRoot = false,
     scaffold = true
   }) {
-    const MAX = maxStep;
     const cls = rootClass || `${id}-root`;
     function mount(host, { data, labels = {}, ...rest } = {}) {
+      var _a, _b;
+      const variant = Object.hasOwn(stepVariants, labels.variant) ? stepVariants[labels.variant] : null;
+      const MAX = (_a = variant == null ? void 0 : variant.maxStep) != null ? _a : maxStep;
+      const captionPrefix = (_b = variant == null ? void 0 : variant.captionPrefix) != null ? _b : "s";
       if (bareRoot) {
         host.classList.add(cls);
       } else {
@@ -69,7 +73,8 @@
         host.innerHTML = "";
         update = render(ctx);
         if (active.alt && !host.querySelector('[role="img"]')) {
-          host.setAttribute("role", "img");
+          const interactive = host.querySelector('button, input, select, textarea, a[href], [tabindex="0"], table, [role="table"]');
+          host.setAttribute("role", interactive ? "group" : "img");
           host.setAttribute("aria-label", active.alt);
           ownsHostAlt = true;
         } else if (ownsHostAlt) {
@@ -86,9 +91,9 @@
       }
       paint();
       let step = -1;
-      function setStep(k) {
+      function setStep(k, { reset = false } = {}) {
         k = Math.max(0, Math.min(MAX, k | 0));
-        let same = k === step;
+        let same = k === step && !reset;
         step = k;
         host.dataset.step = String(k);
         if (!rendered()) {
@@ -101,7 +106,7 @@
         }
         if (typeof update === "function" && !same) update(k);
         if (scaffold) {
-          cap.textContent = active["s" + k] || "";
+          cap.textContent = active[captionPrefix + k] || "";
           counter.textContent = `${k} / ${MAX}`;
         }
       }
@@ -122,7 +127,7 @@
         cap.style.minHeight = "0px";
         let max = 0;
         for (const L of langs) for (let k = 0; k <= MAX; k++) {
-          cap.textContent = L && L["s" + k] || "";
+          cap.textContent = L && L[captionPrefix + k] || "";
           const h = cap.getBoundingClientRect().height;
           if (h > max) max = h;
         }
@@ -181,7 +186,7 @@
       const tRaw = jump.trap[0], tHyde = jump.trap[1];
       const f2 = (x2) => x2.toFixed(2);
       const W = 560, H = 300, AX0 = 78, AX1 = 512, AXW = AX1 - AX0;
-      const rawY = 112, hydeY = 214;
+      const rawY = 112, hydeY = 188;
       const x = (c) => AX0 + Math.max(0, Math.min(1, c)) * AXW;
       const svg = el("svg", {
         viewBox: `0 0 ${W} ${H}`,
@@ -206,31 +211,32 @@
           add(name, el("line", { x1: x(c), y1: rowY - 5, x2: x(c), y2: rowY + 5, class: "hyde-tick" }, svg));
         }
         if (withEnds) {
-          txt(name, AX0, rowY + 22, "hyde-end", "start", labels.farLabel || "0 \xB7 far");
-          txt(name, AX1, rowY + 22, "hyde-end", "end", labels.nearLabel || "1 \xB7 identical");
+          txt(name, AX0, rowY - 64, "hyde-end", "start", labels.farLabel || "0 \xB7 orthogonal");
+          txt(name, AX1, rowY - 64, "hyde-end", "end", labels.nearLabel || "1 \xB7 same direction");
         }
       }
-      function marker(name, c, rowY, cls, label, above) {
+      function marker(name, c, rowY, cls, label, anchor = "middle") {
         add(name, el("circle", { cx: x(c), cy: rowY, r: 6, class: "hyde-dot " + cls }, svg));
-        const ly = above ? rowY - 12 : rowY + 26;
-        txt(name, x(c), ly, "hyde-mlbl " + cls, "middle", `${label} \xB7 ${f2(c)}`);
+        const offset = anchor === "end" ? 36 : anchor === "start" ? -36 : 0;
+        const ly = rowY === rawY ? rowY - 14 : rowY + 26;
+        txt(name, x(c) + offset, ly, "hyde-mlbl " + cls, anchor, `${label} \xB7 ${f2(c)}`);
       }
       layer("title", 0);
       txt("title", W / 2, 26, "hyde-title", "middle", labels.axisLabel || "cosine to the query");
       layer("rawAxis", 0);
       axis("rawAxis", rawY, true);
-      txt("rawAxis", AX0, rawY - 26, "hyde-row", "start", labels.rawRow || "raw query");
+      txt("rawAxis", AX0, rawY - 38, "hyde-row", "start", labels.rawRow || "raw query");
       layer("rawMark", 1);
-      marker("rawMark", gRaw, rawY, "hyde-gold", labels.goldLabel || "gold", true);
-      marker("rawMark", tRaw, rawY, "hyde-trap", labels.trapLabel || "trap", false);
+      marker("rawMark", gRaw, rawY, "hyde-gold", labels.goldLabel || "gold", "end");
+      marker("rawMark", tRaw, rawY, "hyde-trap", labels.trapLabel || "trap", "start");
       layer("hydeAxis", 2);
       axis("hydeAxis", hydeY, false);
-      txt("hydeAxis", AX0, hydeY - 26, "hyde-row", "start", labels.hydeRow || "HyDE pseudo-doc");
+      txt("hydeAxis", AX0, hydeY + 50, "hyde-row", "start", labels.hydeRow || "HyDE pseudo-doc");
       layer("draft", 2);
       txt("draft", W / 2, H - 10, "hyde-note", "middle", labels.draftNote || "");
       layer("hydeMark", 3);
-      marker("hydeMark", gHyde, hydeY, "hyde-gold", labels.goldLabel || "gold", true);
-      marker("hydeMark", tHyde, hydeY, "hyde-trap", labels.trapLabel || "trap", false);
+      marker("hydeMark", gHyde, hydeY, "hyde-gold", labels.goldLabel || "gold");
+      marker("hydeMark", tHyde, hydeY, "hyde-trap", labels.trapLabel || "trap");
       layer("jump", 3);
       const defs = el("defs", {}, svg);
       const mk = el("marker", {
@@ -255,7 +261,7 @@
         }, svg));
       }
       const jn = (labels.jumpNote || "gold {a} \u2192 {b}").replace("{a}", f2(gRaw)).replace("{b}", f2(gHyde));
-      txt("jump", W / 2, (rawY + hydeY) / 2 + 4, "hyde-jumpnote", "middle", jn);
+      txt("jump", W / 2, H - 36, "hyde-jumpnote", "middle", jn);
       return function update(k) {
         for (const name in layers) {
           const on = k >= layers[name].from;

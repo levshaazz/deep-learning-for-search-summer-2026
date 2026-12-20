@@ -21,6 +21,7 @@
   function defineWidget({
     id,
     maxStep,
+    stepVariants = {},
     render,
     rootClass,
     exportName,
@@ -28,9 +29,12 @@
     bareRoot = false,
     scaffold = true
   }) {
-    const MAX = maxStep;
     const cls = rootClass || `${id}-root`;
     function mount(host, { data, labels = {}, ...rest } = {}) {
+      var _a, _b;
+      const variant = Object.hasOwn(stepVariants, labels.variant) ? stepVariants[labels.variant] : null;
+      const MAX = (_a = variant == null ? void 0 : variant.maxStep) != null ? _a : maxStep;
+      const captionPrefix = (_b = variant == null ? void 0 : variant.captionPrefix) != null ? _b : "s";
       if (bareRoot) {
         host.classList.add(cls);
       } else {
@@ -69,7 +73,8 @@
         host.innerHTML = "";
         update = render(ctx);
         if (active.alt && !host.querySelector('[role="img"]')) {
-          host.setAttribute("role", "img");
+          const interactive = host.querySelector('button, input, select, textarea, a[href], [tabindex="0"], table, [role="table"]');
+          host.setAttribute("role", interactive ? "group" : "img");
           host.setAttribute("aria-label", active.alt);
           ownsHostAlt = true;
         } else if (ownsHostAlt) {
@@ -86,9 +91,9 @@
       }
       paint();
       let step = -1;
-      function setStep(k) {
+      function setStep(k, { reset = false } = {}) {
         k = Math.max(0, Math.min(MAX, k | 0));
-        let same = k === step;
+        let same = k === step && !reset;
         step = k;
         host.dataset.step = String(k);
         if (!rendered()) {
@@ -101,7 +106,7 @@
         }
         if (typeof update === "function" && !same) update(k);
         if (scaffold) {
-          cap.textContent = active["s" + k] || "";
+          cap.textContent = active[captionPrefix + k] || "";
           counter.textContent = `${k} / ${MAX}`;
         }
       }
@@ -122,7 +127,7 @@
         cap.style.minHeight = "0px";
         let max = 0;
         for (const L of langs) for (let k = 0; k <= MAX; k++) {
-          cap.textContent = L && L["s" + k] || "";
+          cap.textContent = L && L[captionPrefix + k] || "";
           const h = cap.getBoundingClientRect().height;
           if (h > max) max = h;
         }
@@ -238,12 +243,13 @@
       const ties = tieGroup(rows);
       const upset = upsetPair(rows);
       const table = document.createElement("div");
+      table.setAttribute("aria-label", "RRF");
       table.className = "rrf-table is-hidden";
       table.setAttribute("role", "table");
       const thead = document.createElement("div");
       thead.className = "rrf-trow rrf-thead";
       thead.setAttribute("role", "row");
-      thead.innerHTML = `<span class="rrf-th rrf-th-doc">${esc(labels.tblDoc || "Doc")}</span><span class="rrf-th rrf-th-rk" data-role="bm25">${esc(labels.headBm25 || "A")}</span><span class="rrf-th rrf-th-rk" data-role="cosine">${esc(labels.headCosine || "B")}</span><span class="rrf-th rrf-th-rrf">${esc(labels.tblRrf || "RRF")}</span>`;
+      thead.innerHTML = `<span role="columnheader" class="rrf-th rrf-th-doc">${esc(labels.tblDoc || "Doc")}</span><span role="columnheader" class="rrf-th rrf-th-rk" data-role="bm25">${esc(labels.headBm25 || "A")}</span><span role="columnheader" class="rrf-th rrf-th-rk" data-role="cosine">${esc(labels.headCosine || "B")}</span><span role="columnheader" class="rrf-th rrf-th-rrf">${esc(labels.tblRrf || "RRF")}</span>`;
       table.appendChild(thead);
       const fmt6 = (n) => typeof n === "number" ? n.toFixed(6) : "";
       rows.forEach((d) => {
@@ -254,7 +260,7 @@
         if (ties.has(d.id)) row.classList.add("is-tie");
         if (upset && d.id === upset.winner) row.classList.add("is-upset-win");
         if (upset && d.id === upset.loser) row.classList.add("is-upset-lose");
-        row.innerHTML = `<span class="rrf-td rrf-td-doc">${esc(d.id)}</span><span class="rrf-td rrf-td-rk" data-role="bm25">${d.rankBm25}</span><span class="rrf-td rrf-td-rk" data-role="cosine">${d.rankCosine}</span><span class="rrf-td rrf-td-rrf">${fmt6(d.rrf)}</span>`;
+        row.innerHTML = `<span role="rowheader" class="rrf-td rrf-td-doc">${esc(d.id)}</span><span role="cell" class="rrf-td rrf-td-rk" data-role="bm25">${d.rankBm25}</span><span role="cell" class="rrf-td rrf-td-rk" data-role="cosine">${d.rankCosine}</span><span role="cell" class="rrf-td rrf-td-rrf">${fmt6(d.rrf)}</span>`;
         table.appendChild(row);
       });
       const note = document.createElement("div");

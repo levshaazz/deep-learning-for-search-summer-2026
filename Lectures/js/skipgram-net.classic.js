@@ -21,6 +21,7 @@
   function defineWidget({
     id,
     maxStep,
+    stepVariants = {},
     render,
     rootClass,
     exportName,
@@ -28,9 +29,12 @@
     bareRoot = false,
     scaffold = true
   }) {
-    const MAX = maxStep;
     const cls = rootClass || `${id}-root`;
     function mount(host, { data, labels = {}, ...rest } = {}) {
+      var _a, _b;
+      const variant = Object.hasOwn(stepVariants, labels.variant) ? stepVariants[labels.variant] : null;
+      const MAX = (_a = variant == null ? void 0 : variant.maxStep) != null ? _a : maxStep;
+      const captionPrefix = (_b = variant == null ? void 0 : variant.captionPrefix) != null ? _b : "s";
       if (bareRoot) {
         host.classList.add(cls);
       } else {
@@ -69,7 +73,8 @@
         host.innerHTML = "";
         update = render(ctx);
         if (active.alt && !host.querySelector('[role="img"]')) {
-          host.setAttribute("role", "img");
+          const interactive = host.querySelector('button, input, select, textarea, a[href], [tabindex="0"], table, [role="table"]');
+          host.setAttribute("role", interactive ? "group" : "img");
           host.setAttribute("aria-label", active.alt);
           ownsHostAlt = true;
         } else if (ownsHostAlt) {
@@ -86,9 +91,9 @@
       }
       paint();
       let step = -1;
-      function setStep(k) {
+      function setStep(k, { reset = false } = {}) {
         k = Math.max(0, Math.min(MAX, k | 0));
-        let same = k === step;
+        let same = k === step && !reset;
         step = k;
         host.dataset.step = String(k);
         if (!rendered()) {
@@ -101,7 +106,7 @@
         }
         if (typeof update === "function" && !same) update(k);
         if (scaffold) {
-          cap.textContent = active["s" + k] || "";
+          cap.textContent = active[captionPrefix + k] || "";
           counter.textContent = `${k} / ${MAX}`;
         }
       }
@@ -122,7 +127,7 @@
         cap.style.minHeight = "0px";
         let max = 0;
         for (const L of langs) for (let k = 0; k <= MAX; k++) {
-          cap.textContent = L && L["s" + k] || "";
+          cap.textContent = L && L[captionPrefix + k] || "";
           const h = cap.getBoundingClientRect().height;
           if (h > max) max = h;
         }
@@ -326,29 +331,21 @@
       });
       layer("matrix", 1);
       colHead("matrix", wX + wW / 2, labels.wHead || "W \xB7 embedding matrix = lookup table");
-      const wCells = [];
+      function addWeight(layerName, x, y, width, cls, value) {
+        const bg = cellFill(value);
+        add(layerName, el("rect", { x, y, width, height: cell, rx: 3, class: cls, fill: bg }, svg));
+        const label = add(layerName, el("text", {
+          x: x + width / 2,
+          y: y + cell / 2 + 3.5,
+          class: "sg-wval wgt-cell-value",
+          "text-anchor": "middle"
+        }, svg));
+        label.style.setProperty("--cell-bg", bg);
+        label.textContent = num(value);
+      }
       W.forEach((row, i) => {
-        const isSel = i === centreIndex;
-        row.forEach((v, c) => {
-          const cx = wX + c * (wCell + gap);
-          const cy = rowY(i);
-          const rect = el("rect", {
-            x: cx,
-            y: cy,
-            width: wCell,
-            height: cell,
-            rx: 3,
-            class: `sg-wcell${isSel ? " sg-wcell-sel" : ""}`
-          }, svg);
-          rect.setAttribute("fill", cellFill(v));
-          add("matrix", rect);
-          add("matrix", el("text", {
-            x: cx + wCell / 2,
-            y: cy + cell / 2 + 3.5,
-            class: "sg-wval",
-            "text-anchor": "middle"
-          }, svg)).textContent = num(v);
-        });
+        const cls = i === centreIndex ? "sg-wcell sg-wcell-sel" : "sg-wcell";
+        row.forEach((v, c) => addWeight("matrix", wX + c * (wCell + gap), rowY(i), wCell, cls, v));
       });
       add("matrix", el("rect", {
         x: wX - 2,
@@ -384,15 +381,7 @@
       const hidTop0 = hidMidY - hidden.length / 2 * (cell + gap) + gap / 2;
       hidden.forEach((v, c) => {
         const cy = hidTop0 + c * (cell + gap);
-        const rect = el("rect", { x: hiddenX, y: cy, width: hiddenW, height: cell, rx: 3, class: "sg-hcell" }, svg);
-        rect.setAttribute("fill", cellFill(v));
-        add("hidden", rect);
-        add("hidden", el("text", {
-          x: hiddenX + hiddenW / 2,
-          y: cy + cell / 2 + 3.5,
-          class: "sg-wval",
-          "text-anchor": "middle"
-        }, svg)).textContent = num(v);
+        addWeight("hidden", hiddenX, cy, hiddenW, "sg-hcell", v);
       });
       function barColumn(name, from, to, vals, fmtFn, opts = {}) {
         layer(name, from, to);

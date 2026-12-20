@@ -21,6 +21,7 @@
   function defineWidget({
     id,
     maxStep,
+    stepVariants = {},
     render,
     rootClass,
     exportName,
@@ -28,9 +29,12 @@
     bareRoot = false,
     scaffold = true
   }) {
-    const MAX = maxStep;
     const cls = rootClass || `${id}-root`;
     function mount(host, { data, labels = {}, ...rest } = {}) {
+      var _a, _b;
+      const variant = Object.hasOwn(stepVariants, labels.variant) ? stepVariants[labels.variant] : null;
+      const MAX = (_a = variant == null ? void 0 : variant.maxStep) != null ? _a : maxStep;
+      const captionPrefix = (_b = variant == null ? void 0 : variant.captionPrefix) != null ? _b : "s";
       if (bareRoot) {
         host.classList.add(cls);
       } else {
@@ -69,7 +73,8 @@
         host.innerHTML = "";
         update = render(ctx);
         if (active.alt && !host.querySelector('[role="img"]')) {
-          host.setAttribute("role", "img");
+          const interactive = host.querySelector('button, input, select, textarea, a[href], [tabindex="0"], table, [role="table"]');
+          host.setAttribute("role", interactive ? "group" : "img");
           host.setAttribute("aria-label", active.alt);
           ownsHostAlt = true;
         } else if (ownsHostAlt) {
@@ -86,9 +91,9 @@
       }
       paint();
       let step = -1;
-      function setStep(k) {
+      function setStep(k, { reset = false } = {}) {
         k = Math.max(0, Math.min(MAX, k | 0));
-        let same = k === step;
+        let same = k === step && !reset;
         step = k;
         host.dataset.step = String(k);
         if (!rendered()) {
@@ -101,7 +106,7 @@
         }
         if (typeof update === "function" && !same) update(k);
         if (scaffold) {
-          cap.textContent = active["s" + k] || "";
+          cap.textContent = active[captionPrefix + k] || "";
           counter.textContent = `${k} / ${MAX}`;
         }
       }
@@ -122,7 +127,7 @@
         cap.style.minHeight = "0px";
         let max = 0;
         for (const L of langs) for (let k = 0; k <= MAX; k++) {
-          cap.textContent = L && L["s" + k] || "";
+          cap.textContent = L && L[captionPrefix + k] || "";
           const h = cap.getBoundingClientRect().height;
           if (h > max) max = h;
         }
@@ -173,7 +178,7 @@
   // widgets/_jev-math.js
   function decisionThreshold(mode, cost1, cost2) {
     if (!(cost1 > 0) || !(cost2 > 0) || !Number.isFinite(cost1 + cost2)) throw new Error("Costs must be finite and positive");
-    return mode === "context" ? 1 - cost2 / cost1 : cost1 / (cost1 + cost2);
+    return mode === "context" ? (cost1 - cost2) / cost1 : cost1 / (cost1 + cost2);
   }
   function decisionLosses(mode, p, cost1, cost2) {
     if (!Number.isFinite(p) || p < 0 || p > 1) throw new Error("Invalid probability");
@@ -278,6 +283,7 @@
       }
       function paint() {
         fp.caption.textContent = `${labels.cost1}: ${cost1}`;
+        fn.input.setAttribute("aria-label", mode === "context" ? labels.deferCost : labels.cost2);
         fn.caption.textContent = `${mode === "context" ? labels.deferCost : labels.cost2}: ${cost2}`;
         prob.caption.textContent = `${labels.probability}: ${number(p, labels, 2)}`;
         const cut = decisionThreshold(mode, cost1, cost2), loss = decisionLosses(mode, p, cost1, cost2);
@@ -307,11 +313,14 @@
         text(el, svg, width - right, 24, mode === "context" ? labels.defer : labels.drop, "jev-defer-label", "end");
       });
       html("p", { class: "jev-note", text: labels.boundary }, host);
+      if (labels.comparison && !host.closest(".slide")) html("p", { class: "jev-note", text: labels.comparison }, host);
       paint();
       return (k) => {
         mode = k === 2 ? "context" : "filter";
         cost1 = k === 0 ? data.costs.filter.falsePositive : data.costs.context.unsupported;
         cost2 = k === 2 ? data.costs.context.defer : data.costs.filter.falseNegative;
+        p = k === 0 ? 0.85 : 0.89;
+        prob.input.value = String(p);
         sync();
         paint();
       };

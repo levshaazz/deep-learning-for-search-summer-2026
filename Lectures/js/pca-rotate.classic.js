@@ -21,6 +21,7 @@
   function defineWidget({
     id,
     maxStep,
+    stepVariants = {},
     render,
     rootClass,
     exportName,
@@ -28,9 +29,12 @@
     bareRoot = false,
     scaffold = true
   }) {
-    const MAX = maxStep;
     const cls = rootClass || `${id}-root`;
     function mount(host, { data, labels = {}, ...rest } = {}) {
+      var _a, _b;
+      const variant = Object.hasOwn(stepVariants, labels.variant) ? stepVariants[labels.variant] : null;
+      const MAX = (_a = variant == null ? void 0 : variant.maxStep) != null ? _a : maxStep;
+      const captionPrefix = (_b = variant == null ? void 0 : variant.captionPrefix) != null ? _b : "s";
       if (bareRoot) {
         host.classList.add(cls);
       } else {
@@ -69,7 +73,8 @@
         host.innerHTML = "";
         update = render(ctx);
         if (active.alt && !host.querySelector('[role="img"]')) {
-          host.setAttribute("role", "img");
+          const interactive = host.querySelector('button, input, select, textarea, a[href], [tabindex="0"], table, [role="table"]');
+          host.setAttribute("role", interactive ? "group" : "img");
           host.setAttribute("aria-label", active.alt);
           ownsHostAlt = true;
         } else if (ownsHostAlt) {
@@ -86,9 +91,9 @@
       }
       paint();
       let step = -1;
-      function setStep(k) {
+      function setStep(k, { reset = false } = {}) {
         k = Math.max(0, Math.min(MAX, k | 0));
-        let same = k === step;
+        let same = k === step && !reset;
         step = k;
         host.dataset.step = String(k);
         if (!rendered()) {
@@ -101,7 +106,7 @@
         }
         if (typeof update === "function" && !same) update(k);
         if (scaffold) {
-          cap.textContent = active["s" + k] || "";
+          cap.textContent = active[captionPrefix + k] || "";
           counter.textContent = `${k} / ${MAX}`;
         }
       }
@@ -122,7 +127,7 @@
         cap.style.minHeight = "0px";
         let max = 0;
         for (const L of langs) for (let k = 0; k <= MAX; k++) {
-          cap.textContent = L && L["s" + k] || "";
+          cap.textContent = L && L[captionPrefix + k] || "";
           const h = cap.getBoundingClientRect().height;
           if (h > max) max = h;
         }
@@ -281,6 +286,7 @@
   }
 
   // widgets/pca-rotate/logic.js
+  var PC_INK = ["var(--accent-ink, #1B4FA0)", "var(--c-violet-ink, #604187)", "var(--ink-2, #3D434E)"];
   var PC_COLOR = ["var(--accent, #2A6FDB)", "var(--c-violet, #7D5BA6)", "var(--ink-4, #9CA3AF)"];
   var mountPcaRotate = defineWidget({
     id: "pca-rotate",
@@ -362,14 +368,14 @@
       const axisEls = [0, 1, 2].map((i) => {
         const g = el("g", {}, svg);
         const line = el("line", { class: "pcr-axis", stroke: PC_COLOR[i], "stroke-width": i === 2 ? 1.6 : 2.6 }, g);
-        const lbl = el("text", { class: "pcr-axislbl", fill: PC_COLOR[i] }, g);
+        const lbl = el("text", { class: "pcr-axislbl", fill: PC_INK[i] }, g);
         lbl.textContent = `PC${i + 1}`;
         add("axes", g);
         return { line, lbl };
       });
       layer("varlabels", 3, 3);
       const varEls = [0, 1, 2].map((i) => {
-        const t = add("varlabels", el("text", { class: "pcr-varlbl", fill: PC_COLOR[i] }, svg));
+        const t = add("varlabels", el("text", { class: "pcr-varlbl", fill: PC_INK[i] }, svg));
         if (typeof evPct[i] === "number") t.textContent = `PC${i + 1}: ${evPct[i].toFixed(2)}%`;
         return t;
       });

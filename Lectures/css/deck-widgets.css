@@ -44,6 +44,16 @@
   border: var(--hairline, 1.5px) solid var(--rule, #ddd);
   border-radius: var(--r-md, 14px);
 }
+/* The number and its cell share the same mixed background. CSS resolves
+   theme changes even in a paused slide. On older engines, retain an opaque
+   backdrop along the glyph edges, independent of the heatmap colour. */
+.wgt-cell-value { fill: var(--ink, #14181F); }
+@supports (fill: contrast-color(white)) {
+  .wgt-cell-value { fill: contrast-color(var(--cell-bg)); }
+}
+@supports not (fill: contrast-color(white)) {
+  .wgt-cell-value { paint-order: stroke; stroke: var(--bg-card, #fff); stroke-width: 3px; stroke-linejoin: round; }
+}
 .wgt-fade .is-hidden { opacity: 0; }
 .wgt-fade :not(.is-hidden) { transition: opacity var(--dur, 220ms) var(--ease, ease); }
 
@@ -71,7 +81,7 @@
 .jev-act-line { stroke:var(--accent); stroke-width:3; }
 .jev-defer-line { stroke:var(--warm, #a15f30); stroke-width:3; }
 .jev-chart .jev-act-label { fill:var(--accent); }
-.jev-chart .jev-defer-label { fill:var(--warm, #a15f30); }
+.jev-chart .jev-defer-label { fill:var(--warm-ink-strong, #89380F); }
 @media (max-width:480px) { .jev-field { flex-basis:100%; } }
 
 /* ── NCD family: the axis/cost LEDGER + the step-enter motion ────────────────────────────────
@@ -149,7 +159,7 @@
   transition: fill var(--dur, 220ms) var(--ease), stroke var(--dur, 220ms) var(--ease); }
 .cmap-stop.is-lit .cmap-node { fill: var(--accent, #2A6FDB); stroke: var(--accent, #2A6FDB); }
 .cmap-num { font: 700 22px var(--font-serif, Georgia, serif); fill: var(--ink-3, #6B7280); }
-.cmap-stop.is-lit .cmap-num { fill: #fff; }
+.cmap-stop.is-lit .cmap-num { fill: var(--bg-card, #fff); }
 .cmap-leg { font: 700 14px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); text-transform: uppercase; letter-spacing: 1px; }
 .cmap-stop.is-lit .cmap-leg { fill: var(--accent-ink, #1B4FA0); }
 .cmap-terr { font: 600 14px var(--font-serif, Georgia, serif); fill: var(--ink, #14181F); }
@@ -161,11 +171,13 @@
 /* Shared responsive primitives are in widgets/_base.css. */
 [data-widget="ranking-vs-calibration"] input:disabled { opacity:.45; }
 
+.jev-root .jev-field:has(select) { flex-basis: 15rem; }
+.jev-root .jev-field select { box-sizing: border-box; }
 /* Shared responsive primitives are in widgets/_base.css. */
 [data-widget="decision-cost"] svg[role="img"] { isolation:isolate; }
 
 /* biencoder — themed via tokens (light + dark). One SVG: two encoder towers → vectors → a shared
-   unit circle where the angle between the two vectors is the cosine score; then the doc vector cached
+   unit circle where the cosine of the angle between the vectors gives the score; then the doc vector cached
    offline. Category colour is carried by shape stroke/fill and by TEXT FILL ONLY (never a text
    stroke — that would double-paint). The SVG scales to 100% width so it never overflows the column. */
 .bi-svg { width: 100%; height: auto; display: block; }
@@ -174,7 +186,9 @@
 .bi-tower { stroke-width: 1.5; }
 .bi-tower-q { fill: var(--accent, #2A6FDB); stroke: var(--accent-ink, #1B4FA0); }
 .bi-tower-d { fill: var(--warm, #E8743B); stroke: var(--warm-ink, #B4521F); }
-.bi-towerlbl { font: 700 12px var(--font-sans, sans-serif); fill: #fff; }
+.bi-towerlbl { font: 700 12px var(--font-sans, sans-serif); fill: var(--bg-card, #fff); }
+.bi-tower-d + .bi-towerlbl { fill: var(--ink, #14181F); }
+:root[data-theme="dark"] .bi-svg:not(.bi-cached) .bi-tower-d + .bi-towerlbl { fill: var(--bg-card, #201C15); }
 .bi-input { font: italic 600 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
 
 /* the emitted vector chips */
@@ -238,10 +252,10 @@
 .ce-tok-q   { fill: var(--accent-soft, #DCE8F8); stroke: var(--accent, #2A6FDB); }
 .ce-tok-d   { fill: var(--warm-soft, #FBE6D8); stroke: var(--warm, #E8743B); }
 .ce-tok-txt { font: 700 13px var(--font-mono, monospace); }
-.ce-tok-txt-cls { fill: #fff; }
-.ce-tok-txt-sep { fill: var(--ink-3, #6B7280); }
+.ce-tok-txt-cls { fill: var(--bg-card, #fff); }
+.ce-tok-txt-sep { fill: var(--ink-2, #3D434E); }
 .ce-tok-txt-q   { fill: var(--accent-ink, #1B4FA0); }
-.ce-tok-txt-d   { fill: var(--warm-ink, #B4521F); }
+.ce-tok-txt-d   { fill: var(--warm-ink-strong, #89380F); }
 
 /* cross-attention arcs — faint blue for every link, bold warm for each query token's strongest link */
 .ce-link { stroke: var(--accent, #2A6FDB); }
@@ -309,7 +323,14 @@
 .ibn-cell { stroke: var(--rule, #DDD7C7); stroke-width: 1; }
 .ibn-cellval { font: 700 13px var(--font-mono, monospace); }
 /* once the positives are marked, the negatives recede so the diagonal reads as the target */
-.ibn-svg.ibn-marked .ibn-neg { opacity: 0.55; }
+/* Dim the background, never its number. Both use the same composite. */
+.ibn-marked .ibn-neg, .ibn-marked .ibn-neg-value { --negative-weight: 55%; }
+.ibn-marked .ibn-neg { opacity: var(--negative-weight); }
+@supports (fill: contrast-color(white)) {
+  .ibn-marked .ibn-neg-value {
+    fill: contrast-color(color-mix(in srgb, var(--cell-bg) var(--negative-weight), var(--bg-card, #fff)));
+  }
+}
 .ibn-ring { stroke: var(--warm, #E8743B); stroke-width: 2.5; }
 
 /* legend */
@@ -394,7 +415,7 @@
 
 /* the rowMax column — warm, echoing the picked maxima */
 .cm-maxcell { fill: var(--warm-soft, #FBE6D8); stroke: var(--warm, #E8743B); stroke-width: 1.5; }
-.cm-maxval { font: 800 16px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
+.cm-maxval { font: 800 16px var(--font-mono, monospace); fill: var(--warm-ink-strong, #89380F); }
 
 /* the MaxSim sum readout */
 .cm-sumbox { fill: var(--bg-card, #fff); stroke: var(--rule-strong, #B8B19E); stroke-width: 1.5; }
@@ -442,7 +463,8 @@
 .hf-head-sparse { fill: var(--accent, #2A6FDB); }
 .hf-head-dense  { fill: var(--warm, #E8743B); }
 .hf-head-fused  { fill: var(--c-violet, #7D5BA6); }
-.hf-headtxt { font: 700 16px var(--font-sans, sans-serif); fill: #fff; }
+.hf-headtxt { font: 700 16px var(--font-sans, sans-serif); fill: var(--bg-card, #fff); }
+:root:not([data-theme="dark"]) .hf-head-dense + .hf-headtxt { fill: var(--ink, #14181F); }
 
 /* doc chips — neutral card; the lit chip (consensus winner) gets a bold coloured ring */
 .hf-chip { fill: var(--bg-card, #fff); stroke: var(--rule, #DDD7C7); stroke-width: 1.5; }
@@ -767,7 +789,7 @@
 
 .ck-recall { font: 700 12px var(--font-mono, monospace); }
 .ck-recall.is-ok { fill: var(--c-green-ink, #1F6B40); }
-.ck-recall.is-bad { fill: var(--c-red, #D7522C); }
+.ck-recall.is-bad { fill: var(--c-red-ink, #A23214); }
 
 .ck-formula { font: 700 14px var(--font-mono, monospace); fill: var(--ink, #14181F); }
 
@@ -785,7 +807,7 @@
 .qr-rowbox { fill: var(--bg-inset, #EBE7DA); stroke: var(--rule, #D6D0C0); stroke-width: 1; }
 .qr-rowbox.is-true.is-in { fill: var(--c-green-soft, #DDEDDF); stroke: var(--c-green, #3A8A5C); stroke-width: 2.5; }
 .qr-rowbox.is-true.is-out { fill: var(--c-red-soft, #FBE3D8); stroke: var(--c-red, #D7522C); stroke-width: 2.5; }
-.qr-rank { font: 700 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
+.qr-rank { font: 700 11px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 .qr-id { font: 12px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 .qr-rank.is-true, .qr-id.is-true { fill: var(--ink, #14181F); font-weight: 700; }
 
@@ -875,7 +897,7 @@
 
 /* the query pill (top) — QUERY-MARKER CANON: warm chip, same reading as rag-pipeline's query pill */
 .sr-query { fill: var(--warm-soft, #FBE6D8); stroke: var(--warm, #E8743B); stroke-width: 1.5; }
-.sr-querytxt { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
+.sr-querytxt { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink-strong, #89380F); }
 
 /* template rows */
 .sr-tmpl { font: 700 13px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
@@ -903,7 +925,7 @@
 
 /* rag-control-flow — directed decision graph (boxes + diamonds + labelled arrows) for CRAG + self-RAG.
    Themed via role tokens (light + dark). Scales to 100% width. accent = the entry/retrieve node;
-   warm/judge = a decision (diamond / grader); GREEN = ONLY the good/selected path (correct branch +
+   warm outlines mark decisions, amber marks ambiguity; GREEN = ONLY the good/selected path (correct branch +
    grounded answer); red = the discard/fallback (wrong) branch. */
 .rcf-svg { width: 100%; height: auto; display: block; }
 
@@ -914,14 +936,14 @@
 .rcf-box { fill: var(--bg-inset, #EBE7DA); stroke: var(--rule-strong, #B8B19E); stroke-width: 1.5; }
 .rcf-box.rcf-accent { fill: var(--accent-soft, #DCE8F8); stroke: var(--accent, #2A6FDB); }
 .rcf-box.rcf-good   { fill: var(--c-green-soft, #DDEDDF); stroke: var(--c-green, #3A8A5C); stroke-width: 2; }
-.rcf-box.rcf-warm   { fill: var(--warm-soft, #FBE6D8); stroke: var(--warm, #E8743B); }
+.rcf-box.rcf-warm   { fill: var(--c-amber-soft, #F8ECCB); stroke: var(--c-amber, #E0A82E); stroke-width: 2; }
 .rcf-box.rcf-bad    { fill: var(--c-red-soft, #FBE3D8); stroke: var(--c-red, #D7522C); stroke-width: 2; }
 .rcf-boxtxt { font: 700 11px var(--font-sans, sans-serif); fill: var(--ink, #14181F); }
 
 /* decision diamonds (graders + reflection tokens) */
 .rcf-diamond { fill: var(--bg-card, #fff); stroke: var(--rule-strong, #B8B19E); stroke-width: 1.5; }
-.rcf-diamond.rcf-judge { fill: var(--warm-soft, #FBE6D8); stroke: var(--warm, #E8743B); stroke-width: 2; }
-.rcf-diatxt { font: 700 11px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
+.rcf-diamond.rcf-judge { stroke: var(--warm, #E8743B); stroke-width: 2; }
+.rcf-diatxt { font: 700 11px var(--font-mono, monospace); fill: var(--warm-ink-strong, #89380F); }
 
 /* arrows + edge labels */
 .rcf-arrow { stroke: var(--ink-3, #6B7280); stroke-width: 2; }
@@ -931,8 +953,8 @@
 .rcf-edgelbl { font: 600 11px var(--font-mono, monospace); fill: var(--ink-2, #3D434E);
   paint-order: stroke; stroke: var(--bg-card, #fff); stroke-width: 3px; stroke-linejoin: round; }
 .rcf-edgelbl.rcf-edge-good { fill: var(--c-green-ink, #1F6B40); }
-.rcf-edgelbl.rcf-edge-warm { fill: var(--warm-ink, #B4521F); }
-.rcf-edgelbl.rcf-edge-bad  { fill: var(--c-red, #D7522C); }
+.rcf-edgelbl.rcf-edge-warm { fill: var(--c-amber-ink, #8A5A00); }
+.rcf-edgelbl.rcf-edge-bad  { fill: var(--c-red-ink, #A23214); }
 
 /* ragas-metrics — a RAGAS scorecard (claim list + four 0..1 gauges). Themed via role tokens
    (light + dark). Scales to 100% width. GREEN marks ONLY a supported claim / a high gauge;
@@ -942,11 +964,11 @@
 .rg-qhead { font: 700 12px var(--font-sans, sans-serif); fill: var(--ink, #14181F); }
 
 /* answer claims (✓ supported / ✗ hallucinated); dim to neutral until faithfulness (step 1) lights them */
-.rg-claim .rg-mark { font: 700 13px var(--font-sans, sans-serif); fill: var(--ink-3, #6B7280); }
+.rg-claim .rg-mark { font: 700 13px var(--font-sans, sans-serif); fill: var(--ink-2, #3D434E); }
 .rg-claim .rg-claimtxt { font: 12px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
-.rg-claim.is-lit.is-ok .rg-mark { fill: var(--c-green, #3A8A5C); }
-.rg-claim.is-lit.is-bad .rg-mark { fill: var(--c-red, #D7522C); }
-.rg-claim.is-lit.is-bad .rg-claimtxt { fill: var(--c-red, #D7522C); }
+.rg-claim.is-lit.is-ok .rg-mark { fill: var(--c-green-ink, #1F6B40); }
+.rg-claim.is-lit.is-bad .rg-mark { fill: var(--c-red-ink, #A23214); }
+.rg-claim.is-lit.is-bad .rg-claimtxt { fill: var(--c-red-ink, #A23214); }
 
 /* metric gauges */
 .rg-gauge .rg-mname { font: 700 12px var(--font-sans, sans-serif); fill: var(--ink, #14181F); }
@@ -982,7 +1004,7 @@
 .lj-chipval { font: 700 12px var(--font-mono, monospace); fill: var(--ink, #14181F); }
 
 /* Panel 3 · pairwise verdict */
-.lj-verdicttxt { font: 700 13px var(--font-sans, sans-serif); fill: var(--c-green, #3A8A5C); }
+.lj-verdicttxt { font: 700 13px var(--font-sans, sans-serif); fill: var(--c-green-ink, #1F6B40); }
 .lj-tick { font: 700 15px var(--font-sans, sans-serif); fill: var(--c-green, #3A8A5C); }
 
 /* Panel 3 · Goodhart columns */
@@ -994,7 +1016,7 @@
 .lj-fill.is-gamed { fill: var(--ink-3, #6B7280); }
 .lj-fill.is-gamed.is-win { fill: var(--c-red, #D7522C); }
 .lj-ghwin { font: 700 11px var(--font-sans, sans-serif); fill: var(--ink-2, #3D434E); }
-.lj-ghwin.is-flip { fill: var(--c-red, #D7522C); }
+.lj-ghwin.is-flip { fill: var(--c-red-ink, #A23214); }
 
 /* agentic-loop — a ReAct loop (Thought / Action / Observation lanes) over a 2-hop question, with a
    recall@1 readout that climbs 0 → 1, a finish[answer] chip, a real-run badge, and the Self-RAG /
@@ -1023,12 +1045,12 @@
 /* finish[answer] chip — solved / green */
 .al-finishlbl { font: 700 11px var(--font-sans, sans-serif); fill: var(--ink-2, #3D434E); }
 .al-ansbox { fill: var(--c-green-soft, #DDEDDF); stroke: var(--c-green, #3A8A5C); stroke-width: 1.5; }
-.al-anstxt { font: 700 12px var(--font-mono, monospace); fill: var(--c-green, #3A8A5C); }
+.al-anstxt { font: 700 12px var(--font-mono, monospace); fill: var(--c-green-ink, #1F6B40); }
 
 /* real-run badge — META (not the answer) → accent-blue, NOT green, so it never shares a fill with the
    green solved-answer chip (al-ansbox). Green stays reserved for the solved answer + the 'found' tick. */
 .al-badgebox { fill: var(--accent-soft, #DCE8F8); stroke: var(--accent, #2A6FDB); stroke-width: 1; }
-.al-badgemark { font: 800 13px var(--font-sans, sans-serif); fill: var(--accent, #2A6FDB); }
+.al-badgemark { font: 800 13px var(--font-sans, sans-serif); fill: var(--accent-ink, #1B4FA0); }
 .al-badgetxt { font: 700 12px var(--font-mono, monospace); fill: var(--ink, #14181F); }
 /* the 'found ✓' tick on the Observation lane — revealed only when recall hits 1 (step 2). */
 .al-found { font: 700 16px var(--font-sans, sans-serif); fill: var(--c-green, #3A8A5C); }
@@ -1036,14 +1058,14 @@
 /* Self-RAG reflection tokens + CRAG grades — compact chips (structured cousins of free-form ReAct) */
 .al-chiphdr { font: 700 10px var(--font-sans, sans-serif); fill: var(--ink-3, #6B7280); text-transform: uppercase; letter-spacing: 0.04em; }
 .al-chipbox { fill: var(--accent-soft, #DCE8F8); stroke: var(--accent, #2A6FDB); stroke-width: 1; }
-.al-chiptxt { font: 700 11px var(--font-mono, monospace); fill: var(--accent, #2A6FDB); }
+.al-chiptxt { font: 700 11px var(--font-mono, monospace); fill: var(--accent-ink, #1B4FA0); }
 /* CRAG grade semantics: only 'correct' is green; 'ambiguous' is the warm accent; 'wrong' is neutral-inset */
 .al-grade-correct .al-chipbox { fill: var(--c-green-soft, #DDEDDF); stroke: var(--c-green, #3A8A5C); }
-.al-grade-correct .al-chiptxt { fill: var(--c-green, #3A8A5C); }
+.al-grade-correct .al-chiptxt { fill: var(--c-green-ink, #1F6B40); }
 .al-grade-ambiguous .al-chipbox { fill: var(--warm-soft, #FBE6D8); stroke: var(--warm, #E8743B); }
-.al-grade-ambiguous .al-chiptxt { fill: var(--warm, #E8743B); }
+.al-grade-ambiguous .al-chiptxt { fill: var(--warm-ink-strong, #89380F); }
 .al-grade-wrong .al-chipbox { fill: var(--bg-inset, #EBE7DA); stroke: var(--rule, #D6D0C0); }
-.al-grade-wrong .al-chiptxt { fill: var(--ink-3, #6B7280); }
+.al-grade-wrong .al-chiptxt { fill: var(--ink-2, #3D434E); }
 
 /* graphrag — a small entity graph for the L12 multi-hop / GraphRAG beat (3 doc cards + 5 linked
    entity nodes + the 2-hop path). Themed via role tokens (light + dark). Scales to 100% width.
@@ -1065,49 +1087,49 @@
 /* ── source documents (small cards) ── */
 .gr-doc-box { fill: var(--bg-card, #fff); stroke: var(--rule, #D6D0C0); stroke-width: 1; }
 .gr-doc-id { font: 700 11px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
-.gr-doc-txt { font: 12px var(--font-sans, sans-serif); fill: var(--ink-3, #6B7280); }
-.gr-doc-tag { font: 700 12px var(--font-sans, sans-serif); fill: var(--c-red, #D7522C); }
+.gr-doc-txt { font: 12px var(--font-sans, sans-serif); fill: var(--ink-2, #3D434E); }
+.gr-doc-tag { font: 700 12px var(--font-sans, sans-serif); fill: var(--c-red-ink, #A23214); }
 /* the single-hop pick: the chosen doc goes red (named the founder, no field); the rest dim */
 .gr-doc.is-picked-bad .gr-doc-box { fill: var(--c-red-soft, #FBE3D8); stroke: var(--c-red, #D7522C); stroke-width: 1.5; }
-.gr-doc.is-picked-bad .gr-doc-id { fill: var(--c-red, #D7522C); }
-.gr-doc.is-dim { opacity: 0.42; }
+.gr-doc.is-picked-bad .gr-doc-id { fill: var(--c-red-ink, #A23214); }
+.gr-doc.is-dim .gr-doc-box { opacity: 0.42; }
 
 /* ── entity graph: edges ── */
 .gr-edge-line { stroke: var(--rule, #D6D0C0); stroke-width: 1.5; fill: none; }
 .gr-edge-lbl {
-  font: 12px var(--font-mono, monospace); fill: var(--ink-3, #6B7280);
+  font: 12px var(--font-mono, monospace); fill: var(--ink-2, #3D434E);
   paint-order: stroke; stroke: var(--bg-card, #fff); stroke-width: 3px; stroke-linejoin: round;
 }
 /* the graph stays faint until step 2 forms it, then edges read at full weight */
-.gr-edge { opacity: 0.25; }
-.gr-graph-on .gr-edge { opacity: 1; }
+.gr-edge-line { opacity: 0.25; }
+.gr-graph-on .gr-edge-line { opacity: 1; }
 .gr-graph-on .gr-edge-line { stroke: var(--rule-strong, #B8B19E); }
 /* the traversed 2-hop path goes green (the only green on edges) */
 .gr-edge.is-win .gr-edge-line { stroke: var(--c-green, #3A8A5C); stroke-width: 2.5; marker-end: url(#gr-ar-win); }
-.gr-edge.is-win .gr-edge-lbl { fill: var(--c-green, #3A8A5C); font-weight: 700; }
+.gr-edge.is-win .gr-edge-lbl { fill: var(--c-green-ink, #1F6B40); font-weight: 700; }
 
 /* ── entity graph: nodes ── */
 .gr-node-box { fill: var(--bg-card, #fff); stroke: var(--rule-strong, #B8B19E); stroke-width: 1.5; }
 .gr-node-txt { font: 600 12px var(--font-sans, sans-serif); fill: var(--ink, #14181F); }
-.gr-node { opacity: 0.45; }
-.gr-graph-on .gr-node { opacity: 1; }
+.gr-node-box { opacity: 0.45; }
+.gr-graph-on .gr-node-box { opacity: 1; }
 /* the answer node is outlined (still neutral) until the traversal lights it green */
 .gr-node.is-answer .gr-node-box { stroke-dasharray: 4 3; }
 .gr-node.is-on-path .gr-node-box { stroke: var(--c-green, #3A8A5C); stroke-width: 2; }
 .gr-node.is-answer-lit .gr-node-box { fill: var(--c-green-soft, #DDEDDF); stroke: var(--c-green, #3A8A5C); stroke-width: 2.5; stroke-dasharray: none; }
-.gr-node.is-answer-lit .gr-node-txt { fill: var(--c-green, #3A8A5C); font-weight: 700; }
+.gr-node.is-answer-lit .gr-node-txt { fill: var(--c-green-ink, #1F6B40); font-weight: 700; }
 
 /* ── recall readouts ── */
-.gr-rec-bad { font: 700 14px var(--font-sans, sans-serif); fill: var(--c-red, #D7522C); }
-.gr-rec-bad-txt { font: 700 12px var(--font-mono, monospace); fill: var(--c-red, #D7522C); }
-.gr-rec-ok { font: 700 14px var(--font-sans, sans-serif); fill: var(--c-green, #3A8A5C); }
-.gr-rec-ok-txt { font: 700 12px var(--font-mono, monospace); fill: var(--c-green, #3A8A5C); }
+.gr-rec-bad { font: 700 14px var(--font-sans, sans-serif); fill: var(--c-red-ink, #A23214); }
+.gr-rec-bad-txt { font: 700 12px var(--font-mono, monospace); fill: var(--c-red-ink, #A23214); }
+.gr-rec-ok { font: 700 14px var(--font-sans, sans-serif); fill: var(--c-green-ink, #1F6B40); }
+.gr-rec-ok-txt { font: 700 12px var(--font-mono, monospace); fill: var(--c-green-ink, #1F6B40); }
 
 /* ── the 'real run' badge ── */
 .gr-badge-box { fill: var(--accent-soft, #DCE8F8); stroke: var(--accent, #2A6FDB); stroke-width: 1; }
-.gr-badge-ttl { font: 700 11px var(--font-sans, sans-serif); fill: var(--accent, #2A6FDB); text-transform: uppercase; letter-spacing: 0.03em; }
+.gr-badge-ttl { font: 700 11px var(--font-sans, sans-serif); fill: var(--accent-ink, #1B4FA0); text-transform: uppercase; letter-spacing: 0.03em; }
 .gr-badge-txt { font: 11px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
-.gr-badge-note { font: 12px var(--font-sans, sans-serif); fill: var(--ink-3, #6B7280); }
+.gr-badge-note { font: 12px var(--font-sans, sans-serif); fill: var(--ink-2, #3D434E); }
 
 /* clip-matrix — L12 shared-space image↔text cosine matrix (3×3 heatmap). Themed via role tokens
    (light + dark). Scales to 100% width. The heatmap shades one hue (green) by cosine value; GREEN
@@ -1121,7 +1143,7 @@
 /* axis modality captions + per-concept labels */
 .clm-root .clm-axiscap { font: 700 12px var(--font-sans, sans-serif); fill: var(--ink-3, #6B7280); }
 .clm-root .clm-collbl { font: 700 16px var(--font-mono, monospace); fill: var(--accent, #2A6FDB); }
-.clm-root .clm-rowlbl { font: 700 16px var(--font-mono, monospace); fill: var(--warm, #E8743B); }
+.clm-root .clm-rowlbl { font: 700 16px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
 
 /* heatmap cells: fill is set inline (heat()/inset) so it transitions; the diagonal gets a green outline */
 .clm-root .clm-cell { fill: var(--bg-inset, #EBE7DA); stroke: var(--rule, #D6D0C0); stroke-width: 1;
@@ -1235,6 +1257,12 @@ text.hsp-neg { fill: var(--accent-ink, #1B4FA0); }
 .hsp-bar { fill: var(--accent, #2A6FDB); }
 .hsp-wval { font: 700 11px var(--font-mono, monospace); }
 
+@media (max-width: 820px) {
+  .hsp-dotlbl[data-point="n4"] { transform: translate(-12px, -10px); }
+  .hsp-dotlbl[data-point="n5"] { transform: translate(-6px, -18px); }
+  .hsp-dotlbl.hsp-pos { transform: translate(10px, 4px); }
+}
+
 /* mining-comparator — themed via role tokens (light + dark). A candidate pool of chips (d⁺ + n₁..n₅)
    the miner draws from, and a recall@10 bar chart revealed strategy-by-strategy with an in-batch
    reference line. Category by FILL ONLY. The undenoised bar is warm-on-drop, the denoised bar is the
@@ -1246,11 +1274,11 @@ text.hsp-neg { fill: var(--accent-ink, #1B4FA0); }
 /* candidate chips */
 .mcp-chip { stroke: var(--rule, #DDD7C7); stroke-width: 1; }
 .mcp-chiplbl { font: 800 14px var(--font-mono, monospace); }
-.mcp-chipcos { font: 600 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
+.mcp-chipcos { font: 600 11px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 .mcp-pos   { fill: color-mix(in srgb, var(--warm, #E8743B) 22%, var(--bg-card, #fff)); }
 .mcp-false { fill: color-mix(in srgb, var(--warm, #E8743B) 22%, var(--bg-card, #fff)); }
 .mcp-neg   { fill: color-mix(in srgb, var(--accent, #2A6FDB) 16%, var(--bg-card, #fff)); }
-text.mcp-pos, text.mcp-false { fill: var(--warm-ink, #B4521F); }
+text.mcp-pos, text.mcp-false { fill: var(--warm-ink-strong, #89380F); }
 text.mcp-neg { fill: var(--accent-ink, #1B4FA0); }
 /* the mined-as-negative ring; warns when it lands on the impostor (handled by chip colour) */
 .mcp-ring { stroke: var(--ink, #14181F); stroke-width: 2.5; stroke-dasharray: 4 3; }
@@ -1286,7 +1314,7 @@ text.mcp-neg { fill: var(--accent-ink, #1B4FA0); }
 .imd-pos { fill: var(--warm, #E8743B); }
 .imd-false { fill: color-mix(in srgb, var(--warm, #E8743B) 50%, var(--accent, #2A6FDB)); }
 .imd-safe { fill: var(--accent, #2A6FDB); }
-text.imd-pos { fill: var(--warm-ink, #B4521F); }
+text.imd-pos { fill: var(--warm-ink-strong, #89380F); }
 text.imd-false { fill: color-mix(in srgb, var(--warm-ink, #B4521F) 55%, var(--accent-ink, #1B4FA0)); }
 text.imd-safe { fill: var(--accent-ink, #1B4FA0); }
 
@@ -1380,7 +1408,7 @@ text.imd-safe { fill: var(--accent-ink, #1B4FA0); }
 .qrw-tag-gold { color: var(--accent-ink, #1B4FA0); background: color-mix(in srgb, var(--accent, #2A6FDB) 16%, transparent); }
 .qrw-tag-trap { color: var(--warm-ink, #B4521F); background: color-mix(in srgb, var(--warm, #E8743B) 16%, transparent); }
 
-.qrw-detail { background: var(--bg-subtle, #f6f6f4); border-radius: var(--r-md, 12px); padding: 0.7rem 0.8rem; }
+.qrw-detail { background: var(--bg-alt, #f6f6f4); border-radius: var(--r-md, 12px); padding: 0.7rem 0.8rem; }
 .qrw-dlabel { font-size: var(--fz-tiny, 0.78rem); font-weight: 700; color: var(--ink-3, #6B7280); text-transform: uppercase; letter-spacing: 0.4px; }
 .qrw-dtext { font-size: var(--fz-small, 0.9rem); line-height: 1.5; margin-top: 0.3rem; color: var(--ink, #14181F); }
 
@@ -1394,6 +1422,14 @@ text.imd-safe { fill: var(--accent-ink, #1B4FA0); }
   transition: width var(--dur, 220ms) var(--ease, ease); }
 .qrw-bar-fill.is-best { background: var(--accent, #2A6FDB); }
 .qrw-bval { font-family: var(--font-mono, monospace); font-size: var(--fz-tiny, 0.78rem); color: var(--warm-ink, #B4521F); white-space: nowrap; }
+
+@media (max-width: 600px) {
+  .qrw-root { min-width: 0; overflow-wrap: anywhere; }
+  .qrw-body { grid-template-columns: minmax(0, 1fr); }
+  .qrw-row { flex-wrap: wrap; }
+  .qrw-gloss { flex: 1 1 7rem; min-width: 0; }
+  .qrw-bar-row { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; }
+}
 
 /* rrf-fusion — themed via tokens. Three ranked columns: two input rankers +
    the RRF-fused result. Stacks vertically on narrow widths. */
@@ -1604,7 +1640,7 @@ text.imd-safe { fill: var(--accent-ink, #1B4FA0); }
 .pb-tag { font: 700 16px var(--font-mono, monospace); }
 .pb-top1 { fill: var(--warm-ink, #B4521F); }
 .pb-top3 { fill: var(--warm-ink, #B4521F); }
-.pb-good { fill: var(--c-red, #D7522C); font-weight: 600; font-size: 15px; }
+.pb-good { fill: var(--c-red-ink, #A23214); font-weight: 600; font-size: 15px; }
 /* step-3 flat "true relevance = equal" reference: dashed ink line + its label. The gap between
    this flat truth and the skewed bars is the position bias a click-trained model would chase. */
 .pb-flat { stroke: var(--ink-2, #4B5563); stroke-width: 1.5; stroke-dasharray: 5 4; }
@@ -2599,7 +2635,7 @@ text.imd-safe { fill: var(--accent-ink, #1B4FA0); }
 }
 .pr-work-line.is-hidden { opacity: 0; }
 .pr-work-line b { color: var(--ink, #14181F); }
-.pr-hot { color: var(--accent, #2A6FDB) !important; }
+.pr-hot { color: var(--accent-ink, #1B4FA0) !important; }
 
 /* ── result banner (query-independent signal) ───────────────────────────── */
 .pr-banner {
@@ -2690,13 +2726,13 @@ text.imd-safe { fill: var(--accent-ink, #1B4FA0); }
 .ndg-rowbg.is-rel { fill: var(--accent-soft, #DCE8F8); }
 .ndg-row.is-strong .ndg-rowbg { stroke: var(--warm-ink, #B4521F); stroke-width: 1.5; }
 
-.ndg-rank { font: 12px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
+.ndg-rank { font: 12px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 
 /* grade chip: 0 muted, 1 accent, 3 strong/warm */
 .ndg-grade { font: 700 13px var(--font-mono, monospace); }
 .ndg-grade.g0 { fill: var(--ink-3, #6B7280); }
 .ndg-grade.g1 { fill: var(--accent-ink, #1B4FA0); }
-.ndg-grade.g3 { fill: var(--warm-ink, #B4521F); }
+.ndg-grade.g3 { fill: var(--warm-ink-strong, #89380F); }
 
 .ndg-gain { font: 700 13px var(--font-mono, monospace); fill: var(--ink, #14181F);
   transition: opacity var(--dur, 220ms) var(--ease, ease); }
@@ -2727,7 +2763,7 @@ text.imd-safe { fill: var(--accent-ink, #1B4FA0); }
 .sig-side { font: 700 10px var(--font-mono, monospace); }
 /* semi-opaque plate behind each win-side label so a tall leftmost bar can't overlap the glyphs */
 .sig-side-bg { fill: var(--bg-card, #fff); opacity: .82; }
-.sig-up-t { fill: var(--c-green, #3A8A5C); }
+.sig-up-t { fill: var(--c-green-ink, #1F6B40); }
 .sig-down-t { fill: var(--warm-ink, #B4521F); }
 
 /* zero baseline (the "tie") */
@@ -2740,7 +2776,7 @@ text.imd-safe { fill: var(--accent-ink, #1B4FA0); }
 /* step 1: bars at least as extreme as the observed mean glow (the permutation count's "as-extreme" set) */
 .sig-bar.is-extreme.sig-up { fill: var(--accent, #3A6EA5); }
 .sig-bar.is-extreme.sig-down { fill: var(--warm-ink, #B4521F); opacity: 1; }
-/* step 3 verdict: B-winning bars turn green once the win is proven real */
+/* step 3 verdict: B-winning bars turn green when the tests agree on significance */
 .sig-bar.is-real { fill: var(--c-green, #3A8A5C); }
 
 /* mean-difference line + its leader tick up to the label lane above the strip */
@@ -2757,7 +2793,7 @@ text.imd-safe { fill: var(--accent-ink, #1B4FA0); }
 .sig-v-h { fill: var(--ink, #14181F); font-weight: 700; font-size: 13px; }
 .sig-ci-h { fill: var(--ink-2, #374151); font-weight: 700; }
 .sig-v-call { font-size: 13px; fill: var(--ink-2, #374151); }
-.sig-v-call.is-real { fill: var(--c-green, #3A8A5C); font-weight: 700; }
+.sig-v-call.is-real { fill: var(--c-green-ink, #1F6B40); font-weight: 700; }
 
 .sig-svg .is-hidden { opacity: 0; transition: opacity var(--dur, 220ms) var(--ease, ease); }
 .sig-svg :not(.is-hidden) { transition: opacity var(--dur, 220ms) var(--ease, ease); }
@@ -2774,7 +2810,7 @@ text.imd-safe { fill: var(--accent-ink, #1B4FA0); }
 .rm-row { transition: opacity var(--dur, 220ms) var(--ease, ease); }
 .rm-rowbg { fill: var(--bg-card, #fff); stroke: var(--rule, #ddd); stroke-width: 1; }
 .rm-rowbg.is-rel { fill: var(--c-green-soft, #DDEDDF); stroke: var(--c-green, #3A8A5C); }
-.rm-rank { font: 600 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
+.rm-rank { font: 600 11px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 .rm-docid { font: 600 12px var(--font-mono, monospace); fill: var(--ink, #14181F); }
 .rm-mark { font: 700 14px var(--font-mono, monospace); }
 .rm-mark.is-rel { fill: var(--c-green, #3A8A5C); }
@@ -2836,7 +2872,7 @@ text.imd-safe { fill: var(--accent-ink, #1B4FA0); }
 .ab-z-sub { fill: var(--ink-3, #6B7280); }
 .ab-v-h { fill: var(--ink, #14181F); font-weight: 700; font-size: 13px; }
 .ab-v-call { font-size: 13px; fill: var(--ink-2, #374151); }
-.ab-v-call.is-real { fill: var(--c-green, #3A8A5C); font-weight: 700; }
+.ab-v-call.is-real { fill: var(--c-green-ink, #1F6B40); font-weight: 700; }
 
 .ab-badge { font: 700 16px var(--font-mono, monospace); fill: var(--bg-card, #fff); }
 
@@ -2861,13 +2897,13 @@ text.imd-safe { fill: var(--accent-ink, #1B4FA0); }
 /* one-hot input column */
 .sg-onehot { fill: var(--bg-inset, #EBE7DA); stroke: var(--rule, #DDD7C7); stroke-width: 1; }
 .sg-onehot-on { fill: var(--warm-ink, #B4521F); stroke: var(--warm-ink, #B4521F); }
-.sg-onehot-v { font: 700 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
+.sg-onehot-v { font: 700 11px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 .sg-onehot-v-on { fill: var(--bg-card, #fff); }
 
 /* the embedding matrix W (fill set inline per value via color-mix) */
 .sg-wcell { stroke: var(--rule, #DDD7C7); stroke-width: 0.75; }
 .sg-wcell-sel { stroke: var(--warm-ink, #B4521F); stroke-width: 1.5; }
-.sg-wval { font: 600 11px var(--font-mono, monospace); fill: var(--ink, #14181F); }
+.sg-wval { font: 600 11px var(--font-mono, monospace); }
 .sg-rowring { stroke: var(--warm-ink, #B4521F); stroke-width: 2; }
 
 /* the lookup arrow (one-hot → selected row) */
@@ -2891,7 +2927,7 @@ text.imd-safe { fill: var(--accent-ink, #1B4FA0); }
 /* the top-context / runner-up tags */
 .sg-toptag { font: 700 11.5px var(--font-mono, monospace); }
 .sg-toptag-top    { fill: var(--c-green-ink, #1F6B40); }
-.sg-toptag-runner { fill: var(--c-cyan, #1AA7B5); }
+.sg-toptag-runner { fill: var(--c-cyan-ink, #0A6F7A); }
 
 /* once the lookup fires (step >= 1) the one-hot fades to a quiet selector. */
 .sg-svg.sg-lookup .sg-onehot { opacity: 0.55; }
@@ -3117,7 +3153,7 @@ text.es-c-queen { fill: var(--c-pink, #C9447A); }
 /* boxes (sublayers) */
 .tb-box { stroke-width: 1.5; }
 .tb-box-lbl { font: 700 13px var(--font-mono, monospace); fill: var(--ink, #14181F); }
-.tb-box-sub { font: 600 10px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
+.tb-box-sub { font: 600 10px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 
 .tb-input { fill: var(--bg-inset, #EBE7DA); stroke: var(--rule-strong, #B8B19E); }
 .tb-attn  { fill: var(--accent-soft, #DCE8F8); stroke: var(--accent, #2A6FDB); }
@@ -3201,7 +3237,7 @@ circle.ctrs-neg { fill: var(--c-red, #D7522C); }
 line.ctrs-pos { stroke: var(--c-green, #3A8A5C); }
 line.ctrs-neg { stroke: var(--c-red, #D7522C); }
 text.ctrs-pos { fill: var(--c-green-ink, #1F6B40); }
-text.ctrs-neg { fill: var(--c-red, #D7522C); }
+text.ctrs-neg { fill: var(--c-red-ink, #A23214); }
 
 /* legend */
 .ctrs-legbox { fill: var(--bg-inset, #EBE7DA); stroke: var(--rule, #DDD7C7); stroke-width: 1; }
@@ -3378,27 +3414,27 @@ text.ctrs-neg { fill: var(--c-red, #D7522C); }
 .ncde-cup-lbl  { font: 700 11px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
 
 .ncde-sm       { fill: var(--warm-soft, #FBE6D8); stroke: var(--warm, #E8743B); stroke-width: 1.6; }
-.ncde-sm-txt   { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
+.ncde-sm-txt   { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink-strong, #89380F); }
 
 .ncde-chip     { fill: var(--bg-inset, #EBE7DA); stroke: var(--rule, #DDD7C7); stroke-width: 1; }
 .ncde-chipv    { font: 700 12px var(--font-mono, monospace); fill: var(--ink, #14181F); }
 
 /* an index letter, on a wire or in a chip — dim by default, ablaze when it is the tracked one */
-.ncde-idx      { font: 700 13px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
-.ncde-idx-hot  { font: 700 14px var(--font-mono, monospace); fill: var(--warm, #E8743B); }
+.ncde-idx      { font: 700 13px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
+.ncde-idx-hot  { font: 700 14px var(--font-mono, monospace); fill: var(--warm-ink-strong, #89380F); }
 
 /* the three panes */
-.ncde-pane-lbl { font: 600 11px var(--font-mono, monospace); fill: var(--ink-4, #9AA0AA);
+.ncde-pane-lbl { font: 600 11px var(--font-mono, monospace); fill: var(--ink-2, #3D434E);
   letter-spacing: .08em; text-transform: uppercase; }
 .ncde-code     { fill: var(--bg-inset, #EBE7DA); stroke: var(--rule, #DDD7C7); stroke-width: 1.2; }
 .ncde-code-txt { font: 600 15px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
-.ncde-code-hot { font: 700 15px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
+.ncde-code-hot { font: 700 15px var(--font-mono, monospace); fill: var(--warm-ink-strong, #89380F); }
 .ncde-formula  { fill: var(--bg-card, #fff); stroke: var(--rule, #DDD7C7); stroke-width: 1.2; }
 .ncde-f-txt    { font: 600 15px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
-.ncde-f-hot    { font: 700 15px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
+.ncde-f-hot    { font: 700 15px var(--font-mono, monospace); fill: var(--warm-ink-strong, #89380F); }
 /* the highlighter band under a lit character — same gesture in code and in the formula */
 .ncde-hot-bg   { fill: var(--warm-soft, #FBE6D8); stroke: none; }
-.ncde-same     { font: 600 11px var(--font-mono, monospace); fill: var(--ink-4, #9AA0AA); }
+.ncde-same     { font: 600 11px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 
 @media (prefers-reduced-motion: reduce) { .ncde-svg * { transition: none !important; } }
 
@@ -3431,7 +3467,7 @@ text.ctrs-neg { fill: var(--c-red, #D7522C); }
 .ncda-op-dot   { fill: var(--ink-2, #3D434E); }
 /* softmax triangle — it forms the attention, so it carries the focus colour */
 .ncda-sm       { fill: var(--warm-soft, #FBE6D8); stroke: var(--warm, #E8743B); stroke-width: 1.6; }
-.ncda-sm-txt   { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
+.ncda-sm-txt   { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink-strong, #89380F); }
 
 /* value chips (real numbers from data/) — each in its own box with a gap (no run-on text) */
 .ncda-chip     { stroke: var(--rule, #DDD7C7); stroke-width: 1; }
@@ -3446,7 +3482,7 @@ text.ctrs-neg { fill: var(--c-red, #D7522C); }
 .ncda-axis-d   { fill: var(--c-cyan-ink, #0A6F7A); }
 .ncda-axis-attn{ fill: var(--warm-ink, #B4521F); }
 .ncda-axis-out { fill: var(--c-green-ink, #1F6B40); }
-.ncda-size     { font: 600 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
+.ncda-size     { font: 600 11px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 .ncda-stage    { font: 600 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
 
 /* the "one head" grouping block (a faint backdrop, dashed) */
@@ -3495,7 +3531,7 @@ text.ctrs-neg { fill: var(--c-red, #D7522C); }
    widget computed softmax five times without ever showing exp/Σ, and derived the context from a V that
    was never drawn. A worked example whose middle is hidden is not a worked example. */
 .ncda-work      { fill: var(--bg-inset, #EBE7DA); stroke: var(--rule, #DDD7C7); stroke-width: 1.2; stroke-dasharray: 4 3; }
-.ncda-work-head { font: 700 11px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
+.ncda-work-head { font: 700 11px var(--font-mono, monospace); fill: var(--warm-ink-strong, #89380F); }
 .ncda-work-sum  { font: 700 12px var(--font-mono, monospace); fill: var(--ink, #14181F); }
 .ncda-chip-v    { fill: var(--c-cyan-soft, #D2EDEF); stroke: var(--c-cyan, #1AA7B5); stroke-width: 1; }
 .ncda-vcell     { font: 700 11px var(--font-mono, monospace); fill: var(--c-cyan-ink, #0A6F7A); }
@@ -3510,7 +3546,7 @@ text.ctrs-neg { fill: var(--c-red, #D7522C); }
 
 /* query — QUERY-MARKER CANON: the warm chip + warm wire, same reading as rag-pipeline / hnsw-graph */
 .ncdr-qchip     { fill: var(--warm-soft, #FBE6D8); stroke: var(--warm, #E8743B); stroke-width: 1.4; }
-.ncdr-qchip-txt { font: 600 12px var(--font-sans, sans-serif); fill: var(--warm-ink, #B4521F); }
+.ncdr-qchip-txt { font: 600 12px var(--font-sans, sans-serif); fill: var(--warm-ink-strong, #89380F); }
 .ncdr-qlbl      { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
 .ncdr-w         { fill: none; stroke-width: 2.2; stroke-linecap: round; }
 .ncdr-w-q       { stroke: var(--warm, #E8743B); }
@@ -3534,15 +3570,15 @@ text.ctrs-neg { fill: var(--c-red, #D7522C); }
 .ncdr-vec-q     { fill: var(--warm, #E8743B); }   /* freshly-encoded query vector — warm: it is the query's, made online (query-marker canon) */
 /* 12px (P2 tiny-text audit): the whole family now authors labels at 12px so deck mounts land
    ≥16px rendered; in the Book's 449px figure column this still clears ncd-gate's 5px floor [D]. */
-.ncdr-pre       { font: 600 12px var(--font-mono, monospace); fill: var(--ink-4, #9CA3AF); }
+.ncdr-pre       { font: 600 12px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 /* the empty cache slot of the cross-encoder: the vector that CANNOT be precomputed. An absence is a
    cost, so it is drawn in the cost colour — and it is the only red on the board. */
 .ncdr-void      { fill: none; stroke: var(--c-red, #D7522C); stroke-width: 1.2; stroke-dasharray: 4 3; opacity: .75; }
-.ncdr-nopre     { font: 700 12px var(--font-mono, monospace); fill: var(--c-red, #D7522C); }
+.ncdr-nopre     { font: 700 12px var(--font-mono, monospace); fill: var(--c-red-ink, #A23214); }
 
 /* per-document operation */
 .ncdr-enc       { fill: var(--warm-soft, #FBE6D8); stroke: var(--warm, #E8743B); stroke-width: 1.6; }
-.ncdr-enc-txt   { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
+.ncdr-enc-txt   { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink-strong, #89380F); }
 .ncdr-op        { fill: none; stroke: var(--ink-2, #3D434E); stroke-width: 1.8; }
 .ncdr-op-dot    { fill: var(--ink-2, #3D434E); }
 .ncdr-mbox      { fill: var(--bg-inset, #EBE7DA); stroke: var(--ink-2, #3D434E); stroke-width: 1.3; }
@@ -3553,7 +3589,7 @@ text.ctrs-neg { fill: var(--c-red, #D7522C); }
 .ncdr-fill      { fill: var(--rule-strong, #B8B19E); }               /* a magnitude — NOT a grey vector */
 .ncdr-fill-top  { fill: var(--c-green, #3A8A5C); }
 .ncdr-check     { font: 700 13px var(--font-mono, monospace); fill: var(--c-green-ink, #1F6B40); }
-.ncdr-scorelbl  { font: 700 12px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
+.ncdr-scorelbl  { font: 700 12px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 
 .ncdr-cost      { font: 700 12px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 .ncdr-legend    { font: 600 12px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
@@ -3571,7 +3607,7 @@ text.ctrs-neg { fill: var(--c-red, #D7522C); }
 
 /* the query wire — QUERY-MARKER CANON: warm chip + warm wire */
 .ncdann-qchip     { fill: var(--warm-soft, #FBE6D8); stroke: var(--warm, #E8743B); stroke-width: 1.4; }
-.ncdann-qchip-txt { font: 600 12px var(--font-sans, sans-serif); fill: var(--warm-ink, #B4521F); }
+.ncdann-qchip-txt { font: 600 12px var(--font-sans, sans-serif); fill: var(--warm-ink-strong, #89380F); }
 .ncdann-qlbl      { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
 .ncdann-w         { fill: none; stroke-width: 2.2; stroke-linecap: round; }
 .ncdann-w-q       { stroke: var(--warm, #E8743B); }
@@ -3586,14 +3622,14 @@ text.ctrs-neg { fill: var(--c-red, #D7522C); }
 .ncdann-tag          { fill: var(--c-violet-soft, #E7DEF1); stroke: var(--c-violet, #7D5BA6); stroke-width: 1.3; }
 /* 12px (P2 tiny-text audit: deck-mounted labels must land ≥16px rendered). Safe now that
    _ncd.js tagBox MEASURES its text (getBBox) instead of guessing a per-char width. */
-.ncdann-tag-txt      { font: 700 12px var(--font-mono, monospace); fill: var(--c-violet, #7D5BA6); }
+.ncdann-tag-txt      { font: 700 12px var(--font-mono, monospace); fill: var(--c-violet-ink, #604187); }
 .ncdann-region-ghost { fill: none; stroke: var(--c-violet, #7D5BA6); stroke-width: 1.2;
   stroke-dasharray: 3 6; opacity: .38; }
 /* the ghost keeps the CARD body: painting it violet-soft too made tag and tag-ghost byte-identical
    fills in the dark theme — a colour-collision HARD. Card-vs-soft is exactly the was/is distinction. */
 .ncdann-tag-ghost    { fill: var(--bg-card, #fff); stroke: var(--c-violet, #7D5BA6); stroke-width: 1;
   opacity: .5; }
-.ncdann-tag-ghost-txt { font: 700 12px var(--font-mono, monospace); fill: var(--ink-4, #9CA3AF); }
+.ncdann-tag-ghost-txt { font: 700 12px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 
 /* the proximity graph: structure, never a protagonist */
 .ncdann-edge      { fill: none; stroke: var(--rule-strong, #B8B19E); stroke-width: 1.4; }
@@ -3601,7 +3637,7 @@ text.ctrs-neg { fill: var(--c-red, #D7522C); }
 /* the walk — the work actually being done to REACH the candidates */
 .ncdann-walk      { fill: none; stroke: var(--warm, #E8743B); stroke-width: 2.6; stroke-linecap: round; }
 .ncdann-hop       { fill: var(--warm-soft, #FBE6D8); stroke: var(--warm, #E8743B); stroke-width: 1.4; }
-.ncdann-hop-txt   { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
+.ncdann-hop-txt   { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink-strong, #89380F); }
 .ncdann-entry     { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
 /* the frontier: SCORED (a cup runs on them) but never EXPANDED (the walk never stepped on them). Warm,
    because being scored at all is work the walk paid for — not red: they are not the miss, they are the
@@ -3619,7 +3655,7 @@ text.ctrs-neg { fill: var(--c-red, #D7522C); }
    graph search scores every neighbour of every node it expands. This is the whole of recall < 1, drawn. */
 .ncdann-edge-miss { fill: none; stroke: var(--c-red, #D7522C); stroke-width: 1.8; }
 .ncdann-node-txt  { font: 700 12px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
-.ncdann-node-txt-miss { font: 700 12px var(--font-mono, monospace); fill: var(--c-red, #D7522C); }
+.ncdann-node-txt-miss { font: 700 12px var(--font-mono, monospace); fill: var(--c-red-ink, #A23214); }
 .ncdann-faint     { opacity: .32; }        /* outside the broadcast: never scored, so never emphasised */
 
 /* the contraction — one cup per document the query is broadcast to (absent = never scored) */
@@ -3627,7 +3663,7 @@ text.ctrs-neg { fill: var(--c-red, #D7522C); }
 .ncdann-cup-dot   { fill: var(--ink-2, #3D434E); }
 
 /* the price */
-.ncdann-miss      { font: 700 12px var(--font-mono, monospace); fill: var(--c-red, #D7522C); }
+.ncdann-miss      { font: 700 12px var(--font-mono, monospace); fill: var(--c-red-ink, #A23214); }
 .ncdann-unscored  { font: 700 12px var(--font-mono, monospace); fill: var(--ink-4, #9CA3AF); }
 
 .ncdann-cost      { font: 700 12px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
@@ -3658,8 +3694,9 @@ text.ctrs-neg { fill: var(--c-red, #D7522C); }
 .ncdrag-w-N { stroke: var(--c-violet, #7D5BA6); stroke-width: 1.8; }
 .ncdrag-w-out { stroke: var(--c-green, #3A8A5C); }
 
-.ncdrag-q { fill: var(--warm-soft, #FBE6D8); stroke: var(--warm, #E8743B); stroke-width: 1.5; }
-.ncdrag-q-txt { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
+/* Outline the query and tint the operation that consumes it. */
+.ncdrag-q { fill: var(--bg-card, #fff); stroke: var(--warm, #E8743B); stroke-width: 2; }
+.ncdrag-q-txt { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink-strong, #89380F); }
 .ncdrag-answer { fill: var(--c-green-soft, #DDEDDF); stroke: var(--c-green, #3A8A5C); stroke-width: 1.6; }
 .ncdrag-answer-txt { font: 700 12px var(--font-mono, monospace); fill: var(--c-green-ink, #1F6B40); }
 
@@ -3675,7 +3712,7 @@ text.ctrs-neg { fill: var(--c-red, #D7522C); }
 .ncdrag-dots { font: 700 13px var(--font-mono, monospace); fill: var(--c-violet, #7D5BA6); }
 
 .ncdrag-retrieve { fill: var(--warm-soft, #FBE6D8); stroke: var(--warm, #E8743B); stroke-width: 1.6; }
-.ncdrag-retrieve-txt { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
+.ncdrag-retrieve-txt { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink-strong, #89380F); }
 .ncdrag-rerank { fill: var(--c-cyan-soft, #D2EDEF); stroke: var(--c-cyan, #1AA7B5); stroke-width: 1.6; }
 .ncdrag-rerank-txt { font: 700 12px var(--font-mono, monospace); fill: var(--c-cyan-ink, #0A6F7A); }
 .ncdrag-generate { fill: var(--c-pink-soft, #F6DCE5); stroke: var(--c-pink, #C9447A); stroke-width: 1.6; }
@@ -3686,8 +3723,8 @@ text.ctrs-neg { fill: var(--c-red, #D7522C); }
 .ncdrag-hex { fill: var(--c-amber-soft, #F8ECCB); stroke: var(--c-amber, #E0A82E); stroke-width: 1.8; }
 .ncdrag-hex-txt { font: 700 11px var(--font-mono, monospace); fill: var(--c-amber-ink, #8A5A00); }
 
-.ncdrag-sub { font: 600 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
-.ncdrag-axis { font: 700 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
+.ncdrag-sub { font: 600 11px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
+.ncdrag-axis { font: 700 11px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 .ncdrag-legend { font: 600 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
 @media (prefers-reduced-motion: reduce) { .ncdrag-svg * { transition: none !important; } }
 
@@ -3703,13 +3740,13 @@ text.ctrs-neg { fill: var(--c-red, #D7522C); }
 .lpl-tok.is-chunkb { fill: color-mix(in srgb, var(--accent, #2A6FDB) 12%, var(--bg-card, #fff)); stroke: var(--accent, #2A6FDB); }
 .lpl-tok.is-empty { opacity: 0.55; }
 .lpl-toklbl { font: 700 15px var(--font-mono, monospace); fill: var(--ink, #14181F); }
-.lpl-tokval { font: 600 15px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
+.lpl-tokval { font: 600 15px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 .lpl-brk { fill: none; stroke: var(--ink-3, #6B7280); stroke-width: 1.5; }
 .lpl-brklbl { font: 600 15px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
 /* step 3 — the values under the chunk-B tokens are REWRITTEN to their contextual ϑ; they take the LATE
    colour (warm), the same hue the late chunk-vector and its cosine wear, so the change is legible as
    "this is now the late-chunking world" and not as a random re-render. */
-.lpl-tokval.is-context { fill: var(--warm-ink, #B4521F); }
+.lpl-tokval.is-context { fill: var(--warm-ink-strong, #89380F); }
 .lpl-ctxnote { font: 600 15px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
 
 /* ── the wall + attention arcs ─────────────────────────────────────────────── */
@@ -3732,7 +3769,7 @@ text.ctrs-neg { fill: var(--c-red, #D7522C); }
 .lpl-dot.is-late { fill: var(--warm, #E8743B); stroke: var(--bg-card, #fff); stroke-width: 1; }
 .lpl-veclbl { font: 700 15px var(--font-mono, monospace); }
 .lpl-veclbl.is-naive { fill: var(--accent-ink, #1B4FA0); }
-.lpl-veclbl.is-late { fill: var(--warm-ink, #B4521F); }
+.lpl-veclbl.is-late { fill: var(--warm-ink-strong, #89380F); }
 .lpl-turn { fill: none; stroke: var(--warm, #E8743B); stroke-width: 2; stroke-dasharray: 3 3; opacity: 0.8; }
 
 /* ── the ledger ────────────────────────────────────────────────────────────── */
@@ -3843,7 +3880,7 @@ text.ctrs-neg { fill: var(--c-red, #D7522C); }
 .llw-mc { fill: color-mix(in srgb, var(--accent, #2A6FDB) 16%, var(--bg-card, #fff)); stroke: var(--accent, #2A6FDB); stroke-width: 1.5; }
 .llw-mclbl { font: 600 14px var(--font-mono, monospace); fill: var(--accent-ink, #1B4FA0); }
 .llw-lost { fill: var(--ink-3, #6B7280); opacity: 0.28; stroke: var(--rule, #DDD7C7); stroke-width: 1; }
-.llw-lostlbl { font: 600 14px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
+.llw-lostlbl { font: 600 14px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 .llw-ov { fill: var(--warm, #E8743B); opacity: 0.45; stroke: var(--warm, #E8743B); stroke-width: 1; }
 .llw-ov.is-dropped { fill: none; opacity: 1; stroke-dasharray: 3 3; }
 
@@ -3891,10 +3928,10 @@ text.ctrs-neg { fill: var(--c-red, #D7522C); }
 .eg-stack     { font: 800 12px var(--font-mono, monospace); fill: var(--ink, #14181F); }
 .eg-read      { font: 700 12px var(--font-mono, monospace); fill: var(--ink, #14181F); }
 .eg-read-note { font: 600 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
-.eg-read-red  { font: 700 12px var(--font-mono, monospace); fill: var(--c-red, #D7522C); }
+.eg-read-red  { font: 700 12px var(--font-mono, monospace); fill: var(--c-red-ink, #A23214); }
 .eg-read-main { font: 800 13px var(--font-mono, monospace); fill: var(--ink, #14181F); }
 .eg-peaklbl   { font: 700 11px var(--font-mono, monospace); fill: var(--accent-ink, #1B4FA0); }
-.eg-floorlbl  { font: 800 12px var(--font-mono, monospace); fill: var(--c-red, #D7522C); }
+.eg-floorlbl  { font: 800 12px var(--font-mono, monospace); fill: var(--c-red-ink, #A23214); }
 
 /* ── the dial (Séréga's brass instrument) ── */
 .eg-rim      { fill: none; stroke: var(--rule-strong, #B8B19E); stroke-width: 7; stroke-linecap: round; }
@@ -3979,7 +4016,7 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 
 /* THE FLOOR — the course red, the only saturated line in the figure */
 .le-hrule { stroke: var(--c-red, #D7522C); stroke-width: 2.5; stroke-linecap: round; }
-.le-hlbl { font: 800 11px var(--font-mono, monospace); fill: var(--c-red, #D7522C); }
+.le-hlbl { font: 800 11px var(--font-mono, monospace); fill: var(--c-red-ink, #A23214); }
 
 /* huffman-build — themed via role tokens (light + dark), so the same figure reads on the deck's
    parchment and on the Book's dark page. Colour carries MEANING, never decoration:
@@ -4001,12 +4038,12 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 .hb-qrow.is-merge { fill: var(--warm-soft, #FBE6D8); stroke: var(--warm, #E8743B); stroke-width: 1.5; }
 .hb-qsym { font: 700 12px var(--font-mono, monospace); fill: var(--ink, #14181F); }
 .hb-qp   { font: 600 11px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
-.hb-qsym.is-merge, .hb-qp.is-merge { fill: var(--warm-ink, #B4521F); }
+.hb-qsym.is-merge, .hb-qp.is-merge { fill: var(--warm-ink-strong, #89380F); }
 
 /* the brace that carries the merged pair into their parent */
 .hb-brace   { stroke: var(--warm, #E8743B); stroke-width: 1.5; }
 .hb-chip    { fill: var(--warm-soft, #FBE6D8); stroke: var(--warm, #E8743B); stroke-width: 1.5; }
-.hb-chipval { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
+.hb-chipval { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink-strong, #89380F); }
 
 /* ── the ideal-vs-paid table (last step) ── */
 .hb-th { font: 700 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
@@ -4024,7 +4061,7 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 .hb-node.is-new { fill: var(--warm-soft, #FBE6D8); stroke: var(--warm, #E8743B); stroke-width: 1.75; }
 .hb-nsym { font: 700 11px var(--font-mono, monospace); fill: var(--ink, #14181F); }
 .hb-np   { font: 600 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
-.hb-np.is-new, .hb-nsym.is-new { fill: var(--warm-ink, #B4521F); }
+.hb-np.is-new, .hb-nsym.is-new { fill: var(--warm-ink-strong, #89380F); }
 .hb-edge { stroke: var(--rule-strong, #B8B19E); stroke-width: 1.5; fill: none; }
 .hb-edge.is-new { stroke: var(--warm, #E8743B); stroke-width: 2; }
 .hb-bit  { font: 700 11px var(--font-mono, monospace); fill: var(--accent-ink, #1B4FA0); }
@@ -4040,7 +4077,7 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 .hb-barval { font: 700 11px var(--font-mono, monospace); }
 /* the FLOOR's numeral takes the warm INK token, not --c-red: the plain --c-* are decorative
    fills/borders and #D7522C on the parchment is only 3.7:1, under AA for 11px text. */
-.hb-valH   { fill: var(--warm-ink, #B4521F); }
+.hb-valH   { fill: var(--warm-ink-strong, #89380F); }
 .hb-valL   { fill: var(--ink, #14181F); }
 .hb-gap    { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
 .hb-gap-zero { fill: var(--ink-2, #3D434E); }    /* the dyadic gap is nothing to complain about */
@@ -4224,7 +4261,7 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 .wg-citylbl { font: 700 12px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 .wg-head { font: 700 12px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 .wg-val { font: 12px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
-.wg-val.is-hot { fill: var(--c-red, #D7522C); font-weight: 700; }
+.wg-val.is-hot { fill: var(--c-red-ink, #A23214); font-weight: 700; }
 .wg-val.is-cool { fill: var(--c-green-ink, #1F6B40); font-weight: 700; }
 .wg-mean { font: 700 16px var(--font-mono, monospace); fill: var(--c-violet, #7D5BA6); }
 .wg-mat { font: 12px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
@@ -4246,7 +4283,7 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 .ht-pt.is-query { fill: var(--c-violet, #7D5BA6); }
 .ht-bar { fill: color-mix(in srgb, var(--c-violet, #7D5BA6) 66%, transparent); transition: y var(--dur-slow, 420ms) var(--ease, ease), height var(--dur-slow, 420ms) var(--ease, ease); }
 .ht-stat { font: 700 15px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
-.ht-stat.is-bad { fill: var(--c-red, #D7522C); }
+.ht-stat.is-bad { fill: var(--c-red-ink, #A23214); }
 .ht-stat.is-good { fill: var(--c-green-ink, #1F6B40); }
 .ht-statlbl { font: 10px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
 .ht-rule { font: 700 13px var(--font-mono, monospace); fill: var(--c-violet, #7D5BA6); }
@@ -4962,8 +4999,8 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 
 /* attention — the focus op, and each head box (a literal copy of it) */
 .ncdm-attn     { fill: var(--warm-soft, #FBE6D8); stroke: var(--warm, #E8743B); stroke-width: 1.6; }
-.ncdm-attn-txt { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
-.ncdm-sub      { font: 600 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
+.ncdm-attn-txt { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink-strong, #89380F); }
+.ncdm-sub      { font: 600 11px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 
 /* concat — a reindex hexagon, and the m axis it restores */
 .ncdm-hex     { fill: var(--c-cyan-soft, #D2EDEF); stroke: var(--c-cyan, #1AA7B5); stroke-width: 1.8; }
@@ -4978,7 +5015,7 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 
 /* the two claims the figure makes in its own hand: the SPLIT (violet) and the IDENTITY (green) */
 .ncdm-callout     { fill: var(--c-violet-soft, #E7DEF1); stroke: var(--c-violet, #7D5BA6); stroke-width: 1.4; }
-.ncdm-callout-txt { font: 700 12px var(--font-mono, monospace); fill: var(--c-violet, #7D5BA6); }
+.ncdm-callout-txt { font: 700 12px var(--font-mono, monospace); fill: var(--c-violet-ink, #604187); }
 .ncdm-eq          { fill: var(--c-green-soft, #DDEDDF); stroke: var(--c-green, #3A8A5C); stroke-width: 1.4; }
 .ncdm-eq-txt      { font: 700 12px var(--font-mono, monospace); fill: var(--c-green-ink, #1F6B40); }
 
@@ -4996,7 +5033,7 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 .ncdm-axis-in    { fill: var(--accent-ink, #1B4FA0); }
 .ncdm-axis-slice { fill: var(--c-violet, #7D5BA6); }
 .ncdm-axis-out   { fill: var(--c-green-ink, #1F6B40); }
-.ncdm-size       { font: 600 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
+.ncdm-size       { font: 600 11px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 .ncdm-legend     { font: 600 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
 
 @media (prefers-reduced-motion: reduce) { .ncdm-svg * { transition: none !important; } }
@@ -5022,7 +5059,7 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 
 /* softmax triangle */
 .ncdc-sm       { fill: var(--warm-soft, #FBE6D8); stroke: var(--warm, #E8743B); stroke-width: 1.6; }
-.ncdc-sm-txt   { font: 700 14px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
+.ncdc-sm-txt   { font: 700 14px var(--font-mono, monospace); fill: var(--warm-ink-strong, #89380F); }
 
 /* the mask: a hexagon (reindex / slice) — and, in step 0, the hole where it isn't */
 .ncdc-hex       { fill: var(--c-cyan-soft, #D2EDEF); stroke: var(--c-cyan, #1AA7B5); stroke-width: 1.8; }
@@ -5039,20 +5076,20 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 .ncdc-chip-leak   { fill: var(--c-red-soft, #FBE3D8); stroke: var(--c-red, #D7522C); stroke-width: 2.2; }
 .ncdc-chipv       { font: 700 11px var(--font-mono, monospace); fill: var(--ink, #14181F); }
 .ncdc-chipv-good  { fill: var(--c-green-ink, #1F6B40); }
-.ncdc-chipv-off   { fill: var(--ink-4, #9CA3AF); }
+.ncdc-chipv-off   { fill: var(--ink-2, #3D434E); }
 .ncdc-chipv-leak  { fill: var(--c-red, #D7522C); }
 
 /* labels */
 .ncdc-axis     { font: 700 12px var(--font-mono, monospace); fill: var(--accent-ink, #1B4FA0); }
-.ncdc-key      { font: 700 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
-.ncdc-key-leak { fill: var(--c-red, #D7522C); }
-.ncdc-key-off  { fill: var(--ink-4, #9CA3AF); }
+.ncdc-key      { font: 700 11px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
+.ncdc-key-leak { fill: var(--c-red-ink, #A23214); }
+.ncdc-key-off  { fill: var(--ink-2, #3D434E); }
 .ncdc-lbl      { font: 600 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
 .ncdc-size     { font: 600 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
-.ncdc-tag      { font: 600 11px var(--font-mono, monospace); fill: var(--ink-4, #9CA3AF); }
+.ncdc-tag      { font: 600 11px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 .ncdc-head     { font: 700 12px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 .ncdc-legend   { font: 600 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
-.ncdc-red-txt  { font: 700 11px var(--font-mono, monospace); fill: var(--c-red, #D7522C); }
+.ncdc-red-txt  { font: 700 11px var(--font-mono, monospace); fill: var(--c-red-ink, #A23214); }
 .ncdc-good-txt { font: 700 11px var(--font-mono, monospace); fill: var(--c-green-ink, #1F6B40); }
 .ncdc-vio-txt  { font: 700 11px var(--font-mono, monospace); fill: var(--c-violet, #7D5BA6); }
 
@@ -5066,9 +5103,9 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 .ncdc-cell-ok      { fill: var(--warm-soft, #FBE6D8); stroke: var(--warm, #E8743B); stroke-width: 1.2; }
 .ncdc-cell-no      { fill: var(--bg-inset, #EBE7DA); stroke: var(--rule-strong, #B8B19E); stroke-width: 1.2; }
 .ncdc-cell-leak    { fill: var(--c-red-soft, #FBE3D8); stroke: var(--c-red, #D7522C); stroke-width: 2.2; }
-.ncdc-cell-txt     { font: 700 14px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
+.ncdc-cell-txt     { font: 700 14px var(--font-mono, monospace); fill: var(--warm-ink-strong, #89380F); }
 .ncdc-cell-dot     { font: 700 16px var(--font-mono, monospace); fill: var(--warm, #E8743B); opacity: .8; }
-.ncdc-cell-txt-no  { font: 700 13px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
+.ncdc-cell-txt-no  { font: 700 13px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 .ncdc-rowhi        { fill: none; stroke: var(--warm, #E8743B); stroke-width: 2; stroke-dasharray: 5 4; }
 .ncdc-mem-chip     { fill: var(--bg-card, #fff); stroke: var(--c-violet, #7D5BA6); stroke-width: 1.4; }
 .ncdc-mem-txt      { font: 700 11px var(--font-mono, monospace); fill: var(--ink, #14181F); }
@@ -5096,9 +5133,9 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 
 /* the learned projections L_Q / L_K / L_V — warm, because a box on screen is work being done now */
 .ncdk-box     { fill: var(--warm-soft, #FBE6D8); stroke: var(--warm, #E8743B); stroke-width: 1.6; }
-.ncdk-btxt    { font: 700 13px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
-.ncdk-btxt-s  { font: 700 13px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
-.ncdk-sub     { font: 600 13px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
+.ncdk-btxt    { font: 700 13px var(--font-mono, monospace); fill: var(--warm-ink-strong, #89380F); }
+.ncdk-btxt-s  { font: 700 13px var(--font-mono, monospace); fill: var(--warm-ink-strong, #89380F); }
+.ncdk-sub     { font: 600 13px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 
 /* the cache: violet rows inside a violet dashed region. Dimmed on a decode step — they are not being
    computed, they are being read, and dimming is what "already done" looks like. */
@@ -5134,9 +5171,9 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 .ncdk-chip-txt  { font: 700 13px var(--font-mono, monospace); fill: var(--ink, #14181F); }
 .ncdk-cost-box  { fill: var(--c-red-soft, #FBE3D8); stroke: var(--c-red, #D7522C); stroke-width: 1.4; }
 .ncdk-row-cost  { fill: var(--c-red-soft, #FBE3D8); stroke: var(--c-red, #D7522C); stroke-width: 1.3; }
-.ncdk-cost-lbl  { font: 700 13px var(--font-mono, monospace); fill: var(--c-red, #D7522C); }
+.ncdk-cost-lbl  { font: 700 13px var(--font-mono, monospace); fill: var(--c-red-ink, #A23214); }
 .ncdk-good-txt  { font: 700 13px var(--font-mono, monospace); fill: var(--c-green-ink, #1F6B40); }
-.ncdk-bad-txt   { font: 700 13px var(--font-mono, monospace); fill: var(--c-red, #D7522C); }
+.ncdk-bad-txt   { font: 700 13px var(--font-mono, monospace); fill: var(--c-red-ink, #A23214); }
 .ncdk-punch-v   { font: 700 13px var(--font-mono, monospace); fill: var(--c-violet, #7D5BA6); }
 .ncdk-punch-i   { font: 700 13px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 
@@ -5150,10 +5187,10 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 .ncdb-w-main { stroke: var(--accent, #2A6FDB); }
 .ncdb-w-res { stroke: var(--accent, #2A6FDB); stroke-width: 1.8; stroke-dasharray: 5 4; opacity: .7; }
 .ncdb-attn { fill: var(--warm-soft, #FBE6D8); stroke: var(--warm, #E8743B); stroke-width: 1.6; }
-.ncdb-attn-txt { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
+.ncdb-attn-txt { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink-strong, #89380F); }
 .ncdb-ffn { fill: var(--c-cyan-soft, #D2EDEF); stroke: var(--c-cyan, #1AA7B5); stroke-width: 1.6; }
 .ncdb-ffn-txt { font: 700 12px var(--font-mono, monospace); fill: var(--c-cyan-ink, #0A6F7A); }
-.ncdb-sub { font: 600 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
+.ncdb-sub { font: 600 11px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 /* ⊕ is an OPERATOR, not a verdict — so it is drawn like every other operator in the family
    (ncd-attention's .ncda-op): a chrome-filled glyph whose MEANING lives in its stroke. It used to be
    filled green, which made it the same colour as the counterfactual's "with the residual" label and
@@ -5161,7 +5198,7 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 .ncdb-plus { fill: var(--bg-card, #fff); stroke: var(--c-green, #3A8A5C); stroke-width: 1.6; }
 .ncdb-plus-txt { font: 700 15px var(--font-mono, monospace); fill: var(--c-green-ink, #1F6B40); }
 .ncdb-ln { fill: var(--c-violet-soft, #E7DEF1); stroke: var(--c-violet, #7D5BA6); stroke-width: 2; }
-.ncdb-ln-txt { font: 700 11px var(--font-mono, monospace); fill: var(--c-violet, #7D5BA6); }
+.ncdb-ln-txt { font: 700 11px var(--font-mono, monospace); fill: var(--c-violet-ink, #604187); }
 .ncdb-weave { fill: none; stroke: var(--c-violet, #7D5BA6); stroke-width: 2; stroke-dasharray: 1 5; }
 .ncdb-tag { fill: var(--bg-card, #fff); stroke: var(--c-violet, #7D5BA6); stroke-width: 1.2; }
 .ncdb-tag-txt { font: 700 11px var(--font-mono, monospace); fill: var(--c-violet, #7D5BA6); }
@@ -5218,14 +5255,14 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 .ncdat-box-rr   { fill: var(--c-pink-soft, #F6DCE5); stroke: var(--c-pink, #C9447A); stroke-width: 1.6; }
 .ncdat-box-gen  { fill: var(--c-violet-soft, #E7DEF1); stroke: var(--c-violet, #7D5BA6); stroke-width: 1.6; }
 .ncdat-box-txt  { font: 700 12px var(--font-mono, monospace); fill: var(--ink, #14181F); }
-.ncdat-sub      { font: 600 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
+.ncdat-sub      { font: 600 11px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 
 .ncdat-chip-in    { fill: var(--accent-soft, #DCE8F8); stroke: var(--accent, #2A6FDB); stroke-width: 1.4; }
 .ncdat-chipv-in   { font: 700 12px var(--font-mono, monospace); fill: var(--accent-ink, #1B4FA0); }
 .ncdat-chip-out   { fill: var(--c-green-soft, #DDEDDF); stroke: var(--c-green, #3A8A5C); stroke-width: 1.4; }
 .ncdat-chipv-out  { font: 700 12px var(--font-mono, monospace); fill: var(--c-green-ink, #1F6B40); }
 .ncdat-chip-idx   { fill: var(--c-violet-soft, #E7DEF1); stroke: var(--c-violet, #7D5BA6); stroke-width: 1.4; }
-.ncdat-chipv-idx  { font: 700 12px var(--font-mono, monospace); fill: var(--c-violet, #7D5BA6); }
+.ncdat-chipv-idx  { font: 700 12px var(--font-mono, monospace); fill: var(--c-violet-ink, #604187); }
 .ncdat-chip-mid   { fill: var(--bg-inset, #EBE7DA); stroke: var(--rule-strong, #B8B19E); stroke-width: 1.2; }
 .ncdat-chipv-mid  { font: 700 12px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 
@@ -5234,7 +5271,7 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 .ncdat-qtag       { fill: var(--bg-card, #fff); stroke: var(--warm, #E8743B); stroke-width: 1.2; }
 .ncdat-qtag-txt   { font: 700 11px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
 
-.ncdat-rowlbl   { font: 600 11px var(--font-mono, monospace); fill: var(--ink-4, #9AA0AA);
+.ncdat-rowlbl   { font: 600 11px var(--font-mono, monospace); fill: var(--ink-2, #3D434E);
   letter-spacing: .06em; text-transform: uppercase; }
 .ncdat-legend   { font: 600 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
 
@@ -5263,7 +5300,7 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 
 /* the ✗ — placed exactly where the circuit comes apart */
 .ncdd-x        { fill: var(--c-red-soft, #FBE3D8); stroke: var(--c-red, #D7522C); stroke-width: 2; }
-.ncdd-x-txt    { font: 700 14px var(--font-mono, monospace); fill: var(--c-red, #D7522C); }
+.ncdd-x-txt    { font: 700 14px var(--font-mono, monospace); fill: var(--c-red-ink, #A23214); }
 
 /* learned boxes: normal blue when the circuit is right, green when shown as the fix */
 .ncdd-L        { fill: var(--accent-soft, #DCE8F8); stroke: var(--accent, #2A6FDB); stroke-width: 1.5; }
@@ -5276,7 +5313,7 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 .ncdd-op-dot-bad { fill: var(--c-red, #D7522C); }
 
 .ncdd-attn     { fill: var(--warm-soft, #FBE6D8); stroke: var(--warm, #E8743B); stroke-width: 1.6; }
-.ncdd-attn-txt { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
+.ncdd-attn-txt { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink-strong, #89380F); }
 .ncdd-hex      { fill: var(--c-green-soft, #DDEDDF); stroke: var(--c-green, #3A8A5C); stroke-width: 1.6; }
 .ncdd-hex-txt  { font: 700 11px var(--font-mono, monospace); fill: var(--c-green-ink, #1F6B40); }
 
@@ -5284,20 +5321,20 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 .ncdd-chip-bad  { fill: var(--c-red-soft, #FBE3D8); stroke: var(--c-red, #D7522C); stroke-width: 1.2; }
 .ncdd-chip-ok   { fill: var(--c-green-soft, #DDEDDF); stroke: var(--c-green, #3A8A5C); stroke-width: 1.2; }
 .ncdd-chipv     { font: 700 12px var(--font-mono, monospace); fill: var(--ink, #14181F); }
-.ncdd-chipv-bad { font: 700 12px var(--font-mono, monospace); fill: var(--c-red, #D7522C); }
+.ncdd-chipv-bad { font: 700 12px var(--font-mono, monospace); fill: var(--c-red-ink, #A23214); }
 .ncdd-chipv-ok  { font: 700 12px var(--font-mono, monospace); fill: var(--c-green-ink, #1F6B40); }
 
 /* the dead end: where the output would have been */
 .ncdd-void      { fill: none; stroke: var(--c-red, #D7522C); stroke-width: 1.4; stroke-dasharray: 5 4; opacity: .8; }
-.ncdd-void-txt  { font: 700 11px var(--font-mono, monospace); fill: var(--c-red, #D7522C); }
+.ncdd-void-txt  { font: 700 11px var(--font-mono, monospace); fill: var(--c-red-ink, #A23214); }
 .ncdd-void-sub  { font: 600 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
 
 /* the n×n score grid of bug 2 — deliberately EMPTY: that bug is about an axis, not about values */
 .ncdd-cell      { fill: var(--bg-inset, #EBE7DA); stroke: var(--rule, #DDD7C7); stroke-width: 1; }
-.ncdd-bad-hdr   { font: 700 11px var(--font-mono, monospace); fill: var(--c-red, #D7522C); }
+.ncdd-bad-hdr   { font: 700 11px var(--font-mono, monospace); fill: var(--c-red-ink, #A23214); }
 .ncdd-ok-hdr    { font: 700 11px var(--font-mono, monospace); fill: var(--c-green-ink, #1F6B40); }
-.ncdd-vs        { font: 700 11px var(--font-mono, monospace); fill: var(--ink-4, #9AA0AA); }
-.ncdd-check     { font: 700 15px var(--font-mono, monospace); fill: var(--c-green, #3A8A5C); }
+.ncdd-vs        { font: 700 11px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
+.ncdd-check     { font: 700 15px var(--font-mono, monospace); fill: var(--c-green-ink, #1F6B40); }
 
 /* BUG 2's TWO AXES AND ITS ONE TURNED TRIANGLE.
    The axis wires are deliberately NEUTRAL and IDENTICAL in both panels — the whole argument is that the
@@ -5309,7 +5346,7 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 .ncdd-guide-bad { stroke: var(--c-red, #D7522C); stroke-width: 1.4; opacity: .75; }
 .ncdd-guide-ok  { stroke: var(--c-green, #3A8A5C); stroke-width: 1.4; opacity: .75; }
 .ncdd-tri-bad     { fill: var(--c-red-soft, #FBE3D8); stroke: var(--c-red, #D7522C); stroke-width: 2; }
-.ncdd-tri-txt-bad { font: 700 14px var(--font-mono, monospace); fill: var(--c-red, #D7522C); }
+.ncdd-tri-txt-bad { font: 700 14px var(--font-mono, monospace); fill: var(--c-red-ink, #A23214); }
 .ncdd-tri-ok      { fill: var(--c-green-soft, #DDEDDF); stroke: var(--c-green, #3A8A5C); stroke-width: 2; }
 .ncdd-tri-txt-ok  { font: 700 14px var(--font-mono, monospace); fill: var(--c-green-ink, #1F6B40); }
 
@@ -5320,7 +5357,7 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 .ncdd-rtag-txt  { font: 700 11px var(--font-mono, monospace); fill: var(--c-violet, #7D5BA6); }
 
 .ncdd-axis-in   { font: 700 13px var(--font-mono, monospace); fill: var(--accent-ink, #1B4FA0); }
-.ncdd-size      { font: 600 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
+.ncdd-size      { font: 600 11px var(--font-mono, monospace); fill: var(--ink-2, #3D434E); }
 .ncdd-legend    { font: 600 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
 
 @media (prefers-reduced-motion: reduce) { .ncdd-svg * { transition: none !important; } }
@@ -5372,7 +5409,7 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 .ncdpe-pe { font: 700 13px var(--font-mono, monospace); fill: var(--c-cyan-ink, #0A6F7A); }
 .ncdpe-anno { font: 700 11px var(--font-mono, monospace); }
 .ncdpe-anno-fast { fill: var(--warm-ink, #B4521F); }
-.ncdpe-anno-slow { fill: var(--ink-4, #9CA3AF); }
+.ncdpe-anno-slow { fill: var(--ink-2, #3D434E); }
 .ncdpe-hdr { font: 600 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
 .ncdpe-legend { font: 600 11px var(--font-mono, monospace); fill: var(--ink-3, #6B7280); }
 @media (prefers-reduced-motion: reduce) { .ncdpe-svg * { transition: none !important; } }
@@ -5414,10 +5451,10 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 .ncdch-v       { font: 600 11px var(--font-mono, monospace); fill: var(--ink, #14181F); }
 .ncdch-v-tok   { fill: var(--accent-ink, #1B4FA0); }
 .ncdch-v-proj  { fill: var(--c-cyan-ink, #0A6F7A); }
-.ncdch-v-attn  { fill: var(--warm-ink, #B4521F); }
+.ncdch-v-attn  { fill: var(--warm-ink-strong, #89380F); }
 .ncdch-v-out   { fill: var(--c-green-ink, #1F6B40); }
-.ncdch-v-idx   { fill: var(--c-violet, #7D5BA6); }
-.ncdch-v-off   { fill: var(--ink-4, #9CA3AF); }
+.ncdch-v-idx   { fill: var(--c-violet-ink, #604187); }
+.ncdch-v-off   { fill: var(--ink-2, #3D434E); }
 
 /* the highlighted cell(s) — the operands and the result of the WORKED CELL spelled out below the
    figure. Declared AFTER the role fills so the highlight always wins, whatever the class order. */
@@ -5427,7 +5464,7 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 .ncdch-hl-c    { fill: var(--c-cyan-soft, #D2EDEF); stroke: var(--c-cyan, #1AA7B5); }
 .ncdch-hl-g    { fill: var(--c-green-soft, #DDEDDF); stroke: var(--c-green, #3A8A5C); }
 .ncdch-hv-a    { fill: var(--accent-ink, #1B4FA0); }
-.ncdch-hv-w    { fill: var(--warm-ink, #B4521F); }
+.ncdch-hv-w    { fill: var(--warm-ink-strong, #89380F); }
 .ncdch-hv-c    { fill: var(--c-cyan-ink, #0A6F7A); }
 .ncdch-hv-g    { fill: var(--c-green-ink, #1F6B40); }
 
@@ -5455,7 +5492,7 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 .ncdch-op      { fill: none; stroke: var(--ink-2, #3D434E); stroke-width: 2; }
 .ncdch-op-dot  { fill: var(--ink-2, #3D434E); }
 .ncdch-sm      { fill: var(--warm-soft, #FBE6D8); stroke: var(--warm, #E8743B); stroke-width: 1.6; }
-.ncdch-sm-txt  { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
+.ncdch-sm-txt  { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink-strong, #89380F); }
 .ncdch-hex     { fill: var(--accent-soft, #DCE8F8); stroke: var(--accent, #2A6FDB); stroke-width: 1.5; }
 .ncdch-hex-txt { font: 700 11px var(--font-mono, monospace); fill: var(--accent-ink, #1B4FA0); }
 
@@ -5480,14 +5517,14 @@ text.eg-t-common { fill: var(--accent-ink, #1B4FA0); }
 .ncdch-chip-lose   { fill: var(--c-violet-soft, #E7DEF1); stroke: var(--c-violet, #7D5BA6); }
 .ncdch-chipv       { font: 700 11px var(--font-mono, monospace); }
 .ncdch-chipv-win   { fill: var(--c-green-ink, #1F6B40); }
-.ncdch-chipv-lose  { fill: var(--c-violet, #7D5BA6); }
+.ncdch-chipv-lose  { fill: var(--c-violet-ink, #604187); }
 
 /* ── the WORKED CELL — the whole reason this widget exists. A dashed inset strip under the figure that
    spells out the arithmetic of ONE element with the real numbers from data/l15-chain.json. It is 704px
    wide on purpose: wider than any line it can ever hold, in any of the three languages. ───────────── */
 .ncdch-work      { fill: var(--bg-inset, #EBE7DA); stroke: var(--rule, #DDD7C7); stroke-width: 1.2; stroke-dasharray: 4 3; }
-.ncdch-work-head { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink, #B4521F); }
+.ncdch-work-head { font: 700 12px var(--font-mono, monospace); fill: var(--warm-ink-strong, #89380F); }
 .ncdch-eq        { font: 600 12px var(--font-mono, monospace); fill: var(--ink, #14181F); }
-.ncdch-work-note { font: 400 11px var(--font-sans, system-ui); fill: var(--ink-3, #6B7280); }
+.ncdch-work-note { font: 400 11px var(--font-sans, system-ui); fill: var(--ink-2, #3D434E); }
 
 @media (prefers-reduced-motion: reduce) { .ncdch-svg * { transition: none !important; } }

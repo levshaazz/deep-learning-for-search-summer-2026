@@ -21,6 +21,7 @@
   function defineWidget({
     id,
     maxStep,
+    stepVariants = {},
     render,
     rootClass,
     exportName,
@@ -28,9 +29,12 @@
     bareRoot = false,
     scaffold = true
   }) {
-    const MAX = maxStep;
     const cls = rootClass || `${id}-root`;
     function mount(host, { data, labels = {}, ...rest } = {}) {
+      var _a, _b;
+      const variant = Object.hasOwn(stepVariants, labels.variant) ? stepVariants[labels.variant] : null;
+      const MAX = (_a = variant == null ? void 0 : variant.maxStep) != null ? _a : maxStep;
+      const captionPrefix = (_b = variant == null ? void 0 : variant.captionPrefix) != null ? _b : "s";
       if (bareRoot) {
         host.classList.add(cls);
       } else {
@@ -69,7 +73,8 @@
         host.innerHTML = "";
         update = render(ctx);
         if (active.alt && !host.querySelector('[role="img"]')) {
-          host.setAttribute("role", "img");
+          const interactive = host.querySelector('button, input, select, textarea, a[href], [tabindex="0"], table, [role="table"]');
+          host.setAttribute("role", interactive ? "group" : "img");
           host.setAttribute("aria-label", active.alt);
           ownsHostAlt = true;
         } else if (ownsHostAlt) {
@@ -86,9 +91,9 @@
       }
       paint();
       let step = -1;
-      function setStep(k) {
+      function setStep(k, { reset = false } = {}) {
         k = Math.max(0, Math.min(MAX, k | 0));
-        let same = k === step;
+        let same = k === step && !reset;
         step = k;
         host.dataset.step = String(k);
         if (!rendered()) {
@@ -101,7 +106,7 @@
         }
         if (typeof update === "function" && !same) update(k);
         if (scaffold) {
-          cap.textContent = active["s" + k] || "";
+          cap.textContent = active[captionPrefix + k] || "";
           counter.textContent = `${k} / ${MAX}`;
         }
       }
@@ -122,7 +127,7 @@
         cap.style.minHeight = "0px";
         let max = 0;
         for (const L of langs) for (let k = 0; k <= MAX; k++) {
-          cap.textContent = L && L["s" + k] || "";
+          cap.textContent = L && L[captionPrefix + k] || "";
           const h = cap.getBoundingClientRect().height;
           if (h > max) max = h;
         }
@@ -179,7 +184,7 @@
   var f4 = (x) => x.toFixed(4);
   var f3 = (x) => x.toFixed(3);
   var f3t = (x) => x.toFixed(3);
-  var sgn = (x) => (x >= 0 ? "+" : "\u2212") + f4(Math.abs(x));
+  var sgn = (x) => (x >= 0 ? "+" : "\u2212") + Math.abs(x).toFixed(5);
   var mountSignificanceTest = defineWidget({
     id: "significance-test",
     rootClass: "sig-root",
@@ -188,16 +193,14 @@
     render({ host, data, labels, el }) {
       const diffs = data.perQueryDiff;
       const n = data.nQueries;
-      const mean = data.meanDiff;
-      const sd = data.sdDiff;
-      const se = data.seDiff;
+      const mean = diffs.reduce((sum, d) => sum + d, 0) / n;
       const tt = data.pairedTTest;
       const wil = data.wilcoxon;
       const perm = data.permutation;
       const ci = data.ci95;
       const nPos = diffs.filter((d) => d > 0).length;
       const nNeg = diffs.filter((d) => d < 0).length;
-      const real = ci[0] > 0 && tt.p < 0.05 && perm.p < 0.05;
+      const real = ci[0] > 0 && tt.p < 0.05 && wil.p < 0.05 && perm.p < 0.05;
       const W = 480;
       const svg = el("svg", {
         class: "wgt-svg sig-svg",
@@ -268,26 +271,26 @@
         1,
         py,
         "sig-perm-h",
-        `${labels.permLabel || "flip every sign \u2014 2^15 ways"}  =  ${perm.permutations.toLocaleString("en-US")}`
+        `${labels.permLabel || "Sign patterns \xB7 2^15"}  =  ${perm.permutations.toLocaleString("en-US")}`
       );
       line(
         1,
         py + 20,
         "sig-perm-sub",
-        `count |mean| \u2265 ${f4(mean)}  \u2192  p = ${f4(perm.p)}  (\u2248 ${f3(perm.p)})`
+        `|\u0394\u0304| \u2265 ${Math.abs(mean).toFixed(5)}  \u2192  p \u2248 ${perm.p.toFixed(5)}`
       );
       py += 50;
       line(
         2,
         py,
         "sig-t-h",
-        `t = ${f4(mean)} / (${f4(sd)}/\u221A${n}) = ${f3t(tt.t)}   (df = ${tt.df})`
+        `t = \u0394\u0304 / SE \u2248 ${f3t(tt.t)}   (df = ${tt.df})`
       );
       line(
         2,
         py + 20,
         "sig-t-sub",
-        `\u2192 p = ${f3(tt.p)} (t-test)    \xB7    Wilcoxon W = ${wil.W} \u2192 p = ${f3(wil.p)}`
+        `\u2192 p \u2248 ${f3(tt.p)} (t-test)    \xB7    Wilcoxon W = ${wil.W} \u2192 p \u2248 ${f3(wil.p)}`
       );
       py += 50;
       line(
@@ -306,14 +309,14 @@
         3,
         py + 46,
         "sig-v-call" + (real ? " is-real" : ""),
-        real ? labels.verdictReal || "All p < 0.05, and the CI excludes 0 \u2014 the win is real, not noise." : labels.verdictNoise || "Could be luck \u2014 hold."
+        real ? labels.verdictReal || "\u21D2 Statistically significant." : labels.verdictNoise || "Could be luck \u2014 hold."
       );
       void v;
       const H = frameHeightFor(py + 46);
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       return function update(k) {
         meanG.classList.toggle("is-hidden", k < 0);
-        for (const b of bars) b.rect.classList.toggle("is-extreme", k >= 1 && Math.abs(b.d) >= mean);
+        for (const b of bars) b.rect.classList.toggle("is-extreme", k >= 1 && Math.abs(b.d) >= Math.abs(mean));
         for (const b of bars) b.rect.classList.toggle("is-real", k >= 3 && real && b.up);
         for (const key in layers) {
           const on = k >= Number(key);

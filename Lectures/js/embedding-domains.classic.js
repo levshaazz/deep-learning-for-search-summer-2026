@@ -21,6 +21,7 @@
   function defineWidget({
     id,
     maxStep,
+    stepVariants = {},
     render,
     rootClass,
     exportName,
@@ -28,9 +29,12 @@
     bareRoot = false,
     scaffold = true
   }) {
-    const MAX = maxStep;
     const cls = rootClass || `${id}-root`;
     function mount(host, { data, labels = {}, ...rest } = {}) {
+      var _a, _b;
+      const variant = Object.hasOwn(stepVariants, labels.variant) ? stepVariants[labels.variant] : null;
+      const MAX = (_a = variant == null ? void 0 : variant.maxStep) != null ? _a : maxStep;
+      const captionPrefix = (_b = variant == null ? void 0 : variant.captionPrefix) != null ? _b : "s";
       if (bareRoot) {
         host.classList.add(cls);
       } else {
@@ -69,7 +73,8 @@
         host.innerHTML = "";
         update = render(ctx);
         if (active.alt && !host.querySelector('[role="img"]')) {
-          host.setAttribute("role", "img");
+          const interactive = host.querySelector('button, input, select, textarea, a[href], [tabindex="0"], table, [role="table"]');
+          host.setAttribute("role", interactive ? "group" : "img");
           host.setAttribute("aria-label", active.alt);
           ownsHostAlt = true;
         } else if (ownsHostAlt) {
@@ -86,9 +91,9 @@
       }
       paint();
       let step = -1;
-      function setStep(k) {
+      function setStep(k, { reset = false } = {}) {
         k = Math.max(0, Math.min(MAX, k | 0));
-        let same = k === step;
+        let same = k === step && !reset;
         step = k;
         host.dataset.step = String(k);
         if (!rendered()) {
@@ -101,7 +106,7 @@
         }
         if (typeof update === "function" && !same) update(k);
         if (scaffold) {
-          cap.textContent = active["s" + k] || "";
+          cap.textContent = active[captionPrefix + k] || "";
           counter.textContent = `${k} / ${MAX}`;
         }
       }
@@ -122,7 +127,7 @@
         cap.style.minHeight = "0px";
         let max = 0;
         for (const L of langs) for (let k = 0; k <= MAX; k++) {
-          cap.textContent = L && L["s" + k] || "";
+          cap.textContent = L && L[captionPrefix + k] || "";
           const h = cap.getBoundingClientRect().height;
           if (h > max) max = h;
         }
@@ -183,10 +188,10 @@
 
   // widgets/embedding-domains/logic.js
   var DOMAIN = {
-    text: { color: "var(--accent, #2A6FDB)", labelKey: "dmText", corner: "tl" },
-    image: { color: "var(--c-violet, #7D5BA6)", labelKey: "dmImage", corner: "tr" },
-    audio: { color: "var(--c-amber, #E0A82E)", labelKey: "dmAudio", corner: "bl" },
-    protein: { color: "var(--c-green, #3A8A5C)", labelKey: "dmProtein", corner: "br" }
+    text: { color: "var(--accent, #2A6FDB)", ink: "var(--accent-ink, #1B4FA0)", labelKey: "dmText", corner: "tl" },
+    image: { color: "var(--c-violet, #7D5BA6)", ink: "var(--c-violet-ink, #604187)", labelKey: "dmImage", corner: "tr" },
+    audio: { color: "var(--c-amber, #E0A82E)", ink: "var(--c-amber-ink, #8A5A00)", labelKey: "dmAudio", corner: "bl" },
+    protein: { color: "var(--c-green, #3A8A5C)", ink: "var(--c-green-ink, #1F6B40)", labelKey: "dmProtein", corner: "br" }
   };
   var mountEmbeddingDomains = defineWidget({
     id: "embedding-domains",
@@ -256,7 +261,7 @@
           y: ty,
           class: "ed-dmname",
           "text-anchor": anchor,
-          fill: meta.color
+          fill: meta.ink
         }, svg)).textContent = dmName;
         add("thing-" + dm.id, el("text", {
           x: tx,
@@ -301,7 +306,7 @@
               y: exY,
               class: "ed-embedtag",
               "text-anchor": "middle",
-              fill: meta.color
+              fill: meta.ink
             }, svg)).textContent = labels.embedTag || "\u2192 embed";
           }
         });

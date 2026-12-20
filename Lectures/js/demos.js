@@ -364,6 +364,7 @@
     /* Read all `<param>` children, then BUILD the control panel & canvas */
     const paramConfs = [...el.querySelectorAll(':scope > param')].map(p => ({
       name: p.getAttribute('name'),
+      labelRu: p.dataset.labelRu,
       label: p.getAttribute('label') || p.getAttribute('name'),
       min: parseFloat(p.getAttribute('min')),
       max: parseFloat(p.getAttribute('max')),
@@ -372,8 +373,13 @@
     }));
     const readoutConfs = [...el.querySelectorAll(':scope > readout')].map(r => ({
       name: r.getAttribute('name'),
+      labelRu: r.dataset.labelRu,
       label: r.getAttribute('label') || r.getAttribute('name'),
     }));
+
+    const labelHTML = ({ label, labelRu }) => labelRu
+      ? '<span lang="ru">' + escapeHtml(labelRu) + '</span><span lang="en">' + escapeHtml(label) + '</span>'
+      : escapeHtml(label);
 
     /* Build markup (.demo-frame from slides.css already styles this) */
     const wrap = document.createElement('div');
@@ -388,7 +394,7 @@
         ${paramConfs.map(p => `
           <label class="demo-knob">
             <div class="knob-label">
-              <span class="knob-name">${escapeHtml(p.label)}</span>
+              <span class="knob-name">${labelHTML(p)}</span>
               <span class="knob-value" data-demo-pv="${p.name}">${p.default}</span>
             </div>
             <input type="range" data-demo-p="${p.name}"
@@ -399,7 +405,7 @@
           <div class="demo-readouts">
             ${readoutConfs.map(r => `
               <div class="demo-readout">
-                <div class="readout-label">${escapeHtml(r.label)}</div>
+                <div class="readout-label">${labelHTML(r)}</div>
                 <div class="readout-value" data-demo-r="${r.name}">—</div>
               </div>
             `).join('')}

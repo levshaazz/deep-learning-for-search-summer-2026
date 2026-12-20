@@ -21,6 +21,7 @@
   function defineWidget({
     id,
     maxStep,
+    stepVariants = {},
     render,
     rootClass,
     exportName,
@@ -28,9 +29,12 @@
     bareRoot = false,
     scaffold = true
   }) {
-    const MAX = maxStep;
     const cls = rootClass || `${id}-root`;
     function mount(host, { data, labels = {}, ...rest } = {}) {
+      var _a, _b;
+      const variant = Object.hasOwn(stepVariants, labels.variant) ? stepVariants[labels.variant] : null;
+      const MAX = (_a = variant == null ? void 0 : variant.maxStep) != null ? _a : maxStep;
+      const captionPrefix = (_b = variant == null ? void 0 : variant.captionPrefix) != null ? _b : "s";
       if (bareRoot) {
         host.classList.add(cls);
       } else {
@@ -69,7 +73,8 @@
         host.innerHTML = "";
         update = render(ctx);
         if (active.alt && !host.querySelector('[role="img"]')) {
-          host.setAttribute("role", "img");
+          const interactive = host.querySelector('button, input, select, textarea, a[href], [tabindex="0"], table, [role="table"]');
+          host.setAttribute("role", interactive ? "group" : "img");
           host.setAttribute("aria-label", active.alt);
           ownsHostAlt = true;
         } else if (ownsHostAlt) {
@@ -86,9 +91,9 @@
       }
       paint();
       let step = -1;
-      function setStep(k) {
+      function setStep(k, { reset = false } = {}) {
         k = Math.max(0, Math.min(MAX, k | 0));
-        let same = k === step;
+        let same = k === step && !reset;
         step = k;
         host.dataset.step = String(k);
         if (!rendered()) {
@@ -101,7 +106,7 @@
         }
         if (typeof update === "function" && !same) update(k);
         if (scaffold) {
-          cap.textContent = active["s" + k] || "";
+          cap.textContent = active[captionPrefix + k] || "";
           counter.textContent = `${k} / ${MAX}`;
         }
       }
@@ -122,7 +127,7 @@
         cap.style.minHeight = "0px";
         let max = 0;
         for (const L of langs) for (let k = 0; k <= MAX; k++) {
-          cap.textContent = L && L["s" + k] || "";
+          cap.textContent = L && L[captionPrefix + k] || "";
           const h = cap.getBoundingClientRect().height;
           if (h > max) max = h;
         }
@@ -189,7 +194,8 @@
       const simsN = data.sims && data.sims.negatives || {};
       const info = data.infoNCE || {};
       const trip = data.triplet || {};
-      const cos = (c) => typeof c !== "number" ? "" : String(+c.toFixed(3)).replace(/^0\./, ".").replace(/^-0\./, "-.");
+      const threePlaces = new Intl.NumberFormat("en", { maximumFractionDigits: 3 });
+      const cos = (c) => typeof c !== "number" ? "" : threePlaces.format(c).replace(/^(-?)0\./, "$1.");
       const num4 = (c) => typeof c !== "number" ? "" : String(+c.toFixed(4));
       const items = [
         ...Object.entries(simsP).map(([word, c]) => ({ word, cos: c, kind: "pos" })),
@@ -226,14 +232,6 @@
         return fanAngle(i, negItems.length, 0.35, Math.PI - 0.35);
       };
       const rOrig = (it) => Rmin + (1 - Math.max(0, Math.min(1, it.cos))) * (Rmax - Rmin);
-      const rTrained = (it) => {
-        if (it.kind === "pos") {
-          const i2 = posItems.indexOf(it), n2 = Math.max(1, posItems.length);
-          return Rmin + 6 + i2 * 22;
-        }
-        const i = negItems.indexOf(it), n = Math.max(1, negItems.length);
-        return Rmax - 4 - i * 4;
-      };
       const CHARW = 6.3, LBL_H = 14, GAP = 5, DOT_R = 6;
       const lblText = (w) => String(w);
       const legW = 120, legH = 34, legX = W - PAD - legW, legY = scTop;
@@ -275,6 +273,10 @@
             sux = p.ux * c - p.uy * s;
             suy = p.ux * s + p.uy * c;
             off = 34;
+            if (p.py + suy * off + LBL_H / 2 + 2 > scTop + scH) {
+              sux = Math.sign(sux) || 1;
+              suy = 0;
+            }
           } else {
             off = 30;
           }
@@ -412,7 +414,7 @@
         { cx: cx0, cy: cy0, r, class: "ctrs-arc", fill: "none" },
         svg
       )));
-      const placedTrained = items.map((it) => placeAt(it, rTrained(it)));
+      const placedTrained = placed.map((p, i) => ({ ...p, px: arrows[i].ex, py: arrows[i].ey }));
       drawScatter("trained", placedTrained, []);
       layer("legend", 0);
       add("legend", el("rect", {

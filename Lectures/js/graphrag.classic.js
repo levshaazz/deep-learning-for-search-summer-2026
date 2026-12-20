@@ -21,6 +21,7 @@
   function defineWidget({
     id,
     maxStep,
+    stepVariants = {},
     render,
     rootClass,
     exportName,
@@ -28,9 +29,12 @@
     bareRoot = false,
     scaffold = true
   }) {
-    const MAX = maxStep;
     const cls = rootClass || `${id}-root`;
     function mount(host, { data, labels = {}, ...rest } = {}) {
+      var _a, _b;
+      const variant = Object.hasOwn(stepVariants, labels.variant) ? stepVariants[labels.variant] : null;
+      const MAX = (_a = variant == null ? void 0 : variant.maxStep) != null ? _a : maxStep;
+      const captionPrefix = (_b = variant == null ? void 0 : variant.captionPrefix) != null ? _b : "s";
       if (bareRoot) {
         host.classList.add(cls);
       } else {
@@ -69,7 +73,8 @@
         host.innerHTML = "";
         update = render(ctx);
         if (active.alt && !host.querySelector('[role="img"]')) {
-          host.setAttribute("role", "img");
+          const interactive = host.querySelector('button, input, select, textarea, a[href], [tabindex="0"], table, [role="table"]');
+          host.setAttribute("role", interactive ? "group" : "img");
           host.setAttribute("aria-label", active.alt);
           ownsHostAlt = true;
         } else if (ownsHostAlt) {
@@ -86,9 +91,9 @@
       }
       paint();
       let step = -1;
-      function setStep(k) {
+      function setStep(k, { reset = false } = {}) {
         k = Math.max(0, Math.min(MAX, k | 0));
-        let same = k === step;
+        let same = k === step && !reset;
         step = k;
         host.dataset.step = String(k);
         if (!rendered()) {
@@ -101,7 +106,7 @@
         }
         if (typeof update === "function" && !same) update(k);
         if (scaffold) {
-          cap.textContent = active["s" + k] || "";
+          cap.textContent = active[captionPrefix + k] || "";
           counter.textContent = `${k} / ${MAX}`;
         }
       }
@@ -122,7 +127,7 @@
         cap.style.minHeight = "0px";
         let max = 0;
         for (const L of langs) for (let k = 0; k <= MAX; k++) {
-          cap.textContent = L && L["s" + k] || "";
+          cap.textContent = L && L[captionPrefix + k] || "";
           const h = cap.getBoundingClientRect().height;
           if (h > max) max = h;
         }
@@ -315,12 +320,14 @@
       el("text", { x: 16, y: recallY + 20, class: "gr-rec-ok" }, recMulti).textContent = "\u2713";
       el("text", { x: 34, y: recallY + 20, class: "gr-rec-ok-txt" }, recMulti).textContent = `${labels.recallMulti || "multi-hop recall"}: ${d.recallMultiHop != null ? d.recallMultiHop : ""}`;
       const badgeY = recallY + 38;
+      const lineH = 19;
+      const badgeH = 3 * lineH + 10;
       const badge = el("g", { class: "gr-badge is-hidden" }, svg);
-      el("rect", { x: 16, y: badgeY, width: W - 32, height: 48, rx: 8, class: "gr-badge-box" }, badge);
-      el("text", { x: 28, y: badgeY + 19, class: "gr-badge-ttl" }, badge).textContent = `${labels.realHead || "real run"} \xB7 ${real._model || ""}`;
-      el("text", { x: 28, y: badgeY + 38, class: "gr-badge-txt" }, badge).textContent = `${labels.realExtracted || "extracted"} ${real.nTriplesExtracted != null ? real.nTriplesExtracted : ""} ${labels.realTriples || "triples"} \u2192 ${labels.realTraversed || "traversed to"} \u201C${real.derivedAnswer || ""}\u201D`;
-      el("text", { x: W - 28, y: badgeY + 19, class: "gr-badge-note", "text-anchor": "end" }, badge).textContent = labels.communityNote || "GraphRAG also pre-summarises graph communities";
-      const H = frameHeightFor(badgeY + 48, 14);
+      el("rect", { x: 16, y: badgeY, width: W - 32, height: badgeH, rx: 8, class: "gr-badge-box" }, badge);
+      el("text", { x: 28, y: badgeY + lineH, class: "gr-badge-ttl" }, badge).textContent = `${labels.realHead || "real run"} \xB7 ${real._model || ""}`;
+      el("text", { x: 28, y: badgeY + 2 * lineH, class: "gr-badge-txt" }, badge).textContent = `${labels.realExtracted || "extracted"} ${real.nTriplesExtracted != null ? real.nTriplesExtracted : ""} ${labels.realTriples || "triples"} \u2192 ${labels.realTraversed || "traversed to"} \u201C${real.derivedAnswer || ""}\u201D`;
+      el("text", { x: 28, y: badgeY + 3 * lineH, class: "gr-badge-note" }, badge).textContent = labels.communityNote || "GraphRAG also pre-summarises graph communities";
+      const H = frameHeightFor(badgeY + badgeH, 14);
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       const onPath = (e) => path.some((p) => p[0] === e.subj && p[1] === e.rel && p[2] === e.obj);
       const pathNodes = /* @__PURE__ */ new Set();

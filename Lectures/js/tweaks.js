@@ -275,8 +275,7 @@
     if (tb && !tb.querySelector('[data-act="tweaks"]')) {
       const btn = document.createElement('button');
       btn.dataset.act = 'tweaks';
-      btn.title = 'Visual tweaks (V)';
-      btn.setAttribute('aria-label', 'Visual tweaks');
+      window.LectureTools.labelToolbarButton(btn);
       btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><line x1="12" y1="1" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="3.5" y1="3.5" x2="6.5" y2="6.5"/><line x1="17.5" y1="17.5" x2="20.5" y2="20.5"/><line x1="1" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="23" y2="12"/><line x1="3.5" y1="20.5" x2="6.5" y2="17.5"/><line x1="17.5" y1="6.5" x2="20.5" y2="3.5"/></svg>';
       btn.addEventListener('click', () => toggle());
       /* Place before the fullscreen button */
@@ -297,8 +296,7 @@
     if (!window.openPresenterWindow) return false;
     const btn = document.createElement('button');
     btn.dataset.act = 'presenter-win';
-    btn.title = 'Open presenter window (Shift+N)';
-    btn.setAttribute('aria-label', 'Open presenter window');
+    window.LectureTools.labelToolbarButton(btn);
     btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="12" y1="3" x2="12" y2="17"/></svg>';
     btn.addEventListener('click', () => window.openPresenterWindow());
     const fs = tb.querySelector('[data-act="fullscreen"]');

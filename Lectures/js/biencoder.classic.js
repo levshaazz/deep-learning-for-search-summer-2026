@@ -21,6 +21,7 @@
   function defineWidget({
     id,
     maxStep,
+    stepVariants = {},
     render,
     rootClass,
     exportName,
@@ -28,9 +29,12 @@
     bareRoot = false,
     scaffold = true
   }) {
-    const MAX = maxStep;
     const cls = rootClass || `${id}-root`;
     function mount(host, { data, labels = {}, ...rest } = {}) {
+      var _a, _b;
+      const variant = Object.hasOwn(stepVariants, labels.variant) ? stepVariants[labels.variant] : null;
+      const MAX = (_a = variant == null ? void 0 : variant.maxStep) != null ? _a : maxStep;
+      const captionPrefix = (_b = variant == null ? void 0 : variant.captionPrefix) != null ? _b : "s";
       if (bareRoot) {
         host.classList.add(cls);
       } else {
@@ -69,7 +73,8 @@
         host.innerHTML = "";
         update = render(ctx);
         if (active.alt && !host.querySelector('[role="img"]')) {
-          host.setAttribute("role", "img");
+          const interactive = host.querySelector('button, input, select, textarea, a[href], [tabindex="0"], table, [role="table"]');
+          host.setAttribute("role", interactive ? "group" : "img");
           host.setAttribute("aria-label", active.alt);
           ownsHostAlt = true;
         } else if (ownsHostAlt) {
@@ -86,9 +91,9 @@
       }
       paint();
       let step = -1;
-      function setStep(k) {
+      function setStep(k, { reset = false } = {}) {
         k = Math.max(0, Math.min(MAX, k | 0));
-        let same = k === step;
+        let same = k === step && !reset;
         step = k;
         host.dataset.step = String(k);
         if (!rendered()) {
@@ -101,7 +106,7 @@
         }
         if (typeof update === "function" && !same) update(k);
         if (scaffold) {
-          cap.textContent = active["s" + k] || "";
+          cap.textContent = active[captionPrefix + k] || "";
           counter.textContent = `${k} / ${MAX}`;
         }
       }
@@ -122,7 +127,7 @@
         cap.style.minHeight = "0px";
         let max = 0;
         for (const L of langs) for (let k = 0; k <= MAX; k++) {
-          cap.textContent = L && L["s" + k] || "";
+          cap.textContent = L && L[captionPrefix + k] || "";
           const h = cap.getBoundingClientRect().height;
           if (h > max) max = h;
         }
@@ -190,7 +195,6 @@
       const cosRel = typeof toy.cosRel === "number" ? toy.cosRel : 0;
       const theta = Math.acos(Math.max(-1, Math.min(1, cosRel)));
       const thetaDeg = Math.round(theta * 180 / Math.PI);
-      const cos3 = (c) => typeof c !== "number" ? "" : String(+c.toFixed(3)).replace(/^0\./, ".").replace(/^-0\./, "-.");
       const W = 560, PAD = 18;
       const boxW = 176, boxH = 44;
       const qx = PAD, dx = W - PAD - boxW;
@@ -293,8 +297,8 @@
       }, svg));
       const pX = 348, pY = 222, pW = W - PAD - pX, pH = 108;
       add("angle", el("rect", { x: pX, y: pY, width: pW, height: pH, rx: 12, class: "bi-callbox" }, svg));
-      add("angle", el("text", { x: pX + pW / 2, y: pY + 34, class: "bi-cosval", "text-anchor": "middle" }, svg)).textContent = (labels.cosLabel || "cos \u03B8") + " = " + cos3(cosRel);
-      add("angle", el("text", { x: pX + pW / 2, y: pY + 64, class: "bi-theta", "text-anchor": "middle" }, svg)).textContent = "\u03B8 = " + thetaDeg + "\xB0";
+      add("angle", el("text", { x: pX + pW / 2, y: pY + 34, class: "bi-cosval", "text-anchor": "middle" }, svg)).textContent = (labels.cosLabel || "cos \u03B8") + " \u2248 " + cosRel;
+      add("angle", el("text", { x: pX + pW / 2, y: pY + 64, class: "bi-theta", "text-anchor": "middle" }, svg)).textContent = "\u03B8 \u2248 " + thetaDeg + "\xB0";
       add("angle", el("text", { x: pX + pW / 2, y: pY + 90, class: "bi-readnote", "text-anchor": "middle" }, svg)).textContent = labels.nearNote || "small angle \u21D2 near";
       layer("cache", 3);
       const bx = dpt.x + 34, by = dpt.y - 2;

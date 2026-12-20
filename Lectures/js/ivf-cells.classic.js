@@ -21,6 +21,7 @@
   function defineWidget({
     id,
     maxStep,
+    stepVariants = {},
     render,
     rootClass,
     exportName,
@@ -28,9 +29,12 @@
     bareRoot = false,
     scaffold = true
   }) {
-    const MAX = maxStep;
     const cls = rootClass || `${id}-root`;
     function mount(host, { data, labels = {}, ...rest } = {}) {
+      var _a, _b;
+      const variant = Object.hasOwn(stepVariants, labels.variant) ? stepVariants[labels.variant] : null;
+      const MAX = (_a = variant == null ? void 0 : variant.maxStep) != null ? _a : maxStep;
+      const captionPrefix = (_b = variant == null ? void 0 : variant.captionPrefix) != null ? _b : "s";
       if (bareRoot) {
         host.classList.add(cls);
       } else {
@@ -69,7 +73,8 @@
         host.innerHTML = "";
         update = render(ctx);
         if (active.alt && !host.querySelector('[role="img"]')) {
-          host.setAttribute("role", "img");
+          const interactive = host.querySelector('button, input, select, textarea, a[href], [tabindex="0"], table, [role="table"]');
+          host.setAttribute("role", interactive ? "group" : "img");
           host.setAttribute("aria-label", active.alt);
           ownsHostAlt = true;
         } else if (ownsHostAlt) {
@@ -86,9 +91,9 @@
       }
       paint();
       let step = -1;
-      function setStep(k) {
+      function setStep(k, { reset = false } = {}) {
         k = Math.max(0, Math.min(MAX, k | 0));
-        let same = k === step;
+        let same = k === step && !reset;
         step = k;
         host.dataset.step = String(k);
         if (!rendered()) {
@@ -101,7 +106,7 @@
         }
         if (typeof update === "function" && !same) update(k);
         if (scaffold) {
-          cap.textContent = active["s" + k] || "";
+          cap.textContent = active[captionPrefix + k] || "";
           counter.textContent = `${k} / ${MAX}`;
         }
       }
@@ -122,7 +127,7 @@
         cap.style.minHeight = "0px";
         let max = 0;
         for (const L of langs) for (let k = 0; k <= MAX; k++) {
-          cap.textContent = L && L["s" + k] || "";
+          cap.textContent = L && L[captionPrefix + k] || "";
           const h = cap.getBoundingClientRect().height;
           if (h > max) max = h;
         }
@@ -188,8 +193,8 @@
     id: "ivf-cells",
     rootClass: "iv-root",
     exportName: "mountIvfCells",
-    maxStep: 6,
-    // toy2 walks 0..6; the toy path clamps itself to 0..3 (back-compat)
+    maxStep: 3,
+    stepVariants: { toy2: { maxStep: 6, captionPrefix: "t" } },
     render(ctx) {
       if ((ctx.labels && ctx.labels.variant) === "toy2") return renderToy2(ctx);
       return renderToy(ctx);
@@ -259,8 +264,7 @@
       ptEl.forEach((g) => g.classList.remove("is-dim", "is-found", "is-missed"));
       readHead.textContent = msg || "";
     }
-    return function update(k0) {
-      const k = Math.min(k0, 3);
+    return function update(k) {
       qEl.classList.toggle("is-hidden", k < 1);
       if (k <= 0) clearProbe(labels.readPoints || "9 vectors, assigned to the nearest of 3 centroids (cells)");
       else if (k === 1) clearProbe(`${labels.qLands || "the query lands in its cell"}: c${toy.queryCell != null ? toy.queryCell : 0}`);
